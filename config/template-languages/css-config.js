@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { compiledAsset } from './assets.js';
 import path from 'path';
 import postcss from 'postcss';
 import postcssImport from 'postcss-import';
@@ -35,19 +36,16 @@ export default eleventyConfig => {
 
   // Compile once per build, shared by the homepage and the cacheable stylesheet.
   const entry = './src/assets/css/global.css';
-  let stylesheet;
-  const globalCss = async () => {
-    stylesheet ??= postcss([importGlob, postcssImport, designTokens, autoprefixer, cssnano])
-      .process(fs.readFileSync(entry, 'utf8'), { from: entry })
-      .then(result => result.css);
-    return stylesheet;
-  };
-  eleventyConfig.on('eleventy.before', () => {
-    stylesheet = undefined;
+  const stylesheet = compiledAsset(entry, async source => {
+    const result = await postcss([importGlob, postcssImport, designTokens, autoprefixer, cssnano])
+      .process(fs.readFileSync(source, 'utf8'), { from: source });
+    return result.css;
   });
-  eleventyConfig.addShortcode('globalCss', globalCss);
+  eleventyConfig.on('eleventy.before', stylesheet.reset);
+  eleventyConfig.addShortcode('globalCss', stylesheet.content);
+  eleventyConfig.addShortcode('stylesheetUrl', stylesheet.url);
   eleventyConfig.addExtension('css', {
     outputFileExtension: 'css',
-    compile: async (content, path) => path === entry ? globalCss : undefined
+    compile: async (content, path) => path === entry ? stylesheet.content : undefined
   });
 };

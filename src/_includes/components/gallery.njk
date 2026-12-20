@@ -1,5 +1,5 @@
 <div
-  class="wrapper grid mt-l-xl"
+  class="wrapper grid mt-l-xl gallery"
   role="list"
   data-rows="masonry"
   data-layout="50-50"
@@ -9,11 +9,11 @@
 
   <dialog class="flow modal{{ loop.index }}">
     <button class="button" autofocus>Close</button>
-    <figure>{{ item.image | picture(item.alt) | safe }}{% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}</figure>
+    <figure>{{ item.image | picture(item.alt, '', '(min-width: 75rem) 1200px, 100vw') | safe }}{% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}</figure>
   </dialog>
 
   <button data-index="{{ loop.index }}">
-    {{ item.image | picture(item.alt) | safe }}
+    {{ item.image | picture(item.alt, '', 'auto, (min-width: 46rem) 23rem, calc(100vw - 5rem)') | safe }}
   </button>
 
   {% endfor %}

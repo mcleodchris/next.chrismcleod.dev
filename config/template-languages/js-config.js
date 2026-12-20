@@ -1,31 +1,33 @@
-
-// CSS and JavaScript as first-class citizens in Eleventy: https://pepelsbey.dev/articles/eleventy-css-js/
-
 import esbuild from 'esbuild';
+import { compiledAsset } from './assets.js';
+
+async function bundle(path) {
+  const output = await esbuild.build({
+    target: 'es2020',
+    entryPoints: [path],
+    format: 'esm',
+    minify: true,
+    bundle: true,
+    write: false
+  });
+  return output.outputFiles[0].text;
+}
 
 export default eleventyConfig => {
   eleventyConfig.addTemplateFormats('js');
-  // Directory data files are data, not templates of this format.
   eleventyConfig.ignores.add('./src/**/*.11tydata.js');
 
+  const scripts = new Map();
+  for (const name of ['search', 'sequoia-comments', 'sequoia-subscribe']) {
+    const path = `./src/assets/scripts/${name}.js`;
+    scripts.set(path, compiledAsset(path, bundle));
+  }
+  eleventyConfig.on('eleventy.before', () => {
+    for (const script of scripts.values()) script.reset();
+  });
+  eleventyConfig.addShortcode('scriptUrl', async name => scripts.get(`./src/assets/scripts/${name}.js`).url());
   eleventyConfig.addExtension('js', {
     outputFileExtension: 'js',
-    compile: async (content, path) => {
-      if (path !== './src/assets/scripts/app.js') {
-        return;
-      }
-
-      return async () => {
-        let output = await esbuild.build({
-          target: 'es2020',
-          entryPoints: [path],
-          minify: true,
-          bundle: true,
-          write: false
-        });
-
-        return output.outputFiles[0].text;
-      };
-    }
+    compile: async (content, path) => scripts.get(path)?.content
   });
 };

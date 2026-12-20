@@ -1,7 +1,9 @@
 ---
 layout: base
-loadComponents: true
 ---
+
+<script type="module" src="{% scriptUrl 'sequoia-subscribe' %}"></script>
+<script type="module" src="{% scriptUrl 'search' %}"></script>
 
 <header class="section spot-color-primary">
     <div class="wrapper flow">
@@ -16,11 +18,11 @@ loadComponents: true
     <sequoia-subscribe button-type="atmosphere"></sequoia-subscribe>
 
     <h2>Search</h2>
-    <pagefind-search pagefind-autofocus>
+    <pagefind-search>
       <form action="https://duckduckgo.com/" method="get" style="min-height: 3.2em;"><!-- min-height to reduce CLS -->
         <label>
           Search for:
-          <input type="search" name="q" autocomplete="off" autofocus>
+          <input type="search" name="q" autocomplete="off">
         </label>
         <!-- Put your searchable domain here -->
         <input type="hidden" name="sites" value="chrismcleod.dev">

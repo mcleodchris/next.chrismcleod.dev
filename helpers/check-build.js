@@ -9,6 +9,7 @@
  */
 
 import fs from 'fs';
+import { createHash } from 'node:crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import * as cheerio from 'cheerio';
@@ -242,18 +243,36 @@ const checks = {
     return problems.size ? summarise([...problems]) : null;
   },
 
-  'single-asset-version': () => {
-    const css = new Set();
-    const js = new Set();
+  'asset-content-versions': () => {
+    const urls = new Set();
     for (const file of htmlFiles) {
-      const html = readHtml(file);
-      for (const [, href] of html.matchAll(/href="(\/assets\/css\/global\.css[^"]*)"/g)) css.add(href);
-      for (const [, src] of html.matchAll(/src="(\/assets\/scripts\/app\.js[^"]*)"/g)) js.add(src);
+      for (const [, url] of readHtml(file).matchAll(/(?:href="|src="|import\(")(\/assets\/(?:css|scripts)\/[^"]+)"/g)) {
+        urls.add(url);
+      }
     }
     const problems = [];
-    if (css.size > 1) problems.push(`${css.size} distinct global.css URLs`);
-    if (js.size > 1) problems.push(`${js.size} distinct app.js URLs`);
-    return problems.length ? problems.join('; ') : null;
+    for (const url of urls) {
+      const [pathname, version] = url.split('?');
+      const file = path.join(dir, pathname);
+      if (!fs.existsSync(file)) problems.push(`missing ${pathname}`);
+      else {
+        const hash = createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12);
+        if (version !== `v=${hash}`) problems.push(`incorrect content version for ${url}`);
+      }
+    }
+    return problems.length ? summarise(problems) : null;
+  },
+
+  'homepage-fonts': () => {
+    const $ = loadDom(path.join(dir, 'index.html'));
+    const fonts = $('link[rel="preload"][as="font"]').map((_, el) => el.attribs.href).get();
+    const css = $('style').text();
+    for (const font of fonts) {
+      if (!font.startsWith('/assets/fonts/latin/') || !css.includes(font) || !fs.existsSync(path.join(dir, font))) {
+        return `missing or unused Latin font preload: ${font}`;
+      }
+    }
+    return fonts.length === 3 ? null : 'expected three font preloads';
   },
 
   'og-image-is-image': () => {

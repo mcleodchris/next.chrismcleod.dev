@@ -1,6 +1,5 @@
 ---
 layout: base
-loadComponents: true
 ---
 
 <article class="region blog h-entry" data-pagefind-body>
@@ -27,3 +26,26 @@ loadComponents: true
     <sequoia-comments></sequoia-comments>
   </div>
 </section>
+
+<script type="module">
+  // Upgrade only the component approaching the viewport, including on short posts.
+  function loadNear(selector, load) {
+    const element = document.querySelector(selector);
+    if (!('IntersectionObserver' in window)) return load();
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        load();
+      }
+    }, { rootMargin: '600px 0px' });
+    observer.observe(element);
+  }
+
+  const actions = () => import("{% scriptUrl 'sequoia-subscribe' %}");
+  const params = new URLSearchParams(location.search);
+  // Consume Sequoia return parameters even when the reader is back at the top.
+  if (params.has('sequoia_did') || params.has('sequoia_unsubscribed')) actions();
+  else loadNear('sequoia-recommend', actions);
+
+  loadNear('sequoia-comments', () => import("{% scriptUrl 'sequoia-comments' %}"));
+</script>

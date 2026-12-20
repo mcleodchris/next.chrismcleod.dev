@@ -107,8 +107,8 @@ const socialImageUrl = data => {
   return `${site.url}${site.meta_data.opengraph_default}`;
 };
 
-/** `{{ src | picture(alt, className) }}`: responsive markup from the image manifest. */
-const picture = (src, alt, className) => renderPicture({ src, alt, className });
+/** `{{ src | picture(alt, className, sizes) }}`: responsive markup from the image manifest. */
+const picture = (src, alt, className, sizes) => renderPicture({ src, alt, className, sizes });
 
 export { socialImageUrl };
 

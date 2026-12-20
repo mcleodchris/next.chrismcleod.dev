@@ -42,3 +42,12 @@
   --grid-placement: auto-fit;
   --grid-min-item-size: clamp(16rem, 33%, 20rem);
 }
+
+/* The button sets the thumbnail width, independent of the image's intrinsic size. */
+.gallery > button {
+  min-inline-size: 0;
+}
+
+.gallery > button img {
+  inline-size: 100%;
+}

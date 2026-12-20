@@ -1,4 +1,3 @@
-{% set assetHash = global.buildId %}
 <!DOCTYPE html>
 <html lang="{{ meta.lang }}">
   <head>
@@ -29,17 +28,14 @@
     {% if page.url == '/' %}
       <style>{% globalCss %}</style>
     {% else %}
-      <link rel="stylesheet" href="/assets/css/global.css?{{ assetHash }}">
+      <link rel="stylesheet" href="{% stylesheetUrl %}">
     {% endif %}
-    <link rel="preload" href="/assets/fonts/duo/iAWriterDuoS-Regular.woff2" as="font" type="font/woff2" crossorigin >
-    <link rel="preload" href="/assets/fonts/duo/iAWriterDuoS-Bold.woff2" as="font" type="font/woff2" crossorigin >
-    <link rel="preload" href="/assets/fonts/quattro/iAWriterQuattroS-Bold.woff2" as="font" type="font/woff2" crossorigin >
+    <link rel="preload" href="/assets/fonts/latin/text-400-normal.woff2" as="font" type="font/woff2" crossorigin >
+    <link rel="preload" href="/assets/fonts/latin/text-700-normal.woff2" as="font" type="font/woff2" crossorigin >
+    <link rel="preload" href="/assets/fonts/latin/display-700-normal.woff2" as="font" type="font/woff2" crossorigin >
     <!-- inline js -->
     {% include "partials/js-inline.njk" %}
 
-    {% if loadComponents %}
-      <script type="module" src="/assets/scripts/app.js?{{ assetHash }}"></script>
-    {% endif %}
     <!-- everything else: meta tags, icons, open graph etc.  -->
     {% include "partials/meta-info.njk" %}
 		<script defer src="https://ping.chrismcleod.dev/script.js" data-website-id="0bdce112-ba27-405d-b227-627311328c20"></script>
