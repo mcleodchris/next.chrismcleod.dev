@@ -1,5 +1,5 @@
 <nav id="mainnav" class="navbar" aria-label="Main">
-  <ul>
+  <ul id="mainnav-links">
     {% for item in navigation.top %}
     <li>
       <a
@@ -18,10 +18,8 @@
   </ul>
 </nav>
 
-<!--  template element holding a button that needs to be injected when JavaScript is finally available. based on an article by Manuel Matuzovic, https://web.dev/website-navigation/, see also https://kittygiraudel.com/2022/09/30/templating-in-html/ -->
-
 <template id="burger-template">
-  <button type="button" aria-expanded="false" aria-label="Menu" aria-controls="mainnav">
+  <button type="button" aria-expanded="false" aria-label="Menu" aria-controls="mainnav-links">
     <span>Menu</span>
     <svg width="24" height="24" aria-hidden="true">
       <path
@@ -32,3 +30,26 @@
     </svg>
   </button>
 </template>
+
+{# Based on Manuel Matuzović’s https://web.dev/website-navigation/ #}
+<script>
+  (() => {
+    const nav = document.getElementById('mainnav');
+    const button = document.getElementById('burger-template').content.querySelector('button');
+    const close = () => button.setAttribute('aria-expanded', 'false');
+
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-expanded', button.getAttribute('aria-expanded') !== 'true');
+    });
+    nav.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        close();
+        button.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!nav.contains(event.target)) close();
+    });
+    nav.prepend(button);
+  })();
+</script>

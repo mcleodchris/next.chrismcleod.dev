@@ -12,7 +12,7 @@
     },
     {
         "name": "latte-pink",
-        "value": "#ea76cb"
+        "value": "#a73b85"
     },
     {
         "name": "latte-mauve",
@@ -28,15 +28,15 @@
     },
     {
         "name": "latte-peach",
-        "value": "#fe640b"
+        "value": "#b54708"
     },
     {
         "name": "latte-yellow",
-        "value": "#df8e1d"
+        "value": "#915908"
     },
     {
         "name": "latte-green",
-        "value": "#40a02b"
+        "value": "#297421"
     },
     {
         "name": "latte-teal",
@@ -44,7 +44,7 @@
     },
     {
         "name": "latte-sky",
-        "value": "#04a5e5"
+        "value": "#036e99"
     },
     {
         "name": "latte-sapphire",
@@ -52,11 +52,11 @@
     },
     {
         "name": "latte-blue",
-        "value": "#1e66f5"
+        "value": "#154aca"
     },
     {
         "name": "latte-lavender",
-        "value": "#7287fd"
+        "value": "#5046b5"
     },
     {
         "name": "latte-text",
@@ -68,7 +68,7 @@
     },
     {
         "name": "latte-subtext1",
-        "value": "#6c6f85"
+        "value": "#65687c"
     },
     {
         "name": "latte-overlay2",

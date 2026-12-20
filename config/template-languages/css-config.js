@@ -33,20 +33,21 @@ const designTokens = {
 export default eleventyConfig => {
   eleventyConfig.addTemplateFormats('css');
 
+  // Compile once per build, shared by the homepage and the cacheable stylesheet.
+  const entry = './src/assets/css/global.css';
+  let stylesheet;
+  const globalCss = async () => {
+    stylesheet ??= postcss([importGlob, postcssImport, designTokens, autoprefixer, cssnano])
+      .process(fs.readFileSync(entry, 'utf8'), { from: entry })
+      .then(result => result.css);
+    return stylesheet;
+  };
+  eleventyConfig.on('eleventy.before', () => {
+    stylesheet = undefined;
+  });
+  eleventyConfig.addShortcode('globalCss', globalCss);
   eleventyConfig.addExtension('css', {
     outputFileExtension: 'css',
-    compile: async (content, path) => {
-      if (path !== './src/assets/css/global.css') {
-        return;
-      }
-
-      return async () => {
-        let output = await postcss([importGlob, postcssImport, designTokens, autoprefixer, cssnano]).process(content, {
-          from: path
-        });
-
-        return output.css;
-      };
-    }
+    compile: async (content, path) => path === entry ? globalCss : undefined
   });
 };

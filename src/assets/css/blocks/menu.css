@@ -1,4 +1,5 @@
-@media (min-width: 38em) {
+/* Show the links in normal flow when scripting is disabled. */
+@media (min-width: 41em), (scripting: none) {
   nav.navbar {
     --nav-button-display: none;
     --nav-position: static;
@@ -7,6 +8,7 @@
   nav.navbar ul {
     --nav-list-background: transparent;
     --nav-list-layout: row;
+    flex-wrap: wrap;
     --nav-list-position: static;
     --nav-list-padding: 0;
     --nav-list-height: auto;
@@ -124,8 +126,12 @@ nav.navbar button {
   position: relative;
   z-index: 2;
   cursor: pointer;
-  align-items: center;
   padding: var(--space-xs) 0;
+}
+
+nav.navbar button:focus-visible {
+  outline: 3px solid;
+  outline-offset: 0.3ch;
 }
 
 nav.navbar span {

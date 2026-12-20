@@ -17,6 +17,7 @@
 
 .prose mark {
   background: var(--color-yellow);
+  color: var(--color-base);
 }
 
 .prose :not(.grid) li + li {

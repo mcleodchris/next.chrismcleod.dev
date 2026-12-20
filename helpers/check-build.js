@@ -210,6 +210,25 @@ const checks = {
     return problems.length ? `${problems.length} images without dimensions: ${problems.slice(0, 3).join('; ')}` : null;
   },
 
+  'homepage-portrait': () => {
+    const $ = loadDom(path.join(dir, 'index.html'));
+    const portrait = $('img.u-photo');
+    const source = portrait.siblings('source[type="image/avif"]');
+    const preload = $('link[rel="preload"][as="image"][type="image/avif"]');
+    if (portrait.attr('fetchpriority') !== 'high' || portrait.attr('loading') === 'lazy') {
+      return 'homepage portrait should load immediately at high priority';
+    }
+    const srcset = source.attr('srcset');
+    if (!srcset || srcset !== preload.attr('imagesrcset') ||
+        !source.attr('sizes') || source.attr('sizes') !== preload.attr('imagesizes')) {
+      return 'portrait preload and picture must use the same candidates and sizes';
+    }
+    const files = srcset.split(',').map(candidate => candidate.trim().split(/\s+/)[0]);
+    files.push(portrait.attr('src'));
+    const missing = files.filter(file => !file || !fs.existsSync(path.join(dir, file)));
+    return missing.length ? `missing portrait files: ${missing.join(', ')}` : null;
+  },
+
   'tag-links-resolve': () => {
     const problems = new Set();
     for (const file of htmlFiles) {
