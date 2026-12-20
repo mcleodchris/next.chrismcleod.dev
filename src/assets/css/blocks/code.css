@@ -99,6 +99,16 @@ pre[class*='language-'] {
   color: var(--color-peach);
 }
 
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .token.class-name {
+    color: #963806;
+  }
+}
+
+:root[data-theme='light'] .token.class-name {
+  color: #963806;
+}
+
 .token.color {
   color: var(--color-peach);
 }

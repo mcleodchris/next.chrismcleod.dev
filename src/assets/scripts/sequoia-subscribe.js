@@ -473,6 +473,15 @@ class SequoiaActionBase extends BaseElement {
 		try {
 			const resourceUri = await this.resolveResourceUri();
 
+			// A visitor without a local DID may still have a Sequoia session.
+			// Reuse any initial check and never undo an action on the first click.
+			await (this.statusCheck ?? this.checkStatusFor(resourceUri));
+			if (this.actioned) {
+				this.state = { type: "idle" };
+				this.render();
+				return;
+			}
+
 			const response = await fetch(this.callbackUri, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
@@ -598,7 +607,7 @@ class SequoiaSubscribe extends SequoiaActionBase {
 
 	connectedCallback() {
 		consumeReturnParams();
-		this.checkPublication();
+		this.statusCheck = getStoredSubscriberDid() ? this.checkPublication() : null;
 	}
 
 	get publicationUri() {
@@ -684,7 +693,7 @@ class SequoiaSubscribe extends SequoiaActionBase {
 
 		try {
 			const uri = await this.resolveResourceUri();
-			this.checkStatusFor(uri);
+			await this.checkStatusFor(uri);
 		} catch {
 			this.state = { type: "no-resource" };
 			this.render();
@@ -771,7 +780,7 @@ class SequoiaRecommend extends SequoiaActionBase {
 			return;
 		}
 
-		this.checkStatusFor(uri);
+		this.statusCheck = getStoredSubscriberDid() ? this.checkStatusFor(uri) : null;
 	}
 }
 

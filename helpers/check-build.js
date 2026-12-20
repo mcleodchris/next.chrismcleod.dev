@@ -165,6 +165,29 @@ const checks = {
     return problems.length ? summarise(problems) : { detail: String(count) };
   },
 
+  'note-urls-utc': () => {
+    const notes = walk(path.join(ROOT, 'src', 'notes'), file => file.endsWith('.md'));
+    if (!notes.length) return 'no individual notes found';
+    const problems = [];
+    for (const file of notes) {
+      const utc = new Date(frontMatter(file)?.date);
+      if (Number.isNaN(utc.getTime())) return `invalid note date in ${path.basename(file)}`;
+      const slug = utc.toISOString().slice(0, 16).replace(/\D/g, '');
+      if (!fs.existsSync(path.join(dir, 'notes', slug, 'index.html'))) problems.push(slug);
+    }
+    return problems.length ? summarise(problems) : { detail: notes.length };
+  },
+
+  'privacy-contact-links': () => {
+    const $ = loadDom(path.join(dir, 'privacy', 'index.html'));
+    for (const link of $('main a[href^="mailto:"], main a[href^="tel:"]')) {
+      if (!link.attribs.href.split(':')[1].trim() || !$(link).text().trim()) {
+        return 'privacy contact links need a destination and visible text';
+      }
+    }
+    return null;
+  },
+
   // The state file's `slug` is derived from the file name; the URL a record
   // links to is the post's Sequoia path, resolved from its title.
   'sequoia-slugs-resolve': () => {

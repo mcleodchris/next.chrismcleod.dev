@@ -105,7 +105,7 @@ The Bunny pull zone has settings that are not in this repository:
 
 ## Vendored code
 
-`src/assets/scripts/sequoia-comments.js` and `sequoia-subscribe.js` are web components from the [Sequoia](https://tangled.org/stevedylan.dev/sequoia) project, copied from `sequoia-cli` 0.5.7 (`node_modules/sequoia-cli/dist/components/`) and extended with CSS custom properties for the button styles. To update them, copy the new upstream files and re-apply those additions rather than refactoring them.
+`src/assets/scripts/sequoia-comments.js` and `sequoia-subscribe.js` are web components from the [Sequoia](https://tangled.org/stevedylan.dev/sequoia) project, copied from `sequoia-cli` 0.5.7 (`node_modules/sequoia-cli/dist/components/`). When updating them, reapply the CSS custom properties for button styles and the deferred subscription and recommendation checks. Only visitors with a stored DID need an immediate status check. For everyone else, the first click checks for an existing Sequoia session before submitting an action.
 
 ## Credits
 

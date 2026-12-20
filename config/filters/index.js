@@ -11,8 +11,11 @@ const md = new MarkdownIt();
 const where = (items, key, value) =>
   items.filter(item => key.split('.').reduce((o, k) => o?.[k], item) === value);
 
-/** Converts the given date string to ISO8610 format. */
+/** Converts the given date string to ISO 8601 format. */
 const toISOString = dateString => toDate(dateString).toISOString();
+
+/** Keep note URLs on UTC minutes, regardless of the build machine's time zone. */
+const noteSlug = date => toISOString(date).slice(0, 16).replace(/\D/g, '');
 
 /** A date some months later, its day clamped to the length of that month. */
 const addMonths = (date, months) => {
@@ -115,6 +118,7 @@ export { socialImageUrl };
 export default eleventyConfig => {
   eleventyConfig.addFilter('where', where);
   eleventyConfig.addFilter('toIsoString', toISOString);
+  eleventyConfig.addFilter('noteSlug', noteSlug);
   eleventyConfig.addFilter('formatDate', formatDate);
   eleventyConfig.addFilter('md', mdInline);
   eleventyConfig.addFilter('longAgo', longAgo);

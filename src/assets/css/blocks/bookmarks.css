@@ -4,6 +4,9 @@
 .bookmarks a {
   text-decoration: none;
 }
+.bookmarks .e-content a {
+  overflow-wrap: anywhere;
+}
 .bookmarks li.h-entry {
   font-size: var(--size-step-1);
   max-inline-size: var(--wrapper-max-width, 85rem);

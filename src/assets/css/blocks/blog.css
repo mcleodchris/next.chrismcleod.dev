@@ -28,7 +28,7 @@
 footer.coffee {
   --flow-space: var(--space-s-m);
   font-size: var(--size-step-1);
-  background-color: var(--color-surface2);
+  background-color: var(--color-surface0);
   color: var(--color-text);
   padding: var(--space-m-l);
   border-radius: var(--border-radius);

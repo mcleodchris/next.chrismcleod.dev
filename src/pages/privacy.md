@@ -31,17 +31,32 @@ Very secure, as this website does not collect any information.
 **How secure is this website?**
 This website transmits itself using HTTPS, encrypting all data between the browser and the server. Your network provider can still see that you are downloading assets from this site, but not its content. This also protects you from third parties intercepting data, for example, while browsing on public WiFi, or from network providers injecting advertisements on this site. All relevant response HTTP headers are set for your protection and the Content Security Policy is adjusted to this websites requirements.
 
+{% set address = meta.address %}
+{% if address.firma or address.street or address.zip or address.city or address.mobileCall or address.email %}
 **Data controller**
-{{ meta.address.firma }}
-{{ meta.address.street }}
-{{ meta.address.zip }}, {{ meta.address.city }}
-Tel: <a href="tel:{{ meta.address.mobileCall }}">{{ meta.address.mobileDisplay }}</a>
-Mail: <a href="mailto:{{ meta.address.email }}">{{ meta.address.email }}</a>
+{%- if address.firma %}
+{{ address.firma }}
+{%- endif %}
+{%- if address.street %}
+{{ address.street }}
+{%- endif %}
+{%- if address.zip or address.city %}
+{{ address.zip }}{% if address.zip and address.city %}, {% endif %}{{ address.city }}
+{%- endif %}
+{%- if address.mobileCall %}
+Tel: <a href="tel:{{ address.mobileCall }}">{{ address.mobileDisplay or address.mobileCall }}</a>
+{%- endif %}
+{%- if address.email %}
+Mail: <a href="mailto:{{ address.email }}">{{ address.email }}</a>
 
-If you have any questions or doubts, please contact me: <a href="mailto:{{ meta.address.email }}">{{ meta.address.email }}</a>
+If you have any questions or doubts, please contact me by [email](mailto:{{ address.email }}).
+{% endif %}
+{% endif %}
 
 **Changes to the policy**
 If I change the content of this policy, those changes will be effective at the time I post them here.
 
+{% if address.email %}
 **Complaints**
-If you have any reason to complain about the way I handle your privacy, please contact me by email: <a href="mailto:{{ meta.address.email }}">{{ meta.address.email }}</a>.
+If you have any reason to complain about the way I handle your privacy, please contact me by [email](mailto:{{ address.email }}).
+{% endif %}
