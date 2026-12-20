@@ -3692,6 +3692,34 @@
       },
       "source": "mage"
     },
+    "https://assets.chrismcleod.dev/chrismcleod.dev/assets/f7e201ab-861d-4a63-a745-dc54f0576996.png": {
+      "width": 960,
+      "height": 1706,
+      "variants": {
+        "avif": [
+          320,
+          570,
+          650,
+          820,
+          960
+        ],
+        "webp": [
+          320,
+          570,
+          650,
+          820,
+          960
+        ],
+        "jpeg": [
+          320,
+          570,
+          650,
+          820,
+          960
+        ]
+      },
+      "source": "mage"
+    },
     "https://assets.chrismcleod.dev/chrismcleod.dev/assets/f84424fd-491d-4347-8d6a-6010b810b747.PNG": {
       "width": 820,
       "height": 820,
@@ -3715,6 +3743,37 @@
       "source": "mage"
     },
     "https://assets.chrismcleod.dev/chrismcleod.dev/assets/fa7f6f27-48cc-4575-965a-526d86ae50f3.jpeg": {
+      "width": 1200,
+      "height": 1200,
+      "variants": {
+        "avif": [
+          320,
+          570,
+          650,
+          820,
+          960,
+          1200
+        ],
+        "webp": [
+          320,
+          570,
+          650,
+          820,
+          960,
+          1200
+        ],
+        "jpeg": [
+          320,
+          570,
+          650,
+          820,
+          960,
+          1200
+        ]
+      },
+      "source": "mage"
+    },
+    "https://assets.chrismcleod.dev/chrismcleod.dev/assets/fb2b66ec-7063-4dcc-a52f-d4403a6400d8.jpeg": {
       "width": 1200,
       "height": 1200,
       "variants": {
