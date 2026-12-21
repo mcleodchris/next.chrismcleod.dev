@@ -3219,6 +3219,37 @@
       },
       "source": "mage"
     },
+    "https://assets.chrismcleod.dev/chrismcleod.dev/assets/d069a8fa-0ad8-4dd6-bee0-d1814351ea7d.png": {
+      "width": 1200,
+      "height": 1200,
+      "variants": {
+        "avif": [
+          320,
+          570,
+          650,
+          820,
+          960,
+          1200
+        ],
+        "webp": [
+          320,
+          570,
+          650,
+          820,
+          960,
+          1200
+        ],
+        "jpeg": [
+          320,
+          570,
+          650,
+          820,
+          960,
+          1200
+        ]
+      },
+      "source": "mage"
+    },
     "https://assets.chrismcleod.dev/chrismcleod.dev/assets/d2d6494e-3dfa-46e5-baeb-f3abe78fcc2b.jpg": {
       "width": 1200,
       "height": 800,
