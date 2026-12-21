@@ -1,0 +1,49 @@
+{% from "design/macros.njk" import stamp, map %}
+{% set posts = collections.posts %}
+{% set lead = posts[0] %}
+<div class="front">
+  <article class="lead h-entry">
+    <header>
+      <img src="/pixel-meadow/latest_little_thing.png" width="254" height="340" alt="Latest little thing">
+      <div class="dateline">
+        {{ stamp(lead.date,'D MMMM YYYY') }}
+        <a href="#more-posts">More posts <span aria-hidden="true">↓</span></a>
+      </div>
+      <h1><a class="p-name u-url" rel="bookmark" href="{{ lead.url }}">{{ lead.data.title | escape }}</a></h1>
+    </header>
+    <div class="e-content prose">{{ lead.templateContent | postOutline(lead.url) | safe }}</div>
+    <footer>
+      <a href="{{ lead.url }}">Permalink</a>
+      <a href="#more-posts">Browse older posts</a>
+    </footer>
+  </article>
+  <aside class="shelf" id="more-posts" tabindex="-1" aria-label="More posts">
+    {{ map(posts) }}
+    <section class="recent">
+      <h2><img src="/pixel-meadow/4_icon.png" width="343" height="367" alt="">The Four Less Recent</h2>
+      {% for item in posts.slice(1, 5) %}
+        <article class="h-entry">
+          {{ stamp(item.date,'D MMMM YYYY') }}
+          <h3><a class="p-name u-url" href="{{ item.url }}">{{ item.data.title | escape }}</a></h3>
+          <p class="p-summary">{{ item.templateContent | opening(146) | escape }}</p>
+        </article>
+      {% endfor %}
+      <a class="more" href="/blog/">Browse all {{ posts.length }} posts <span aria-hidden="true">→</span></a>
+    </section>
+    <section class="reading">
+      <h2><a href="/paths/">Reading paths <span aria-hidden="true">→</span></a></h2>
+      {% for path in posts | readingPaths %}
+        <a href="/paths/#{{ path.id }}">{{ path.name }} <small>{{ path.first }}–{{ path.last }}</small></a>
+      {% endfor %}
+    </section>
+    <section class="then" id="from-the-archives">
+      <div class="line"><h2>From the archives</h2><button type="button" hidden class="another">Shuffle</button></div>
+      {% set oldest = posts | last %}
+      <div class="pick" aria-atomic="true">
+        <time datetime="{{ oldest.date | toIsoString }}">{{ oldest.date | formatDate('D MMMM YYYY') }}</time>
+        <h3><a href="{{ oldest.url }}">{{ oldest.data.title | escape }}</a></h3>
+        <p>{{ oldest.templateContent | opening(170) | escape }}</p>
+      </div>
+    </section>
+  </aside>
+</div>

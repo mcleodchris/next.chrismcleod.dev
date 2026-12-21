@@ -41,11 +41,11 @@ layout: base
     observer.observe(element);
   }
 
-  const actions = () => import("{% scriptUrl 'sequoia-subscribe' %}");
+  const actions = () => import("{% assetUrl 'sequoia-subscribe' %}");
   const params = new URLSearchParams(location.search);
   // Consume Sequoia return parameters even when the reader is back at the top.
   if (params.has('sequoia_did') || params.has('sequoia_unsubscribed')) actions();
   else loadNear('sequoia-recommend', actions);
 
-  loadNear('sequoia-comments', () => import("{% scriptUrl 'sequoia-comments' %}"));
+  loadNear('sequoia-comments', () => import("{% assetUrl 'sequoia-comments' %}"));
 </script>

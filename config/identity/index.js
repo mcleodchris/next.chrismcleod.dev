@@ -35,7 +35,7 @@ export const slug = text =>
 /**
  * The path Sequoia publishes a Post's AT Protocol record under. Sequoia
  * (sequoia-cli 0.5.7, `resolvePathTemplate`) slugifies `{title}` its own way,
- * so this can differ from the Post's URL; the redirects collection bridges them.
+ * so this can differ from the Post's URL; src/redirects.11tydata.js bridges them.
  */
 const sequoiaPath = title => {
   const sequoiaSlug = String(title ?? '')

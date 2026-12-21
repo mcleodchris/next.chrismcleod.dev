@@ -1,0 +1,13 @@
+{% from "design/macros.njk" import archiveHeader, rows %}
+{{ archiveHeader('/topics/') }}
+<h2>{{ tag | escape }}</h2>
+{% for path in collections.posts | readingPaths | where('topic',tag) %}
+  <a class="more" href="/paths/#{{ path.id }}">Reading path · {{ path.name | escape }} <span aria-hidden="true">→</span></a>
+{% endfor %}
+{% for kind in ['post','note','bookmark'] %}
+  {% set items = collections[tag] | where('data.layout',kind) | reverse %}
+  {% if items.length %}
+    <h3 class="eyebrow">{{ kind }}s · {{ items.length }}</h3>
+    {{ rows(items) }}
+  {% endif %}
+{% endfor %}

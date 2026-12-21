@@ -48,28 +48,23 @@ const findKey = (lines, key) => {
   return { start, end };
 };
 
-const editBlock = (text, edit) => {
-  const match = text.match(BLOCK);
-  if (!match) throw new Error('No front matter block');
-  const [whole, eol, body] = match;
-  const lines = body.split(/\r?\n/);
-  const edited = edit(lines);
-  if (!edited) return text;
-  return `---${eol}${edited.join(eol)}${eol}---${text.slice(whole.length)}`;
-};
-
 /**
  * Sets `key` to `value` (a string or a list), replacing its old value or
  * adding it at the end. Throws rather than return front matter that does not
  * read back with `key` set to `value`.
  */
 export const setValue = (text, key, value) => {
-  const result = editBlock(text, lines => {
-    const line = `${key}: ${format(value)}`;
-    const found = findKey(lines, key);
-    if (!found) return [...lines, line];
-    return [...lines.slice(0, found.start), line, ...lines.slice(found.end)];
-  });
+  const match = text.match(BLOCK);
+  if (!match) throw new Error('No front matter block');
+  const [whole, eol, body] = match;
+  // Some imported posts mix CRLF and LF. Retain each original line break.
+  const lines = whole.slice(3 + eol.length, -3).split(/(?<=\n)/);
+  const found = findKey(body.split(/\r?\n/), key);
+  const start = found?.start ?? lines.length;
+  const end = found?.end ?? start;
+  const separator = lines[end - 1]?.match(/\r?\n$/)?.[0] ?? eol;
+  lines.splice(start, end - start, `${key}: ${format(value)}${separator}`);
+  const result = `---${eol}${lines.join('')}${text.slice(whole.length - 3)}`;
   const readBack = readFrontMatter(result);
   if (!readBack || JSON.stringify(readBack[key]) !== JSON.stringify(value)) {
     throw new Error(`Setting ${key} would not leave valid front matter with that value`);

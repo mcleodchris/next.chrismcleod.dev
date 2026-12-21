@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Social previews and icons — Chris McLeod</title>
+  <link rel="icon" href="/favicon.svg?v={{ iconVersion }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% assetUrl 'style' %}">
+  <style>
+    body { background: var(--wash) }
+    h1, h2 { margin-bottom: 1rem }
+    section { margin-top: 2.5rem }
+    .pair { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(26rem,100%),1fr)); gap:1.5rem }
+    .pair > * { min-width:0 }
+    .cards img, select { display:block; width:100%; height:auto }
+    .cards p, .cards label { display:block; margin-block:1rem .5rem }
+    .tab { display:flex; align-items:center; gap:1rem; padding:1rem 1.4rem; font:1rem var(--system-sans) }
+    .light { background:#fff; color:#132820 }
+    .dark { background:#19191a; color:#f5f4ef }
+    .tab img:last-child { margin-left:auto }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <h1>Social previews</h1>
+    <p>Choose a post to see its cover. Open either image at full size.</p>
+    <div class="pair cards">
+      <section>
+        <h2>Blog post</h2>
+        {% set latest = collections.posts | first %}
+        {% set src = latest.data.title | coverPath %}
+        <a id="cover" href="{{ src | escape }}"><img src="{{ src | escape }}" alt="{{ latest.data.title | escape }}" width="1200" height="630"></a>
+        <label for="posts">Browse all {{ collections.posts.length }} posts</label>
+        <select id="posts">
+          {% for post in collections.posts %}
+          <option value="{{ post.data.title | coverPath | escape }}">{{ post.date | formatDate('YYYY') }} · {{ post.data.title | escape }}</option>
+          {% endfor %}
+        </select>
+      </section>
+      <section>
+        <h2>Homepage and other pages</h2>
+        <a href="{{ '' | coverPath }}"><img src="{{ '' | coverPath }}" alt="{{ meta.meta_data.opengraph_default_alt }}" width="1200" height="630"></a>
+        <p>The full map comes from the <a href="/blog/">archives</a>. Each post shows the months from January up to its publication month, marked in orange.</p>
+      </section>
+    </div>
+    <section>
+      <h2>Browser icons</h2>
+      <div class="pair">
+        {% for theme in ['light','dark'] %}
+          <div class="tab {{ theme }}">
+            <img src="/favicon-16x16.png?v={{ iconVersion }}" alt="" width="16" height="16"> Chris McLeod
+            <img src="/favicon-32x32.png?v={{ iconVersion }}" alt="" width="32" height="32">
+            <img src="/favicon.svg?v={{ iconVersion }}" alt="Pixel Meadow" width="56" height="56">
+          </div>
+        {% endfor %}
+      </div>
+      <p style="margin-top:1rem"><a href="/">Back to the blog</a></p>
+    </section>
+  </main>
+  <script>
+    const posts = document.querySelector('#posts');
+    const cover = document.querySelector('#cover');
+    function previewPost() {
+      cover.href = cover.firstElementChild.src = posts.value;
+      cover.firstElementChild.alt = posts.selectedOptions[0].textContent;
+    }
+    posts.addEventListener('change', previewPost);
+    window.addEventListener('pageshow', previewPost);
+  </script>
+</body>
+</html>

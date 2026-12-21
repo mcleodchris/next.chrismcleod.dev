@@ -1,4 +1,6 @@
 import site from '../../src/_data/meta.js';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import MarkdownIt from 'markdown-it';
 import { SYSTEM_TAGS } from '../collections/index.js';
 import { formatDate, toDate } from '../utils/index.js';
@@ -47,44 +49,17 @@ const longAgo = date => relativeTime.format(-Math.round(Math.abs(yearsAgo(date))
 /** Full years from a date until now. */
 const dateDiff = date => Math.trunc(yearsAgo(date)) || 0;
 
-/**
- * Render content as inline markdown if single line, or full
- * markdown if multiline. for md in yaml
- * @param {string} [content]
- * @param {import('markdown-it').Options} [opts]
- * @return {string|undefined}
- */
-
-const mdInline = (content, opts) => {
-  if (!content) {
-    return;
-  }
-
-  if (opts) {
-    md.set(opts);
-  }
-
-  let inline = !content.includes('\n');
-
-  // If there's quite a bit of content, we want to make sure
-  // it's marked up for readability purposes
-  if (inline && content.length > 200) {
-    inline = false;
-  }
-
-  return inline ? md.renderInline(content) : md.render(content);
+/** Render short feed footers inline, longer or multiline footers as blocks. */
+const mdInline = content => {
+  if (!content) return;
+  return content.length > 200 || content.includes('\n') ? md.render(content) : md.renderInline(content);
 };
 
-// const excludeTag = (array, tag) => array.filter(item => item !== tag);
 const excludeTag = (tags, tagToExclude) => {
   if (!Array.isArray(tags)) return [];
   return tags.filter(tag => tag !== tagToExclude);
 };
 
-const dateForFeed = date => {
-  // thanks Robb
-  return date.toISOString();
-};
 const stripIndex = path => {
   if (!path) return '';
   return path.replace('/index.html', '/');
@@ -104,10 +79,14 @@ const filterTagsFromFeeds = (array) => {
 /** Removes the system tags, leaving the tags that describe a topic. */
 const topicTags = tags => [].concat(tags ?? []).filter(tag => !SYSTEM_TAGS.includes(tag));
 
-/** The absolute URL of a page's Preview image, or of the site's default image. */
+// Give social clients a fresh URL without changing the filename Sequoia reads.
+const siteImageVersion = createHash('sha256')
+  .update(readFileSync(new URL('../../src' + site.meta_data.opengraph_default, import.meta.url)))
+  .digest('hex').slice(0, 16);
 const socialImageUrl = data => {
-  if (data.ogImage) return `${site.url}/assets/images/social-preview/${data.ogImage}`;
-  return `${site.url}${site.meta_data.opengraph_default}`;
+  const path = data.ogImage ? '/assets/images/social-preview/' + data.ogImage : site.meta_data.opengraph_default;
+  const version = data.ogImageVersion ?? (data.ogImage ? null : siteImageVersion);
+  return site.url + path + (version ? '?v=' + version : '');
 };
 
 /** `{{ src | picture(alt, className, sizes) }}`: responsive markup from the image manifest. */
@@ -124,7 +103,6 @@ export default eleventyConfig => {
   eleventyConfig.addFilter('longAgo', longAgo);
   eleventyConfig.addFilter('dateDiff', dateDiff);
   eleventyConfig.addFilter('excludeTag', excludeTag);
-  eleventyConfig.addFilter('dateForFeed', dateForFeed);
   eleventyConfig.addFilter('stripIndex', stripIndex);
   eleventyConfig.addFilter('filterTagsFromFeeds', filterTagsFromFeeds);
   eleventyConfig.addFilter('topicTags', topicTags);

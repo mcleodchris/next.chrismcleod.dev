@@ -33,9 +33,16 @@ rel="canonical" href="{{ meta.url }}{{ page.url }}"> <!-- Links to information a
 <meta property="og:url" content="{{ meta.url }}{{ page.url }}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{% if title %}{{ title }}{% else %}{{ meta.siteName }}{% endif %}">
-{% set socialImage = { ogImage: ogImage } | socialImageUrl %}
+{% set card = card or { ogImage: ogImage, ogImageVersion: ogImageVersion } %}
+{% set socialImage = card | socialImageUrl %}
 <meta property="og:image" content="{{ socialImage }}">
-<meta property="og:image:alt" content="{% if socialImage == meta.url + meta.meta_data.opengraph_default %}{{ meta.meta_data.opengraph_default_alt }}{% endif %}">
+{% set cardAlt %}{% if card.ogImage %}{{ title | escape }} — Chris McLeod, {{ page.date | formatDate('D MMMM YYYY') }}{% else %}{{ meta.meta_data.opengraph_default_alt | escape }}{% endif %}{% endset %}
+<meta property="og:image:alt" content="{{ cardAlt | safe }}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+{% if card.ogImageVersion %}<meta property="og:image:height" content="630">{% endif %}
+<meta name="twitter:image" content="{{ socialImage }}">
+<meta name="twitter:image:alt" content="{{ cardAlt | safe }}">
 <meta property="og:description" content="{% if description %}{{ description }}{% else %}{{ meta.siteDescription }}{% endif %}">
 <meta property="og:site_name" content="{{ meta.siteName }}">
 <meta property="og:locale" content="{{ meta.locale }}">
@@ -53,12 +60,13 @@ name="twitter:dnt" content="on"> <!-- Favicon -->
 {% if meta.meta_data.fediverseCreator %}
 <meta name="fediverse:creator" content="{{ meta.meta_data.fediverseCreator }}" />
 {% endif %}
-<link rel="icon" href="{{ '/favicon.ico' | url }}" sizes="any">
-<link rel="icon" href="{{ '/favicon.svg' | url }}" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="{{ '/apple-touch-icon.png' | url }}">
-<link rel="icon" type="image/png" href="{{ '/favicon-32x32.png' | url }}" sizes="32x32">
-<link rel="icon" type="image/png" href="{{ '/favicon-16x16.png' | url }}" sizes="16x16">
-<link rel="manifest" href="{{ '/site.webmanifest' | url }}">
+{% set version = '?v=' + iconVersion %}
+<link rel="icon" href="{{ '/favicon.ico' | url }}{{ version }}" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ '/apple-touch-icon.png' | url }}{{ version }}">
+<link rel="icon" type="image/png" href="{{ '/favicon-16x16.png' | url }}{{ version }}" sizes="16x16">
+<link rel="icon" type="image/png" href="{{ '/favicon-32x32.png' | url }}{{ version }}" sizes="32x32">
+<link rel="icon" href="{{ '/favicon.svg' | url }}{{ version }}" type="image/svg+xml" sizes="any">
+<link rel="manifest" href="{{ '/site.webmanifest' | url }}{{ version }}">
 <!-- IndieWeb endpoints -->
 <link rel="micropub" href="https://indieweb.chrismcleod.dev/micropub">
 <link rel="authorization_endpoint" href="https://indieweb.chrismcleod.dev/auth">

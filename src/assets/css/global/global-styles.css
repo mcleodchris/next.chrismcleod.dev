@@ -118,9 +118,4 @@ article [href^='http']:not([href*='chrismcleod.dev'])::after {
 /* Base selection styles that invert whatever colours are rendered */
 ::selection {
   background: var(--color-overlay0);
-  /* color: var(--color-bg); */
-}
-
-.preload-transitions * {
-  transition: none !important;
 }

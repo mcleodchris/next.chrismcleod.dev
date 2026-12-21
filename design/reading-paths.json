@@ -1,0 +1,183 @@
+{
+  "working-from-home": {
+    "name": "Working from home",
+    "about": "In 2005 my first tip for working from home was to get up early. Nineteen years later I was setting my alarm for 5am and spending some of that extra time flying a dragon round Pandaria.",
+    "topic": "work-from-home",
+    "slugs": [
+      "six-tips-for-working-from-home",
+      "the-home-office",
+      "how-to-work-remotely-as-a-software-developer",
+      "on-working-from-home",
+      "a-typical-day",
+      "early-riser"
+    ]
+  },
+  "getting-back-to-normal": {
+    "name": "Getting back to normal",
+    "intro": "When I wrote about my stroke in 2005, typing was a pain. A fortnight later I was back at my iBook and my occupational therapist reckoned typing was as good an exercise as any for my left hand.",
+    "topic": "cerebral-haemorrhage",
+    "slugs": [
+      "life-is-a-lemon",
+      "home-from-hospital",
+      "back-to-work-today",
+      "life-is-a-lemon-pt-2",
+      "music-helps-make-memories"
+    ]
+  },
+  "pixel-meadow": {
+    "name": "The Pixel Meadow years",
+    "slugs": [
+      "do-you-remember-the-first-time",
+      "about-elastic-layouts",
+      "does-your-blog-design-influence-what-you-write",
+      "lets-try-this-again"
+    ]
+  },
+  "saving-the-blog": {
+    "name": "Saving the blog",
+    "slugs": [
+      "archive-digging",
+      "rewriting-history",
+      "reclaiming-history",
+      "regarding-the-thoughtful-cultivation-of-the-archived-internet",
+      "new-year-old-posts",
+      "post-restoration-project-dealing-with-wordpress-post-kinds-data"
+    ]
+  },
+  "linux": {
+    "name": "Getting Linux online",
+    "slugs": [
+      "centrino-wireless-in-gentoo",
+      "gentoo-on-a-samsung-x10",
+      "i-miss-linux",
+      "installing-the-ugreen-be6500-wifi-7-usb-dongle-on-arch-linux"
+    ]
+  },
+  "media": {
+    "name": "From Kindle to a home library",
+    "slugs": [
+      "in-search-of-the-electronic-book",
+      "three-months-with-the-amazon-kindle",
+      "its-2013-why-cant-i-have-the-media-i-want-in-the-format-i-want-for-a-fair-price",
+      "my-changing-media-landscape"
+    ]
+  },
+  "miniatures": {
+    "name": "Back to the painting table",
+    "intro": "When I came back to Warhammer, the one army I really regretted no longer having was the Sisters of Battle I’d bought with my paper round money in 1997. Eventually I decided to see how much of it I could recreate.",
+    "topic": "warhammer",
+    "slugs": [
+      "on-returning-to-warhammer-40000-the-game",
+      "armies-on-parade-starting-the-display-board",
+      "what-hobby-project-comes-next",
+      "completed-order-of-the-eternal-saint-for-painthammer2019",
+      "⚜️-project-sanctic",
+      "unboxing-and-building-the-1997-sisters-of-battle-immolator"
+    ]
+  },
+  "3d-printing": {
+    "name": "When the tools become a hobby",
+    "intro": "I was warned that 3D printing would become a hobby in itself. I didn’t believe it. Eight or nine months, two printers and a fair bit of swearing later, I’d come round to that way of thinking.",
+    "topic": "3d-printing",
+    "slugs": [
+      "adventures-in-the-third-dimension",
+      "my-first-prototype",
+      "magpuck-prototype-v2",
+      "oh-lychee-you-tried",
+      "supports"
+    ]
+  },
+  "hobby-backlog": {
+    "name": "Too. Damn. Many.",
+    "intro": "At one point I had nearly 400 miniatures waiting to be assembled or painted. My solution was to stick practically everything in the loft. Unfortunately, that didn’t make me any better at finishing things.",
+    "topic": "miniatures",
+    "slugs": [
+      "declaring-hobby-bankruptcy-and-maintaining-sanity",
+      "time-to-revisit-an-old-hobby-project",
+      "the-cheap-gamer-planning-your-buying",
+      "finishing",
+      "the-lord-of-the-rings-arwen"
+    ]
+  },
+  "atproto": {
+    "name": "Hosting my own data on AtProto",
+    "linkLabel": "Follow the AtProto story",
+    "slugs": [
+      "a-hello-world-for-bluesky-the-at-protocol",
+      "next-steps-with-bluesky-hosting-your-own-data-and-more-on-the-api",
+      "setting-up-a-new-atproto-pds-and-migrating-from-your-old-one"
+    ]
+  },
+  "work": {
+    "name": "The people side of software",
+    "about": "In 2013 I became a people manager just in time to give my first appraisals. Eight years later, my own appraisal got me thinking about what sort of leader I was.",
+    "slugs": [
+      "hitting-goals-celebrating-and-giving-credit",
+      "management-material",
+      "my-journey-from-developer-to-customer-service",
+      "appraisal",
+      "soaring"
+    ]
+  },
+  "learning-azure": {
+    "name": "Learning Azure",
+    "about": "In 2019 I asked how to get started with PHP on Azure. Five years and a few exams later, I got an 18-year-old PHP app running there.",
+    "slugs": [
+      "azure",
+      "summer-of-certifications",
+      "microsoft-certified-azure-developer-associate",
+      "microsoft-certified-azure-devops-engineer-expert",
+      "adventures-in-containerising-a-legacy-php-app-for-azure"
+    ]
+  },
+  "always-be-learning": {
+    "name": "Always be learning",
+    "about": "I struggled through Power Platform and loved the Azure AI course that followed. A chance conversation at work got me studying site reliability. I even fitted a green software course into a couple of lunch breaks.",
+    "topic": "certifications",
+    "slugs": [
+      "microsoft-certified-power-platform-fundamentals",
+      "microsoft-certified-azure-ai-fundamentals",
+      "microsoft-certified-microsoft-365-fundamentals",
+      "certified-devops-institute-site-reliability-engineering-fundamentals",
+      "green-software-for-practitioners-lfc131"
+    ]
+  },
+  "making-the-rounds": {
+    "name": "Making the rounds",
+    "follow": "In December I made a blog you could only read in a feed reader. By January I was writing about how much I missed visiting people’s websites.",
+    "topic": "feeds",
+    "topicLabel": "More on RSS and feeds",
+    "slugs": [
+      "rss-reader-recommendations",
+      "links-page-improvements",
+      "blogging-is-where-its-at-again",
+      "so-about-that-feed-reader-only-blog-idea",
+      "visiting-websites"
+    ]
+  },
+  "social-media": {
+    "name": "Social media, on and off",
+    "follow": "I tried to “soft quit” Instagram. I liked Mastodon when it ran hours late. So how did I end up happily following about 900 accounts on Bluesky?",
+    "topic": "social-media",
+    "topicLabel": "More on social media",
+    "slugs": [
+      "forget-deleting-even-deactivating-your-facebook-account-can-be-difficult",
+      "gripes-about-the-instagram-algorithmic-feed",
+      "d-day",
+      "adding-instagram-to-a-social-reader",
+      "slow-cial-media",
+      "follower-count"
+    ]
+  },
+  "sharing-links": {
+    "name": "Sharing links",
+    "bookmarks": "In 2003 I was picking out links from FeedDemon on a dull Monday morning. After a detour through del.icio.us and a few iOS shortcuts, those links got a page of their own.",
+    "slugs": [
+      "recommended-reads",
+      "is-it-wrong-to-submit-your-own-entries-to-delicious",
+      "reading-list-links-8th-november",
+      "indieweb-sharing-with-ios-shortcuts",
+      "adding-a-bookmarks-page"
+    ]
+  }
+}

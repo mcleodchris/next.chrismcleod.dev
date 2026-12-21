@@ -1,8 +1,4 @@
 ---
-pagination:
-  data: collections.redirects
-  size: 1
-  alias: redirect
 permalink: "{{ redirect.from }}{% if not redirect.from.endsWith('.html') %}index.html{% endif %}"
 eleventyExcludeFromCollections: true
 excludeFromSitemap: true
@@ -13,3 +9,4 @@ layout: null
 <meta http-equiv="refresh" content="0; url={{ redirect.to }}">
 <meta name="robots" content="noindex">
 <p><a href="{{ redirect.to }}">This page has moved.</a></p>
+</html>

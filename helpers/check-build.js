@@ -2,7 +2,7 @@
  * Checks a built site for known classes of bugs.
  *
  * Usage:
- *   node helpers/check-build.js <dir> [--allow <check-name>]...
+ *   node helpers/check-build.js <dir> [--preview] [--allow <check-name>]...
  *
  * Prints one line per check (PASS, FAIL or WARN for an allowed failure) and
  * exits with code 1 if any check that was not allowed failed.
@@ -11,23 +11,24 @@
 import fs from 'fs';
 import { createHash } from 'node:crypto';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import * as cheerio from 'cheerio';
 import { XMLValidator, XMLParser } from 'fast-xml-parser';
 import { identity } from '../config/identity/index.js';
 import { readFrontMatter } from './front-matter.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.join(import.meta.dirname, '..');
 
 const args = process.argv.slice(2);
 const dir = args[0];
 const allowed = new Set();
+const preview = args.includes('--preview');
+const fontPreloads = preview ? 0 : 3;
 for (let i = 1; i < args.length; i++) {
   if (args[i] === '--allow' && args[i + 1]) allowed.add(args[++i]);
 }
 
 if (!dir || !fs.existsSync(dir)) {
-  console.error('Usage: node helpers/check-build.js <dir> [--allow <check-name>]...');
+  console.error('Usage: node helpers/check-build.js <dir> [--preview] [--allow <check-name>]...');
   process.exit(2);
 }
 
@@ -129,6 +130,9 @@ const checks = {
         continue;
       }
       const doc = parser.parse(text);
+      if (doc.urlset && /<loc>https?:\/\/[^/]+\/assets\//.test(text)) {
+        problems.push(`${rel(file)}: asset included in sitemap`);
+      }
       const text0 = value => (typeof value === 'object' ? value?.['#text'] : value);
       if (doc.feed && !String(text0(doc.feed.title) ?? '').trim()) {
         problems.push(`${rel(file)}: empty feed title`);
@@ -236,6 +240,9 @@ const checks = {
 
   'homepage-portrait': () => {
     const $ = loadDom(path.join(dir, 'index.html'));
+    if (preview) {
+      return $('img.u-photo, [href*="portrait-"]').length ? 'unexpected portrait in preview' : null;
+    }
     const portrait = $('img.u-photo');
     const source = portrait.siblings('source[type="image/avif"]');
     const preload = $('link[rel="preload"][as="image"][type="image/avif"]');
@@ -295,7 +302,7 @@ const checks = {
         return `missing or unused Latin font preload: ${font}`;
       }
     }
-    return fonts.length === 3 ? null : 'expected three font preloads';
+    return fonts.length === fontPreloads ? null : `expected ${fontPreloads} static font preloads`;
   },
 
   'og-image-is-image': () => {
@@ -303,7 +310,11 @@ const checks = {
     for (const file of htmlFiles) {
       const match = readHtml(file).match(/<meta property="og:image" content="([^"]*)"/);
       if (!match) continue;
-      if (!/^https?:\/\/.+\.(jpe?g|png|webp)$/i.test(match[1])) problems.add(`${rel(file)}: ${match[1]}`);
+      const url = new URL(match[1]);
+      if (!/^https?:\/\/.+\.(jpe?g|png|webp)(?:\?v=[a-f0-9]{16})?$/i.test(match[1]) ||
+          (url.pathname.startsWith('/assets/images/') && !fs.existsSync(path.join(dir, decodeURIComponent(url.pathname))))) {
+        problems.add(`${rel(file)}: ${match[1]}`);
+      }
     }
     return problems.size ? summarise([...problems]) : null;
   }

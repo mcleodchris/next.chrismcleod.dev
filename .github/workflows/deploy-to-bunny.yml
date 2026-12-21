@@ -57,6 +57,10 @@ jobs:
         env:
           MAGE_API_TOKEN: ${{ secrets.MAGE_API_TOKEN }}
         run: npm run images:sync || echo "::warning::Image manifest sync failed; using committed manifest"
+      - name: Sync note links from Mage
+        env:
+          MAGE_API_TOKEN: ${{ secrets.MAGE_API_TOKEN }}
+        run: node helpers/sync-note-syndication.js || echo "::warning::Note link sync failed; using committed links"
       - name: Generate OG images
         run: npm run og
       - name: Build
@@ -68,7 +72,12 @@ jobs:
           PDS_URL: ${{ secrets.PDS_URL }}
           ATP_IDENTIFIER: ${{ secrets.ATP_IDENTIFIER }}
           ATP_APP_PASSWORD: ${{ secrets.ATP_APP_PASSWORD }}
-        run: npx sequoia publish
+        # The pinned CLI can exit successfully after a failed cover upload.
+        # Do not commit the new hashes until each document has its cover.
+        run: |
+          set -o pipefail
+          npx sequoia publish 2>&1 | tee "$RUNNER_TEMP/sequoia.log"
+          node helpers/check-sequoia-publish.js "$RUNNER_TEMP/sequoia.log"
       # Rebuild so pages include the atUri values Sequoia just wrote.
       - name: Build with published state
         run: npm run build
@@ -83,7 +92,7 @@ jobs:
         run: |
           git config user.name "${{ github.actor }}"
           git config user.email "${{ github.actor }}@users.noreply.github.com"
-          git add .sequoia-state.json src/posts/ src/assets/images/social-preview/ data/ || true
+          git add .sequoia-state.json src/posts/ src/assets/images/social-preview/ src/assets/images/opengraph-default.jpg data/
           if ! git diff --cached --quiet; then
             git commit -m "Update generated state [skip ci]"
             git push
@@ -102,8 +111,15 @@ jobs:
           remove: "true"
           purgePullZone: "true"
           purgePullZoneDelay: "45"
-      # - name: send webhook
-      #   run: |
-      #     curl -X POST -H "Content-Type: application/json" -d '{"message": "Deployment to BunnyCDN completed successfully."}' "${{ secrets.WEBHOOK_URL }}"
-      #   env:
-      #     WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+      # Mage also retries pending deliveries on deployments with no new notes.
+      - name: Cross-post notes via Mage
+        if: github.ref == 'refs/heads/develop'
+        env:
+          MAGE_API_TOKEN: ${{ secrets.MAGE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          curl --fail-with-body --silent --show-error \
+            --connect-timeout 10 --max-time 180 --retry 3 --retry-max-time 600 \
+            -H "Authorization: Bearer ${MAGE_API_TOKEN:?}" \
+            --json '{"mode":"publish"}' https://mage.chrismcleod.dev/notes/webhook |
+            jq -e 'select(.mode == "publish" and .initialized == true and (.actions | type == "array"))'

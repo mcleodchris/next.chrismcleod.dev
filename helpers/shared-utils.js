@@ -2,10 +2,10 @@ import fs from 'fs';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import readline from 'readline/promises';
-import { fileURLToPath } from 'url';
 import * as cheerio from 'cheerio';
 import * as yaml from 'js-yaml';
 import { slug } from '../config/identity/index.js';
+import { formatDate } from '../config/utils/index.js';
 
 /**
  * Asks a question on the terminal. A default answer is pre-filled for editing,
@@ -28,11 +28,7 @@ export async function ask({ message, default: defaultAnswer = '', validate = () 
 }
 
 export function getDateString() {
-  const now = new Date();
-  const yyyy = now.getFullYear();
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(now.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
+  return formatDate(new Date(), 'YYYY-MM-DD');
 }
 
 export function randomString(length = 5) {
@@ -44,22 +40,9 @@ export function randomString(length = 5) {
   return result;
 }
 
-export function getDirname(importMetaUrl) {
-  const __filename = fileURLToPath(importMetaUrl);
-  return path.dirname(__filename);
-}
-
-export function createFileWithContent(filePath, content) {
-  const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-  fs.writeFileSync(filePath, content, { flag: 'wx' });
-  console.log(`Created: ${filePath}`);
-}
-
-export function generateFrontmatter(id = randomUUID(), date = new Date().toISOString(), additionalFields = {}) {
-  return `---\n${yaml.dump({ id, date, ...additionalFields })}---\n\n`;
+export function generateFrontmatter(fields = {}) {
+  const data = { id: randomUUID(), date: new Date().toISOString(), ...fields };
+  return `---\n${yaml.dump(data)}---\n\n`;
 }
 
 /** Comma-separated tags as slugs, empty ones dropped. */
@@ -72,8 +55,10 @@ export function parseTags(text) {
 
 /** Writes a new file under src/<type>/, refusing to overwrite an existing one. */
 export function createContentFile(type, filename, content) {
-  const filePath = path.join(getDirname(import.meta.url), '../src', type, filename);
-  createFileWithContent(filePath, content);
+  const filePath = path.join(import.meta.dirname, '../src', type, filename);
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, content, { flag: 'wx' });
+  console.log(`Created: ${filePath}`);
 }
 
 /** Prompts for a URL, then fetches the page's metadata. */
@@ -82,7 +67,7 @@ export async function promptForUrlWithMetadata(message) {
     message,
     validate: value => {
       if (!value.trim()) return 'URL cannot be empty.';
-      if (!isValidUrl(value.trim())) return 'Please enter a valid URL.';
+      if (!URL.canParse(value.trim())) return 'Please enter a valid URL.';
       return true;
     }
   })).trim();
@@ -102,57 +87,16 @@ export async function fetchWebpageMetadata(url) {
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
-    
-    const html = await response.text();
-    const $ = cheerio.load(html);
-    
-    // Extract basic metadata
+
+    const $ = cheerio.load(await response.text());
     const title = $('title').text().trim() ||
-                 $('meta[property="og:title"]').attr('content')?.trim() ||
-                 $('meta[name="twitter:title"]').attr('content')?.trim() ||
-                 '';
-    
-    const description = $('meta[name="description"]').attr('content')?.trim() ||
-                       $('meta[property="og:description"]').attr('content')?.trim() ||
-                       $('meta[name="twitter:description"]').attr('content')?.trim() ||
-                       '';
-    
-    const author = $('meta[name="author"]').attr('content')?.trim() ||
-                  $('meta[property="article:author"]').attr('content')?.trim() ||
-                  $('[rel="author"]').text().trim() ||
-                  '';
-    
-    const siteName = $('meta[property="og:site_name"]').attr('content')?.trim() ||
-                    $('meta[name="application-name"]').attr('content')?.trim() ||
-                    '';
-    
-    const image = $('meta[property="og:image"]').attr('content')?.trim() ||
-                 $('meta[name="twitter:image"]').attr('content')?.trim() ||
-                 '';
-    
-    // Extract microformat data (h-entry, h-card, etc.)
-    const hEntry = extractHEntry($, url);
-    
-    return {
-      title,
-      description,
-      author,
-      siteName,
-      image,
-      hEntry,
-      url
-    };
+      $('meta[property="og:title"]').attr('content')?.trim() ||
+      $('meta[name="twitter:title"]').attr('content')?.trim() ||
+      '';
+    return { title, hEntry: extractHEntry($, url) };
   } catch (error) {
     console.warn(`Failed to fetch metadata for ${url}:`, error.message);
-    return {
-      title: '',
-      description: '',
-      author: '',
-      siteName: '',
-      image: '',
-      hEntry: null,
-      url
-    };
+    return { title: '', hEntry: null };
   }
 }
 
@@ -192,13 +136,4 @@ function extractHEntry($, url) {
   if (publication) entry.publication = publication;
   
   return entry;
-}
-
-export function isValidUrl(string) {
-  try {
-    new URL(string);
-    return true;
-  } catch (_) {
-    return false;
-  }
 }

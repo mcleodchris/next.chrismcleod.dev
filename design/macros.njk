@@ -1,0 +1,110 @@
+{% macro stamp(date, format='D MMM YYYY', published=true) -%}
+<time datetime="{{ date | toIsoString }}"{% if published %} class="dt-published"{% endif %}>{{ date | formatDate(format) }}</time>
+{%- endmacro %}
+
+{% macro noteLink(related) %}
+  {% if related %}
+    <p class="context" data-pagefind-ignore>
+      <a href="{{ related.url | escape }}"><span aria-hidden="true">↳ </span>{{ related.label | escape }} <span class="destination">{{ related.title | escape }}</span></a>
+    </p>
+  {% endif %}
+{% endmacro %}
+
+{% macro notesAlongTheWay(notes) %}
+  {% if notes.length %}
+    <section class="along" id="notes-along-the-way" aria-labelledby="along-title" data-pagefind-ignore>
+      <h2 id="along-title">Notes along the way</h2>
+      <ol role="list">
+        {% for note in notes %}
+          <li>
+            <a href="{{ note.url }}">
+              <time datetime="{{ note.date | toIsoString }}">{{ note.date | formatDate('D MMMM YYYY') }} <span>{{ note.date | formatDate('h:mma') }} <span aria-hidden="true">→</span></span></time>
+              {% if note.text %}<span class="note-text">{{ note.text | escape }}</span>{% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+{% endmacro %}
+
+{% macro rows(posts, current='', excerpt=false) %}
+<ol class="rows" role="list">
+  {% for post in posts %}
+  <li{% if not current %} class="h-entry"{% endif %}>
+    <a {% if not current %}class="u-url" {% endif %}href="{{ post.url }}"{% if current == post.url %} aria-current="page"{% endif %}>
+      {{ stamp(post.date) }}
+      <span><span class="p-name">{{ post.data.title | default("Note") | escape }}</span>
+        {% if excerpt %}<span class="p-summary">{{ post.templateContent | opening(180) | escape }}</span>{% endif %}
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{% macro pathContents(path, current='') %}
+  <details>
+    <summary>All {{ path.items.length }} posts<span class="sr-only"> in {{ path.name | escape }}</span></summary>
+    <ol>
+      {% for post in path.items %}
+        <li>
+          <a href="{{ post.url }}"{% if post.url == current %} aria-current="page"{% endif %}>{{ post.data.title | escape }}</a>
+          {{ stamp(post.date, 'D MMMM YYYY', false) }}
+        </li>
+      {% endfor %}
+    </ol>
+  </details>
+{% endmacro %}
+
+{% macro pathTopic(path) %}
+  {% if path.topic %}
+    <a class="path-topic" href="/tags/{{ path.topic | urlencode }}/">{{ (path.topicLabel or ('All posts tagged “' ~ path.topic ~ '”')) | escape }}</a>
+  {% endif %}
+{% endmacro %}
+
+{% macro pathPreview(path, intro) %}
+  <section class="path" id="{{ path.id }}" tabindex="-1" aria-labelledby="{{ path.id }}-title">
+    <div class="path-meta">{{ path.first }}–{{ path.last }} · {{ path.items.length }} posts</div>
+    <h3 id="{{ path.id }}-title">{{ path.name | escape }}</h3>
+    <p>{{ intro | escape }}</p>
+    <div class="path-links">
+      <a class="more" href="{{ path.items[0].url }}">Start reading<span class="sr-only"> {{ path.name | escape }}</span> <span aria-hidden="true">→</span></a>
+      {{ pathContents(path) }}
+    </div>
+    {{ pathTopic(path) }}
+  </section>
+{% endmacro %}
+
+{% macro archiveHeader(current) %}
+<header class="archive-head">
+  <h1>Archives</h1>
+  <nav aria-label="Browse archives">
+    {% for name, url in [['By date', '/blog/'],['By topic','/topics/'],['Reading paths','/paths/'],['Search','/search/']] %}
+      <a href="{{ url }}"{% if current == url %} aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+</header>
+{% endmacro %}
+
+{% macro map(posts) %}
+  {% set chart = posts | calendar %}
+  <section class="map">
+    <h2><a href="/blog/">Archives <span aria-hidden="true">→</span></a></h2>
+    <div class="counts" data-total="{{ posts.length }} posts · {{ chart.first }}–{{ chart.last }}">{{ posts.length }} posts · {{ chart.first }}–{{ chart.last }}</div>
+    <nav aria-label="Posts by year. Each square is a month. Darker squares mean more posts.">
+      <div class="plot" style="--years: {{ chart.columns.length }}">
+        {% for col in chart.columns %}
+          {% if col.count %}
+          <a href="/blog/#year-{{ col.year }}" aria-label="{{ col.year }} · {{ col.count }} posts">
+          {% else %}<span aria-hidden="true">{% endif %}
+          {% for n in col.cells %}<i data-level="{{ n if n < 5 else 5 }}"></i>{% endfor %}
+          {% if col.count %}</a>{% else %}</span>{% endif %}
+        {% endfor %}
+      </div>
+      <div class="axis" aria-hidden="true">{% for year in chart.ticks %}<span>{{ year }}</span>{% endfor %}</div>
+    </nav>
+    <div class="legend"><span>One square per month</span><span>Fewer <i></i><i></i><i></i><i></i><i></i> More</span></div>
+    <div class="map-links"><a href="/blog/">By year</a><a href="/topics/">By topic</a><a href="/paths/">Reading paths</a></div>
+  </section>
+{% endmacro %}

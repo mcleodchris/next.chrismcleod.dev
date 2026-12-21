@@ -1,0 +1,146 @@
+.notebook {
+  --date-column: 11rem;
+  --gap: clamp(2.3rem, 5vw, 5rem);
+  max-width: 57rem;
+  margin-inline: auto;
+}
+.notebook header,
+.notebook article {
+  display: grid;
+  grid-template-columns: var(--date-column) minmax(0, 1fr);
+  column-gap: var(--gap);
+  align-items: first baseline;
+}
+.notebook header {
+  margin-bottom: clamp(2.1rem, 4.6vw, 3.75rem);
+  align-items: center;
+}
+.notebook h1 {
+  font-size: clamp(2.4rem, 4vw, 3.45rem);
+}
+.notebook header p {
+  font: 1.22rem/1.54 var(--text);
+  color: var(--body);
+  text-wrap: pretty;
+}
+.notebook header a {
+  font-weight: 600;
+}
+.notebook header p span {
+  display: block;
+}
+.notebook article {
+  margin-block-start: clamp(2.4rem, 3.6vw, 3.25rem);
+  scroll-margin-top: clamp(2rem, 10vh, 6rem);
+}
+.notebook .continued {
+  margin-block-start: 1.65rem;
+}
+.notebook .continued:not(:target) .day {
+  display: none;
+}
+.notebook .day {
+  color: var(--muted);
+  font: normal 0.88rem/1.6 var(--mono);
+}
+.notebook .day strong {
+  display: block;
+  margin-bottom: 0.24rem;
+  color: var(--cyan);
+  font: 600 1.58rem/1.22 var(--display);
+  letter-spacing: -0.025em;
+}
+.notebook .note {
+  grid-column: 2;
+  min-width: 0;
+}
+.notebook .prose {
+  font-size: clamp(1.17rem, 1.55vw, 1.31rem);
+  line-height: 1.52;
+}
+.notebook .long-link .prose p > a:only-child {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 1.02rem/1.5 var(--text);
+}
+.notebook .long-link .prose p > a:only-child:focus-visible {
+  white-space: normal;
+}
+.notebook article footer {
+  display: flex;
+  gap: 0.35rem 1.2rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-top: 0.65rem;
+}
+.notebook article footer a {
+  text-decoration: none;
+  font-size: 0.965rem;
+}
+.notebook article footer a:hover,
+.notebook article footer a:focus-visible {
+  text-decoration: underline;
+}
+.notebook article .u-url {
+  font: normal 0.9rem/1.45 var(--mono);
+  color: var(--orange);
+}
+.notebook article time {
+  color: inherit;
+  font: inherit;
+}
+.notebook .pages {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 3rem;
+  margin-inline-start: calc(var(--date-column) + var(--gap));
+}
+.notebook .pages .more {
+  text-decoration: underline;
+  margin-top: 0;
+}
+.notebook .pages [rel='next'] {
+  margin-inline-start: auto;
+}
+@media (max-width: 49rem) {
+  .notebook {
+    max-width: 37rem;
+  }
+  .notebook header,
+  .notebook article {
+    display: block;
+  }
+  .notebook header h1 {
+    margin-bottom: 0.8rem;
+  }
+  .notebook header p {
+    font-size: 1.1rem;
+  }
+  .notebook header p span {
+    display: inline;
+  }
+  .notebook .day {
+    display: flex;
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin-bottom: 0.7rem;
+  }
+  .notebook .day strong {
+    display: inline;
+    font-size: 1.35rem;
+    margin: 0;
+  }
+  .notebook .pages {
+    margin-inline-start: 0;
+  }
+  .notebook .prose {
+    font-size: 1.15rem;
+  }
+}

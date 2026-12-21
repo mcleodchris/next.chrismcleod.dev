@@ -99,3 +99,10 @@ test('an edit that would not read back throws instead of writing broken front ma
   const text = post('redirectFrom: [\n/a/,\n/b/]\ndate: 2021-04-10');
   assert.throws(() => appendToList(text, 'redirectFrom', '/c/'), /would not leave valid front matter/);
 });
+
+test('adding and replacing cover metadata preserves mixed line endings', () => {
+  const before = '---\r\ntitle: Hello\r\nogImage: old.jpeg\n---\r\nBody';
+  const withVersion = setValue(before, 'ogImageVersion', 'abc');
+  assert.equal(withVersion, before.replace('old.jpeg\n', 'old.jpeg\nogImageVersion: abc\n'));
+  assert.equal(setValue(withVersion, 'ogImageVersion', 'xyz'), withVersion.replace('abc', 'xyz'));
+});

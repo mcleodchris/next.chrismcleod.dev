@@ -13,10 +13,8 @@ async function main() {
     message: 'Enter comma-separated tags (optional):'
   });
 
-  const tagsArray = parseTags(tags);
-
   const filename = identity('post', title).fileName(getDateString());
-  createContentFile('posts', filename, generateFrontmatter(undefined, undefined, { title, tags: tagsArray }));
+  createContentFile('posts', filename, generateFrontmatter({ title, tags: parseTags(tags) }));
 }
 
 main();

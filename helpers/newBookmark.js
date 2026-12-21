@@ -35,7 +35,7 @@ async function main() {
   }
 
   const filename = identity('bookmark', title).fileName(getDateString());
-  createContentFile('bookmarks', filename, generateFrontmatter(undefined, undefined, frontmatterFields));
+  createContentFile('bookmarks', filename, generateFrontmatter(frontmatterFields));
 }
 
 main().catch(console.error);

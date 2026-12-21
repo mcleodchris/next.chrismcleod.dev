@@ -1,0 +1,242 @@
+/* Keep room for twelve month links, the year and its total. */
+@media (width > 55rem) {
+  .paintslam {
+    grid-template-columns: minmax(0, 2fr) minmax(23rem, 1fr);
+  }
+  .jump-years {
+    display: none;
+  }
+}
+.log h1 {
+  font-size: clamp(2.5rem, 4.05vw, 3.375rem);
+  margin-bottom: 1.25rem;
+}
+.log .prose {
+  max-width: 33em;
+}
+.logmonth {
+  margin: 2.6rem 0;
+  scroll-margin-top: 2rem;
+}
+.logmonth header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.logmonth h2 {
+  font-size: 1.85rem;
+}
+/* Mark the destination at the heading, even when a month is taller than the screen. */
+:is(.logmonth, .paintmap):focus-visible {
+  outline: none;
+}
+.logmonth:target h2,
+:is(.logmonth, .paintmap):focus-visible h2 {
+  width: fit-content;
+  color: var(--on-highlight);
+  background: var(--highlight);
+  box-shadow:
+    0.18em 0 var(--highlight),
+    -0.18em 0 var(--highlight);
+  outline: 2px solid transparent;
+}
+.logitem {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: baseline;
+  margin-top: 1.4rem;
+}
+.logitem time {
+  color: var(--orange);
+  font-size: 0.94rem;
+}
+.logitem h3 {
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+.logitem p {
+  font-size: 1.1rem;
+  color: var(--muted);
+  margin-top: 0.24rem;
+}
+.logitem span {
+  font: 1rem/1.4 var(--mono);
+  white-space: nowrap;
+}
+.log summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+  width: fit-content;
+}
+.log summary:hover {
+  text-decoration: underline;
+}
+.logtable {
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+.logtable table {
+  min-width: 32rem;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+.logtable :is(td, th):nth-child(n + 3) {
+  text-align: right;
+}
+.logtable time {
+  white-space: nowrap;
+}
+
+.paintslam .shelf section + section {
+  margin-top: 2.75rem;
+}
+.paintslam .shelf h2 + p {
+  margin-top: 0.75rem;
+}
+.paintmap {
+  max-width: 28rem;
+  scroll-margin-top: 2rem;
+}
+.paintmap h2 {
+  font-size: 2rem;
+  margin-bottom: 0.25rem;
+}
+.paintmap p {
+  font-size: 1.02rem;
+  color: var(--muted);
+}
+.calendar {
+  display: grid;
+  gap: 0.45rem;
+  margin-block: 1.2rem;
+}
+.months {
+  display: grid;
+  grid-template-columns: 3rem repeat(12, minmax(0, 1fr)) 2rem;
+  align-items: center;
+  text-align: center;
+}
+.months small {
+  font-size: 0.8rem;
+}
+.initials small:first-child {
+  grid-column: 2;
+}
+.year-total {
+  justify-self: end;
+}
+.yearname {
+  justify-self: start;
+  font: 500 0.93rem/1.3 var(--mono);
+  padding-block: 0.2rem;
+  text-decoration: underline;
+  color: var(--accent);
+}
+.yearname[aria-current] {
+  font-weight: bold;
+  text-decoration: none;
+  background: var(--highlight);
+  color: var(--on-highlight);
+  margin-left: -0.25rem;
+  padding-inline: 0.25rem;
+}
+.yearname:hover {
+  text-decoration-thickness: 0.15em;
+}
+/* The gaps are inside each link so the whole square responds to a tap. */
+.cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 1.5px;
+  background: var(--empty) content-box;
+  font: 600 0.78rem/1 var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.calendar .cell {
+  color: #142720;
+}
+.cell[data-level='1'] {
+  background-color: var(--level1);
+}
+.cell[data-level='2'] {
+  background-color: var(--level2);
+}
+.cell[data-level='3'] {
+  background-color: var(--level3);
+}
+.cell[data-level='4'] {
+  background-color: #087973;
+  color: white;
+}
+.cell[data-level='5'] {
+  background-color: var(--level5);
+  color: white;
+}
+a.cell:is(:hover, :focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  text-decoration: none;
+  z-index: 1;
+}
+
+@media (max-width: 55rem) {
+  .log .jump-years {
+    margin-top: 0.75rem;
+  }
+  .logitem {
+    gap: 0.7rem;
+    grid-template-columns: 3.85rem minmax(0, 1fr) auto;
+  }
+  .logitem time {
+    font-size: 0.84rem;
+  }
+  .logitem h3 {
+    font-size: 1.3rem;
+  }
+  .logitem p {
+    font-size: 1rem;
+  }
+  .logmonth h2 {
+    font-size: 1.45rem;
+  }
+  .logmonth small {
+    font-size: 0.75rem;
+  }
+  .logmonth {
+    margin: 2.15rem 0;
+  }
+}
+@media (max-width: 26rem) {
+  .calendar {
+    margin-inline: calc(-1 * var(--outset));
+  }
+}
+/* At the narrowest sizes move the year and total above the squares. */
+@media (max-width: 24rem) {
+  .months {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: 0.25rem;
+  }
+  .initials small:first-child {
+    grid-column: 1;
+  }
+  .yearname {
+    grid-column: 1 / 7;
+    margin-left: 0.25rem;
+  }
+  .yearname[aria-current] {
+    margin-left: 0;
+  }
+  .year-total {
+    grid-column: 7 / -1;
+    grid-row: 1;
+  }
+  .year-total::after {
+    content: ' models';
+  }
+}

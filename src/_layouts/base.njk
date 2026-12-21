@@ -26,15 +26,15 @@
         {% if preloads.crossorigin %}crossorigin{% endif %}>
     {% endif %}
     {% if page.url == '/' %}
-      <style>{% globalCss %}</style>
+      <style>{% siteCss %}</style>
     {% else %}
-      <link rel="stylesheet" href="{% stylesheetUrl %}">
+      <link rel="stylesheet" href="{% assetUrl 'style' %}">
     {% endif %}
     <link rel="preload" href="/assets/fonts/latin/text-400-normal.woff2" as="font" type="font/woff2" crossorigin >
     <link rel="preload" href="/assets/fonts/latin/text-700-normal.woff2" as="font" type="font/woff2" crossorigin >
     <link rel="preload" href="/assets/fonts/latin/display-700-normal.woff2" as="font" type="font/woff2" crossorigin >
     <!-- inline js -->
-    {% include "partials/js-inline.njk" %}
+    <script>{% include "../assets/scripts/theme-toggle.js" %}</script>
 
     <!-- everything else: meta tags, icons, open graph etc.  -->
     {% include "partials/meta-info.njk" %}

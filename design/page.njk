@@ -1,0 +1,14 @@
+---
+layout: base
+---
+<article class="post">
+  <h1>{{ title | escape }}</h1>
+  <div class="prose">
+    {% if page.url == '/404.html' %}
+      <p>This page may have moved, or it may be missing from an earlier version of the blog.</p>
+      <p>Try the <a href="/blog/">archive by date</a>, <a href="/topics/">topics</a> or <a href="/search/">full-text search</a>.</p>
+    {% else %}
+      {{ content | safe }}
+    {% endif %}
+  </div>
+</article>

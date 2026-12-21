@@ -20,3 +20,10 @@ test('a build compiles once and only changed bytes invalidate an asset URL', asy
   assert.notEqual(await css.url(), url);
   assert.equal(await css.content(), bytes);
 });
+
+test('an alternate entry point can publish the same compiled bytes at a different path', async () => {
+  const compile = async () => 'body{}';
+  const standard = compiledAsset('./src/assets/css/global.css', compile);
+  const alternate = compiledAsset('./design/style.css', compile, '/assets/css/design.css');
+  assert.equal(await alternate.url(), (await standard.url()).replace('global.css', 'design.css'));
+});

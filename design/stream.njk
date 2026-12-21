@@ -1,0 +1,41 @@
+---
+layout: base
+---
+{% from "design/macros.njk" import noteLink %}
+{% from "partials/note-copies.njk" import noteCopies %}
+{% set weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] %}
+{# Shorten a long URL visually only when it stands alone as the link text. #}
+{% set longLink = r/<p><a href="(https?:[^"]{60,})"[^>]*>\1<\/a><\/p>/ %}
+<section class="notebook">
+  <header>
+    <h1>{{ title | escape }}</h1>
+    <p><span>The little things I’d tell you if you were here.</span>
+      <a href="/follow/#notes">Follow just my notes</a> or find me on <a rel="me" href="{{ meta.meta_data.mastodonProfile }}">Mastodon</a> and <a rel="me" href="{{ meta.meta_data.blueskyProfile }}">Bluesky</a>.</p>
+  </header>
+  {% for item in pagination.items %}
+    {% set slug = item.date | noteSlug %}
+    {% set day = item.date | formatDate('D MMMM YYYY') %}
+    {% set weekday = weekdays[item.date.getDay()] %}
+    {% set continued = not loop.first and day == (pagination.items[loop.index0 - 1].date | formatDate('D MMMM YYYY')) %}
+    {% set related = collections | noteContext(item.url, meta.url, hobby) %}
+    <article id="note-{{ slug }}" aria-labelledby="time-{{ slug }}" class="h-entry{% if continued %} continued{% endif %}{% if longLink.test(item.templateContent) %} long-link{% endif %}">
+      <div class="day" aria-hidden="true"><strong>{{ weekday }}</strong>{{ day }}</div>
+      <div class="note">
+        <div class="e-content prose">{{ item.templateContent | safe }}</div>
+        {{ noteLink(related) }}
+        <footer>
+          <a class="u-url" href="{{ item.url }}" rel="bookmark" title="Link to this note">
+            <time id="time-{{ slug }}" class="dt-published" datetime="{{ item.date | toIsoString }}"><span class="sr-only">{{ weekday }}, {{ day }} at </span>{{ item.date | formatDate('h:mma') }}</time>
+          </a>
+          {{ noteCopies(syndication[item.url], item.date) }}
+        </footer>
+      </div>
+    </article>
+  {% endfor %}
+  {% if pagination.href.previous or pagination.href.next %}
+    <nav class="pages" aria-label="More notes">
+      {% if pagination.href.previous %}<a class="more" rel="prev" href="{{ pagination.href.previous }}"><span aria-hidden="true">←</span> Newer notes</a>{% endif %}
+      {% if pagination.href.next %}<a class="more" rel="next" href="{{ pagination.href.next }}">Older notes <span aria-hidden="true">→</span></a>{% endif %}
+    </nav>
+  {% endif %}
+</section>

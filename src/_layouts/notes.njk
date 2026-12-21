@@ -2,6 +2,7 @@
 layout: base
 ---
 
+{% from "partials/note-copies.njk" import noteCopies %}
 <header class="section">
   <div class="wrapper flow region">
     <section class="prose text-center">
@@ -16,6 +17,7 @@ layout: base
         <div class="post-meta">
           <a href="{{ item.url | url }}" class="u-url" rel="bookmark"><time datetime="{{ item.date | toIsoString }}" class="dt-published">{{ item.date | formatDate('MMMM D, YYYY [at] h:mma') }}</time></a>
           by <a class="p-author h-card" href="{{ meta.authorWebsite }}">{{ meta.author }}</a>
+          {{ noteCopies(syndication[item.url], item.date) }}
         </div>
         <div class="e-content flow prose">
           {{ item.templateContent | safe }}

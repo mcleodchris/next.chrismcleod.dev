@@ -18,7 +18,7 @@ async function main() {
   }
 
   const filename = `${getDateString()}-${randomString()}.md`;
-  createContentFile('likes', filename, generateFrontmatter(undefined, undefined, frontmatterFields));
+  createContentFile('likes', filename, generateFrontmatter(frontmatterFields));
 }
 
 main().catch(console.error);

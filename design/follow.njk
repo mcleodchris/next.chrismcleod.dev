@@ -1,0 +1,60 @@
+{% from "design/macros.njk" import pathPreview %}
+{% set streams = {
+  blog: {url: '/', description: 'Longer pieces on software, the web and life in general.'},
+  bookmarks: {url: '/bookmarks/0/', description: 'Interesting things I’ve found on other people’s sites.'},
+  notes: {url: '/notes/', description: 'Short updates and things I’m thinking about.'}
+} %}
+<div class="front bio with-paths">
+  <article class="post">
+    <h1>{{ title | escape }}</h1>
+    <p class="lead-in">I publish three feeds. Add whichever you like to your reader, or <a href="/follow/feeds.opml" download>import all three with OPML</a>.</p>
+    <nav class="jump-ideas" aria-label="Related writing">
+      <a href="#making-the-rounds">On RSS <span aria-hidden="true">↓</span></a>
+      <a href="#social-media">On social media <span aria-hidden="true">↓</span></a>
+    </nav>
+    <div class="feeds">
+      {% for feed in feeds %}
+        {% set name = feed.name | capitalize | escape %}
+        {% set base = '/follow/' ~ feed.key ~ '/feed.' %}
+        <section id="{{ feed.key }}">
+          <h2><a href="{{ streams[feed.key].url }}">{{ name }}</a></h2>
+          <p>{{ streams[feed.key].description }}</p>
+          <div class="feed-controls">
+            {% for format in ['RSS', 'Atom', 'JSON'] %}
+              <a href="{{ base }}{{ format | lower }}" aria-label="{{ name }} {{ format }} feed">{{ format }}</a>
+            {% endfor %}
+            <button type="button" hidden data-copy-rss="{{ meta.url }}{{ base }}rss" aria-label="Copy RSS address for {{ name }}">Copy RSS address</button>
+            <span role="status"></span>
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+    <section class="quiet">
+      <h2>Elsewhere</h2>
+      <p><a rel="me" href="{{ meta.meta_data.mastodonProfile }}">Mastodon</a> · <a rel="me" href="{{ meta.meta_data.blueskyProfile }}">Bluesky</a> · <a rel="me" href="{{ meta.meta_data.githubProfile }}">GitHub</a> · <a href="https://www.buymeacoffee.com/mrkapowski">Buy me a coffee</a></p>
+      <p>I’ve written about <a href="/paths/#atproto">hosting my own Bluesky data</a>, too.</p>
+    </section>
+    <section class="quiet">
+      <h2>Open data</h2>
+      <p>Download the complete <a href="/archive/posts.json">post index</a> or <a href="/bookmarks/data.json">bookmark index</a> as JSON. Both include titles, dates, URLs and tags.</p>
+      <p>There’s a story behind <a href="/paths/#saving-the-blog">putting the archive back together</a>. At one point I managed to <a href="/blog/reclaiming-history/">fill a friend’s inbox</a> with old posts.</p>
+    </section>
+  </article>
+  <aside class="shelf" aria-labelledby="follow-paths">
+    <h2 id="follow-paths">Reading paths</h2>
+    {% for path in collections.posts | readingPaths %}
+      {% if path.follow %}{{ pathPreview(path, path.follow) }}{% endif %}
+    {% endfor %}
+    <section class="also">
+      <h2>From my bookmarks</h2>
+      {% for url in [
+        '/bookmarks/rss-blogrolls-are-a-federated-social-network/',
+        '/bookmarks/three-reasons-why-i-subscribe-to-my-own-rss-feeds/'
+      ] %}
+        {% set item = collections.allBookmarks | where('url', url) | first %}
+        {% if item %}<a href="{{ item.url }}">{{ item.data.title | escape }}</a>{% endif %}
+      {% endfor %}
+    </section>
+    <div class="jump-ideas"><a href="#main">Back to feeds <span aria-hidden="true">↑</span></a></div>
+  </aside>
+</div>

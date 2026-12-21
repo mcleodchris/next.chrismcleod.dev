@@ -1,10 +1,9 @@
 import fs from 'fs';
-import { compiledAsset } from './assets.js';
 import path from 'path';
 import postcss from 'postcss';
 import postcssImport from 'postcss-import';
 import autoprefixer from 'autoprefixer';
-import cssnano from 'cssnano';
+import { transform } from 'esbuild';
 import { designTokensCss } from './design-tokens.js';
 
 /** `@import-glob 'blocks/*.css';` becomes an `@import` of each matching file, in name order. */
@@ -30,22 +29,9 @@ const designTokens = {
   }
 };
 
-// CSS and JavaScript as first-class citizens in Eleventy: https://pepelsbey.dev/articles/eleventy-css-js/
-export default eleventyConfig => {
-  eleventyConfig.addTemplateFormats('css');
-
-  // Compile once per build, shared by the homepage and the cacheable stylesheet.
-  const entry = './src/assets/css/global.css';
-  const stylesheet = compiledAsset(entry, async source => {
-    const result = await postcss([importGlob, postcssImport, designTokens, autoprefixer, cssnano])
-      .process(fs.readFileSync(source, 'utf8'), { from: source });
-    return result.css;
-  });
-  eleventyConfig.on('eleventy.before', stylesheet.reset);
-  eleventyConfig.addShortcode('globalCss', stylesheet.content);
-  eleventyConfig.addShortcode('stylesheetUrl', stylesheet.url);
-  eleventyConfig.addExtension('css', {
-    outputFileExtension: 'css',
-    compile: async (content, path) => path === entry ? stylesheet.content : undefined
-  });
-};
+export async function compileStylesheet(source) {
+  const result = await postcss([importGlob, postcssImport, designTokens, autoprefixer])
+    .process(fs.readFileSync(source, 'utf8'), { from: source });
+  const { code } = await transform(result.css, { loader: 'css', minify: true });
+  return code;
+}

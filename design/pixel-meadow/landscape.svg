@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54.566 50.956">
+  <!-- Pixel Meadow, Master_logo.ai (2005). Original paths, with the sun filled
+       white so it stays bright on dark backgrounds. -->
+  <defs>
+    <radialGradient id="sky" gradientUnits="userSpaceOnUse" cx="27.283" cy="22.755" r="25.121">
+      <stop offset=".562" stop-color="#e6f6ed"/>
+      <stop offset=".671" stop-color="#e4f5ed"/>
+      <stop offset=".781" stop-color="#dbf1ec"/>
+      <stop offset=".89" stop-color="#cdeaeb"/>
+      <stop offset="1" stop-color="#b9e0e9"/>
+    </radialGradient>
+    <linearGradient id="meadow" gradientUnits="userSpaceOnUse" x1="12.771" y1="50.736" x2="42.39" y2="21.118">
+      <stop offset="0" stop-color="#85ab10"/>
+      <stop offset="1" stop-color="#ff0"/>
+    </linearGradient>
+    <linearGradient id="hill" gradientUnits="userSpaceOnUse" x1="39.366" y1="28.451" x2="49.792" y2="38.876">
+      <stop offset=".00562" stop-color="#ff0"/>
+      <stop offset="1" stop-color="#85ab10"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M26.062 0C13.374 0 0 12.212 0 27.264C0 41.717 7.805 45.511 7.805 45.511L45.176 45.342C45.176 45.342 54.566 40.629 54.566 27.255C54.566 12.203 41.471 0 26.062 0Z"/>
+  <path fill="#fff" d="M18.453 22.169C15.314 22.169 12.771 19.626 12.771 16.49C12.771 13.352 15.314 10.81 18.453 10.81C21.587 10.81 24.131 13.352 24.131 16.49C24.131 19.626 21.587 22.169 18.453 22.169Z"/>
+  <path fill="url(#meadow)" d="M2.925 38.046C2.925 28.323 10.805 27.264 12.509 27.264C19.919 27.264 24.895 31.706 29.946 33.63C37.799 36.618 44.395 38.041 48.53 38.041C53.367 38.041 53.922 32.65 53.922 32.65C53.922 38.408 44.506 50.956 26.515 50.956C14.414 50.956 2.925 44.709 2.925 38.046Z"/>
+  <path fill="url(#hill)" d="M33.174 34.794C33.174 34.794 38.753 27.259 48.53 27.259C51.872 27.259 53.922 30.178 53.922 32.65C53.922 35.122 51.648 38.041 48.53 38.041C42.355 38.041 33.174 34.794 33.174 34.794Z"/>
+</svg>

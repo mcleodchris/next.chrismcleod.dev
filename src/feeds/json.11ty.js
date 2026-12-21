@@ -39,7 +39,7 @@ export default class JsonFeed {
           tags,
           opengraph: this.socialImageUrl(post.data)
         },
-        date_published: this.dateForFeed(post.date),
+        date_published: this.toIsoString(post.date),
         tags
       };
     });

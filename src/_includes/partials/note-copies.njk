@@ -1,0 +1,11 @@
+{% macro noteCopies(copies, date) -%}
+  {% if copies %}
+    <span class="note-copies">
+      {% for network in ['Mastodon', 'Bluesky'] %}
+        {% if copies[network] %}
+          <a class="u-syndication" href="{{ copies[network] | escape }}" aria-label="Read the note from {{ date | formatDate('D MMMM YYYY [at] h:mma') }} on {{ network }}">{{ network }}</a>
+        {% endif %}
+      {% endfor %}
+    </span>
+  {% endif %}
+{%- endmacro %}

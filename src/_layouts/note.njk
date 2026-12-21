@@ -5,6 +5,7 @@ eleventyComputed:
 permalink: "/notes/{{ date | noteSlug }}/index.html"
 ---
 
+{% from "partials/note-copies.njk" import noteCopies %}
 <article class="region blog h-entry" data-pagefind-body>
   <div class="wrapper flow prose">
     {% include "partials/old-post-warning.njk" %}
@@ -13,6 +14,7 @@ permalink: "/notes/{{ date | noteSlug }}/index.html"
     <div class="e-content | flow prose">
       {{ content | safe }}
     </div>
+    {{ noteCopies(syndication[page.url], page.date) }}
     {% include "partials/post-footer.njk" %}
     <!-- brid.gy -->
     <ul hidden>

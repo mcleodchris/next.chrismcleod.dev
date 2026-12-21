@@ -1,6 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formerUrl, identity, slug } from './index.js';
+import redirects from '../../src/redirects.11tydata.js';
+
+test('a redirect cannot take over an archive page or duplicate another redirect', () => {
+  const pages = [
+    {
+      inputPath: './src/posts/example.md',
+      url: '/blog/on-off/',
+      data: { title: 'On/Off', redirectFrom: ['/blog/page-0/', '/old/', '/old/'] }
+    },
+    { inputPath: './src/pages/blog.md', url: '/blog/page-0/', data: {} }
+  ];
+  assert.deepEqual(redirects.pagination.before(pages), [
+    { from: '/old/', to: '/blog/on-off/' },
+    { from: '/blog/onoff/', to: '/blog/on-off/' }
+  ]);
+});
 
 test('a Post is named everywhere after its title', () => {
   const { slug: postSlug, url, previewImage, sequoiaPath, fileName } = identity('post', 'Whimsy Is Enough');

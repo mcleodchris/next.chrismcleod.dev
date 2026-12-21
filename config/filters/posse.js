@@ -1,8 +1,10 @@
-import { decode } from 'html-entities';
+import { decodeHTML } from 'entities';
 import { getMastodonLength } from './mastodonCounter.js';
 import TurndownService from 'turndown';
 import meta from '../../src/_data/meta.js';
 /* original implementation by Robb Knight https://github.com/rknightuk/rknight.me/blob/master/config/filters/indieweb.js */
+
+const decode = text => decodeHTML(text ?? '');
 
 const posseText = (post, postLength = 500) => {
     let content = ''

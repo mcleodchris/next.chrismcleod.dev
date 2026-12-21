@@ -1,12 +1,3 @@
-.section > .seperator:first-child {
-  transform: rotate(180deg) translateY(-1px);
-}
-
-.section__inner {
-  background: var(--spot-color, var(--color-fg));
-  color: var(--color-bg);
-}
-
 .section blockquote {
   font-weight: 700;
   line-height: 1;

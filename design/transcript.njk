@@ -1,0 +1,24 @@
+---
+layout: base
+---
+<div class="transcript">
+  <article>
+    <header>
+      <a href="/archive/pixel-meadow/#{{ scan.id }}" class="eyebrow">← Pixel Meadow</a>
+      <h1>{{ title | escape }}</h1>
+      <div class="dateline">
+        <time datetime="{{ page.date | formatDate('YYYY-MM-DD') }}">{{ page.date | formatDate('D MMMM YYYY') }}</time>
+        <span>Recovered draft</span>
+      </div>
+    </header>
+    <div class="prose">{{ content | safe }}</div>
+  </article>
+  <aside>
+    <h2>Original page</h2>
+    <p>Transcribed from the June 2005 screenshot. Original spelling retained. Link destinations are unknown.</p>
+    <a class="fragment" href="/archive/pixel-meadow/#{{ scan.id }}" style="aspect-ratio:600 / {{ scan.height }}">
+      <img width="600" height="3908" src="/pixel-meadow/june-2005.jpg" style="transform:translateY(calc(-100% * {{ scan.start }} / 3908))" alt="See {{ title | escape }} in the original Pixel Meadow homepage">
+    </a>
+    <a href="/pixel-meadow/june-2005.jpg" class="more">Open full image <span aria-hidden="true">→</span></a>
+  </aside>
+</div>

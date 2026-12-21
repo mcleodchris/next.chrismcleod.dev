@@ -8,45 +8,26 @@ pre {
   font-size: var(--size-step-0);
 }
 
-pre[class*='language-'] {
+pre {
   padding: var(--space-s-m);
+  overflow: auto;
+  position: relative;
 }
 
-code[class*='language-'] {
+pre > code {
   padding: 0;
 }
 
-code[class*='language-'],
-pre[class*='language-'] {
+pre,
+pre > code {
   text-align: left;
   white-space: pre;
   word-spacing: normal;
   word-break: normal;
   word-wrap: normal;
-  color: var(--color-text);
-  background: var(--color-surface0);
   line-height: 1.5;
-  border-radius: var(--border-radius);
-
-  -moz-tab-size: 4;
-  -o-tab-size: 4;
   tab-size: 4;
-
-  -webkit-hyphens: none;
-  -moz-hyphens: none;
-  -ms-hyphens: none;
   hyphens: none;
-}
-
-:not(pre) > code[class*='language-'] {
-  white-space: normal;
-  border-radius: var(--border-radius);
-  padding: 0.1em;
-}
-
-pre[class*='language-'] {
-  overflow: auto;
-  position: relative;
 }
 
 .language-css > code,
@@ -218,24 +199,4 @@ pre[class*='language-'] {
 
 .token.variable {
   color: var(--color-red);
-}
-
-.codepen {
-  padding: var(--space-xs);
-  color: var(--color-text-accent);
-  border: 2px dashed var(--color-bg-accent);
-}
-
-.cp_embed_wrapper {
-  position: relative;
-  overflow: auto;
-  display: grid;
-  place-items: center;
-  grid-template-areas: 'container';
-  resize: horizontal;
-}
-
-.cp_embed_wrapper iframe {
-  grid-area: container;
-  inline-size: 100%;
 }

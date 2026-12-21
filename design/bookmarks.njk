@@ -1,0 +1,91 @@
+---
+layout: base
+---
+{% from "design/macros.njk" import stamp, pathPreview %}
+{% set saved = collections.allBookmarks | bookmarkIndex(collections.posts, meta.url) %}
+{% set featured = saved.featured %}
+{% set atkinson = collections.allBookmarks | where('url', '/bookmarks/atkinson-hyperlegible-font-by-the-braille-institute/') | first %}
+
+<div class="front bio with-paths">
+  <section class="post saved">
+    <h1>{{ title | escape }}</h1>
+    <p class="lead-in">Things I’ve saved from {{ saved.sites }} sites around the web. You can <a href="/follow/#bookmarks">follow along</a> or <a href="/bookmarks/data.json">download the lot as JSON</a>.</p>
+    <nav class="jump-ideas" aria-label="Related writing">
+      {% if featured or saved.others.length %}<a href="#shared">Where those links led <span aria-hidden="true">↓</span></a>{% endif %}
+      <a href="#sharing-links">Reading path <span aria-hidden="true">↓</span></a>
+    </nav>
+    <form id="bookmark-filter" role="search" hidden>
+      <label><span class="sr-only">Search bookmarks by title, site or note</span>
+        <input type="search" placeholder="Find a title, site or note" autocomplete="off">
+      </label>
+      <div class="filter-controls">
+        <label><input type="checkbox"> With my notes ({{ saved.withNotes }})</label>
+        <span role="status">{{ saved.entries.length }} bookmarks</span>
+      </div>
+    </form>
+    {% for entry in saved.entries %}
+      {% set item = entry.item %}
+      <article class="h-entry">
+        <div class="saved-meta">
+          <a href="{{ item.url }}" rel="bookmark" class="u-url">{{ stamp(item.date, 'D MMMM YYYY') }}</a>
+          <span>{{ entry.host | escape }}</span>
+        </div>
+        <h2><a class="u-bookmark-of p-name" href="{{ item.data.bookmarkOf | escape }}" rel="external">{{ item.data.title | escape }}</a></h2>
+        <div class="e-content prose">{{ item.templateContent | safe }}</div>
+        {% if entry.related.length %}
+          <div class="later">
+            {{ 'Follow-up' if entry.followUp and entry.related.length == 1 else ('Related posts' if entry.followUp else 'Linked later in') }}
+            {% for post in entry.related %}<a href="{{ post.url }}">{{ post.data.title | escape }}</a>{% endfor %}
+          </div>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </section>
+
+  <aside class="shelf" id="shared" aria-label="Related writing">
+    {% if featured or saved.others.length %}
+      <section class="also">
+        <h2>Where those links led</h2>
+        {% if featured %}
+          {% set followUp = featured.followUp %}
+          <p class="stamp">{{ stamp(featured.item.date, 'D MMMM YYYY', false) }}</p>
+          <h3><a href="{{ featured.item.url }}">{{ featured.item.data.title | escape }}</a></h3>
+          {% if featured.comment %}<p>“{{ featured.comment | escape }}”</p>{% endif %}
+          <p class="stamp">
+            <a href="{{ followUp.post.url }}">{{ stamp(followUp.post.date, 'D MMMM YYYY', false) }}<span class="sr-only"> · {{ followUp.post.data.title | escape }}</span> <span aria-hidden="true">→</span></a>
+          </p>
+          {% if followUp.note %}<p>{{ followUp.note | escape }}</p>
+          {% else %}<h3><a href="{{ followUp.post.url }}">{{ followUp.post.data.title | escape }}</a></h3>{% endif %}
+          {% if followUp.path %}
+            <a class="story" href="/paths/#{{ followUp.path.id }}">{{ (followUp.path.linkLabel or followUp.path.name) | escape }} <span aria-hidden="true">→</span></a>
+          {% endif %}
+        {% endif %}
+        {% if saved.others.length %}
+          <details{% if not featured %} open{% endif %}>
+            <summary>{{ saved.others.length }} {% if featured %}more {% endif %}bookmark{% if saved.others.length != 1 %}s{% endif %} I wrote about later</summary>
+            <ul role="list">
+              {% for entry in saved.others %}
+                <li>
+                  <strong><a href="{{ entry.item.url }}">{{ entry.item.data.title | escape }}</a></strong>
+                  {% if entry.followUp.note %}<p>{{ entry.followUp.note | escape }}</p>{% endif %}
+                  {% for post in entry.related %}<span><a href="{{ post.url }}">{{ post.data.title | escape }}</a></span>{% endfor %}
+                </li>
+              {% endfor %}
+            </ul>
+          </details>
+        {% endif %}
+      </section>
+    {% endif %}
+    {% if atkinson %}
+      <section class="then">
+        <h2>One that stuck</h2>
+        <p>“I’m tempted to switch to using them,” I wrote when I <a href="{{ atkinson.url }}">bookmarked Atkinson Hyperlegible</a>. Atkinson Hyperlegible Next is now the default font on this site.</p>
+      </section>
+    {% endif %}
+    <div class="also"><h2>Reading path</h2></div>
+    {% for path in collections.posts | readingPaths %}
+      {% if path.bookmarks %}{{ pathPreview(path, path.bookmarks) }}{% endif %}
+    {% endfor %}
+    <div class="jump-ideas"><a href="#main">Back to bookmarks <span aria-hidden="true">↑</span></a></div>
+  </aside>
+</div>
