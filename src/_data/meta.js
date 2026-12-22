@@ -8,8 +8,8 @@ export default {
   author: 'Chris McLeod',
   authorEmail: 'feedback@chrismcleod.dev',
   authorWebsite: 'https://chrismcleod.dev/',
-  themeColor: '#fcfbf6',
-  themeBgColor: '#fcfbf6',
+  themeColor: '#fbfcfd',
+  themeBgColor: '#fbfcfd',
   meta_data: {
     opengraph_default: '/assets/images/opengraph-default.jpg', // fallback/default meta image
     opengraph_default_alt:

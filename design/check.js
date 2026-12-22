@@ -200,7 +200,8 @@ assert.equal(ico.readUInt16LE(2), 1);
 assert.equal(ico.readUInt16LE(4), 3);
 const manifest = JSON.parse(read('/site.webmanifest'));
 assert.equal(manifest.start_url, '/');
-assert.equal(manifest.background_color, '#fcfbf6');
+assert.equal(manifest.background_color, '#fbfcfd');
+assert.equal(manifest.theme_color, manifest.background_color);
 for (const icon of [
   ...manifest.icons,
   ...home('link[type="image/png"], link[rel="apple-touch-icon"]')
