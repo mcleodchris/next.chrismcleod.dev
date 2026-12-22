@@ -261,6 +261,11 @@ for (const [i, post] of posts.entries()) {
   assert.equal(doc('article.h-entry header a.u-url[rel=bookmark]').attr('href'), path);
   assert.equal(doc('article.h-entry h1.p-name').text(), post.title);
   assert.equal(doc('article.h-entry > .e-content').length, 1);
+  // Blank lines in a Markdown include can add stray paragraphs to the gallery grid.
+  for (const item of doc('.prose .gallery > *')) {
+    assert.equal(item.name, 'figure', path);
+    assert.equal(doc(item).find('img').length, 1, path);
+  }
   assert.equal(
     doc('.tags a').first().attr('href'),
     '/blog/#' + link.closest('.month').attr('id')

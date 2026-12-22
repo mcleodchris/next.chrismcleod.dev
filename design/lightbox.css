@@ -1,0 +1,84 @@
+.enlarge {
+  position: relative;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.enlarge img {
+  display: block;
+}
+.enlarge::after {
+  content: '';
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 70%)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='white' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6'/%3E%3C/svg%3E")
+    center / 1.25rem no-repeat;
+}
+@media (hover: hover) {
+  .enlarge:not(:hover, :focus-visible)::after {
+    display: none;
+  }
+}
+html:has(.lightbox[open]) {
+  overflow: hidden;
+}
+.lightbox::backdrop {
+  background: rgb(8 13 14 / 92%);
+  backdrop-filter: blur(3px);
+}
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: min(1rem, 2vw);
+  border: 0;
+  background: transparent;
+  color: white;
+  --accent: var(--highlight);
+}
+.lightbox form {
+  justify-self: end;
+  display: flex;
+  gap: 0.5rem;
+}
+.lightbox button {
+  min-height: 2.75rem;
+  padding-inline: 0.9rem;
+  background: rgb(255 255 255 / 10%);
+  border-color: rgb(255 255 255 / 40%);
+}
+.lightbox p {
+  max-width: 45rem;
+  max-height: 20vh;
+  margin-inline: auto;
+  overflow: auto;
+  text-align: center;
+}
+.lightbox-view {
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lightbox-view img {
+  flex: none;
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  cursor: zoom-in;
+}
+.lightbox-view.zoomed img {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}

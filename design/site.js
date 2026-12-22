@@ -1,3 +1,5 @@
+import './lightbox.js';
+
 const reader = document.querySelector('.reader');
 if (reader && 'showPopover' in HTMLElement.prototype) {
   const panel = reader.querySelector('[popover]');

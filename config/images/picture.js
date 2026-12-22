@@ -4,7 +4,7 @@
  */
 
 import Image from '@11ty/eleventy-img';
-import { FORMATS, isCdnImage, lookup, variantUrl } from './manifest.js';
+import { FORMATS, isCdnImage, lookup, normaliseUrl, variantUrl } from './manifest.js';
 
 const missing = new Set();
 
@@ -58,6 +58,8 @@ export const renderPicture = ({
   }
 
   const attributes = { alt: alt ?? '', sizes, loading, decoding: 'async' };
+  // The generated src and srcset only contain resized copies.
+  attributes['data-original'] = escapeAttribute(normaliseUrl(src));
   if (className) attributes.class = className;
   return Image.generateHTML(metadata, attributes);
 };

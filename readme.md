@@ -58,6 +58,8 @@ Feeds are defined once, in `src/_data/feeds.js`, and rendered by the templates i
 2. Write ordinary Markdown with the CDN URL: `![Alt text](https://assets.chrismcleod.dev/... "Optional caption")`. An image on its own line becomes a `<figure>`, and its title becomes the caption.
 3. Run `npm run images:sync`, or let CI do it. It records the image's size and which resized copies exist in `data/images.json`, and the build turns the image into responsive `<picture>` markup from that. Nothing is downloaded or resized at build time.
 
+Readers can click an image in the text or a gallery to enlarge it, then click a detail to zoom in. The lightbox loads the original on demand. Images that are already links keep their destinations.
+
 If the build warns `[images] N images have no manifest entry; run npm run images:sync`, those images are shown as a plain `<img>` of the original until the manifest is synced.
 
 Some old images share a file name with another image in a different folder. The CDN keeps resized copies in one flat folder, so such images cannot have their own copies; they are always shown as their original. `images:sync` lists them.

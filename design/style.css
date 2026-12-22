@@ -1,6 +1,7 @@
 @import '../src/assets/css/global/fonts.css';
 @import '../src/assets/css/global/latin.css';
 @import './sequoia.css';
+@import './lightbox.css';
 
 /* One unmodified variable font contains both the weight and italic axes. */
 @font-face {
@@ -877,28 +878,13 @@ h2 + .eyebrow,
   gap: 1rem;
   align-items: start;
 }
-.gallery > button {
-  min-inline-size: 0;
-  padding: 0;
-  border: 0;
-  cursor: zoom-in;
+.prose .gallery figure {
+  margin: 0;
 }
-.gallery > button img {
+.gallery .enlarge,
+.gallery img {
   display: block;
   inline-size: 100%;
-}
-.gallery dialog {
-  max-width: min(75rem, 96vw);
-  background: var(--paper);
-  color: var(--ink);
-  border: 0;
-}
-.gallery dialog::backdrop {
-  background: rgb(0 0 0 / 70%);
-}
-.gallery dialog img {
-  max-height: 75vh;
-  width: auto;
 }
 @media (max-width: 46rem) {
   .prose .gallery {

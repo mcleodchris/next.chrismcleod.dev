@@ -1,37 +1,8 @@
-<div
-  class="wrapper grid mt-l-xl gallery"
-  data-rows="masonry"
-  data-layout="50-50"
-  style="--grid-min-item-size: clamp(16rem, 50vw, 20rem)"
->
-  {% for item in gallery %}
-
-  <dialog class="flow modal{{ loop.index }}">
-    <button class="button" autofocus>Close</button>
-    <figure>{{ item.image | picture(item.alt, '', '(min-width: 75rem) 1200px, 100vw') | safe }}{% if item.caption %}<figcaption>{{ item.caption }}</figcaption>{% endif %}</figure>
-  </dialog>
-
-  <button data-index="{{ loop.index }}">
-    {{ item.image | picture(item.alt, '', 'auto, (min-width: 46rem) 23rem, calc(100vw - 5rem)') | safe }}
-  </button>
-
-  {% endfor %}
+<div class="gallery">
+  {%- for item in gallery %}
+    <figure>
+      {{ item.image | picture(item.alt, '', 'auto, (min-width: 46rem) 23rem, calc(100vw - 5rem)') | safe }}
+      {%- if item.caption %}<figcaption class="sr-only">{{ item.caption | escape }}</figcaption>{% endif %}
+    </figure>
+  {%- endfor %}
 </div>
-
-<script>
-  const buttons = document.querySelectorAll('button[data-index]');
-  const modals = document.querySelectorAll('dialog');
-  const closeButtons = document.querySelectorAll('dialog button');
-
-  buttons.forEach((button, index) => {
-    button.addEventListener('click', () => {
-      modals[index].showModal();
-    });
-  });
-
-  closeButtons.forEach((button, index) => {
-    button.addEventListener('click', () => {
-      modals[index].close();
-    });
-  });
-</script>
