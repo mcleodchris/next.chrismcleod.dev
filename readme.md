@@ -64,11 +64,13 @@ Some old images share a file name with another image in a different folder. The 
 
 Templates can use `{{ src | picture(alt, className, sizes) }}`, and the `{% image src, alt, caption, sizes, classes, lazy %}` shortcode remains for the few images that need a class or eager loading.
 
-## Styles
+## Layouts and styles
+
+Eleventy resolves layout names directly in `design/`. For example, `layout: post` selects [design/post.njk](design/post.njk). The files in `src/pages/` provide standalone pages and pagination settings. [design/configure.js](design/configure.js) registers the other routes, data exports and page-specific bundles. Shared partials live in `src/_includes/`. Some older posts include the gallery from there directly.
 
 The homepage embeds the compiled stylesheet to avoid a render-blocking request. Other pages link to the same CSS as a cacheable file.
 
-`design/style.css` is the shared entry point. [design/configure.js](design/configure.js) registers the layouts, routes and page-specific bundles. PostCSS inlines imports and applies vendor prefixes. esbuild minifies the CSS and bundles JavaScript.
+`design/style.css` is the shared entry point. PostCSS inlines imports and applies vendor prefixes. esbuild minifies the CSS and bundles JavaScript.
 
 ### Fonts
 

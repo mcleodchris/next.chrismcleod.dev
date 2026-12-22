@@ -32,7 +32,7 @@ if (!dir || !fs.existsSync(dir)) {
 }
 
 const SYSTEM_TAG_PAGES = [
-  'all', 'posts', 'timeline', 'bookmark', 'notes', 'graph', 'tagList', 'contentTags',
+  'all', 'posts', 'bookmark', 'notes', 'graph', 'tagList', 'contentTags',
   'subscriptions', 'allBookmarks', 'allNotes', 'bookmarksFeed', 'bookmarksForFeed',
   'notesForFeed', 'postsForFeed', 'redirects'
 ];

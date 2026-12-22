@@ -1,5 +1,5 @@
 /** Tags added by directory data to group content, rather than to describe a topic. */
-const SYSTEM_TAGS = ['posts', 'timeline', 'bookmark', 'notes', 'all'];
+const SYSTEM_TAGS = ['posts', 'bookmark', 'notes', 'all'];
 
 const getAllPosts = collection => collection.getFilteredByGlob('./src/posts/*.md').reverse();
 const getAllBookmarks = collection => collection.getFilteredByGlob('./src/bookmarks/*.md').reverse();

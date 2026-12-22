@@ -1,6 +1,4 @@
 {% set home = page.url == "/" %}
-{% set photos = navigation.top | where('text', 'Photos') | first %}
-{% set paintslam = navigation.top | where('text', 'Paintslam') | first %}
 {% set listing = home or page.url in ['/blog/', '/paths/', '/notes/', '/bookmarks/0/'] or tag or page.url.startsWith('/blog/page-') or page.url.startsWith('/notes/page-') %}
 {% set section = 'Blog' %}
 {% if page.url in ['/blog/', '/topics/', '/paths/', '/search/'] or tag or page.url.startsWith('/archive/') or page.url.startsWith('/blog/page-') %}{% set section = 'Archives' %}
@@ -13,7 +11,7 @@
   <a href="{{ url }}"{% if page.url == url %} aria-current="page"{% elif section == name %} aria-current="true"{% endif %}>{{ label or (name | lower) }}</a>
 {%- endmacro %}
 {% macro photosLink(label) -%}
-  <a href="{{ photos.url }}" rel="external">{{ label }}<span class="sr-only"> (external site)</span></a>
+  <a href="{{ navigation.photos }}" rel="external">{{ label }}<span class="sr-only"> (external site)</span></a>
 {%- endmacro %}
 <!doctype html>
 <html lang="en-GB">
@@ -105,7 +103,7 @@
     <nav aria-label="Main" class="primary">
       Hi there! This is my {{ navLink('Blog', '/') }}. You can browse my {{ navLink('Notes', '/notes/') }} and {{ navLink('Bookmarks', '/bookmarks/0/') }},
       or dig through the {{ navLink('Archives', '/blog/') }}.
-      I&nbsp;also&nbsp;share {{ photosLink('photos') }}{% if paintslam %} and keep a {{ navLink('Paintslam', paintslam.url, 'Paintslam') }} log of the miniatures I paint{% endif %}.
+      I&nbsp;also&nbsp;share {{ photosLink('photos') }}{% if navigation.paintslam %} and keep a {{ navLink('Paintslam', navigation.paintslam, 'Paintslam') }} log of the miniatures I paint{% endif %}.
       Here’s a little more {{ navLink('About', '/about/', 'about me') }}.
     </nav>
   </header>
@@ -118,7 +116,7 @@
   <footer class="frame colophon">
     <span>© {% year %} Chris McLeod</span>
     <nav aria-label="Elsewhere">
-      {% if paintslam %}<a href="{{ paintslam.url }}">{{ paintslam.text }}</a>{% endif %}
+      {% if navigation.paintslam %}<a href="{{ navigation.paintslam }}">Paintslam</a>{% endif %}
       {{ photosLink('Photos') }}
       <a href="/follow/">Feeds</a><a href="/archive/posts.json">Archive JSON</a>
       <a href="/privacy/">Privacy</a><a href="/roadmap/">Roadmap</a>

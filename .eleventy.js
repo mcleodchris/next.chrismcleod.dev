@@ -17,7 +17,6 @@ import configureDesign from './design/configure.js';
 export default function configureSite(config, {preview = false} = {}) {
   config.addWatchTarget('./src/assets/**');
   config.addWatchTarget('./design/**');
-  config.addWatchTarget('./data/*.json');
   config.addPlugin(collections);
   config.addPlugin(filters);
   config.addPlugin(shortcodes);
@@ -60,7 +59,7 @@ export default function configureSite(config, {preview = false} = {}) {
       output: preview ? '.cache/design' : 'dist',
       input: 'src',
       includes: '_includes',
-      layouts: '_layouts'
+      layouts: '../design'
     }
   };
 }

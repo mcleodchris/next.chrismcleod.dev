@@ -1,11 +1,10 @@
 {% from "design/macros.njk" import pathPreview %}
-{% set painting = navigation.top | where('text', 'Paintslam') | first %}
 <div class="front bio">
   <article class="post">
     <h1>{{ title | escape }}</h1>
     <div class="prose">
       <p>I’m a software developer with over 20 years of work experience, but I’ve been experimenting with technology and programming since I received my very first <a href="/blog/does-anyone-write-pseudo-code-any-more/">Commodore 64</a> in 1989. I’ve done everything from front-line IT support in small companies, through to <a href="#work">leading development teams</a> on key projects for industry and government. Back in 2005, <a href="#working-from-home">working from home</a> meant an iBook on the kitchen table.</p>
-      <p>Outside of work I’m a keen learner, having studied for – and earned – several <a href="#always-be-learning">certifications</a>. I enjoy spending the rest of my free time immersed in one of my hobbies – more often than not <a href="{{ painting.url or '/paths/#miniatures' }}">miniature painting</a> and tabletop wargaming.</p>
+      <p>Outside of work I’m a keen learner, having studied for – and earned – several <a href="#always-be-learning">certifications</a>. I enjoy spending the rest of my free time immersed in one of my hobbies – more often than not <a href="{{ navigation.paintslam or '/paths/#miniatures' }}">miniature painting</a> and tabletop wargaming.</p>
       <p>I’ve been sharing thoughts, projects and experiments on this site in one form or another <a href="/paths/#saving-the-blog">for over 20 years</a>.</p>
       <h2 id="what-i-can-do-in-a-professional-sense"><a class="heading-anchor" href="#what-i-can-do-in-a-professional-sense">What I can do (in a “professional” sense)</a></h2>
       <ul>

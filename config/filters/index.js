@@ -1,6 +1,4 @@
 import site from '../../src/_data/meta.js';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import MarkdownIt from 'markdown-it';
 import { SYSTEM_TAGS } from '../collections/index.js';
 import { formatDate, toDate } from '../utils/index.js';
@@ -55,11 +53,6 @@ const mdInline = content => {
   return content.length > 200 || content.includes('\n') ? md.render(content) : md.renderInline(content);
 };
 
-const excludeTag = (tags, tagToExclude) => {
-  if (!Array.isArray(tags)) return [];
-  return tags.filter(tag => tag !== tagToExclude);
-};
-
 const stripIndex = path => {
   if (!path) return '';
   return path.replace('/index.html', '/');
@@ -79,14 +72,10 @@ const filterTagsFromFeeds = (array) => {
 /** Removes the system tags, leaving the tags that describe a topic. */
 const topicTags = tags => [].concat(tags ?? []).filter(tag => !SYSTEM_TAGS.includes(tag));
 
-// Give social clients a fresh URL without changing the filename Sequoia reads.
-const siteImageVersion = createHash('sha256')
-  .update(readFileSync(new URL('../../src' + site.meta_data.opengraph_default, import.meta.url)))
-  .digest('hex').slice(0, 16);
-const socialImageUrl = data => {
-  const path = data.ogImage ? '/assets/images/social-preview/' + data.ogImage : site.meta_data.opengraph_default;
-  const version = data.ogImageVersion ?? (data.ogImage ? null : siteImageVersion);
-  return site.url + path + (version ? '?v=' + version : '');
+// The cover generator versions both the default site card and the post cards.
+const socialImageUrl = ({ ogImage, ogImageVersion }) => {
+  const path = ogImage ? '/assets/images/social-preview/' + ogImage : site.meta_data.opengraph_default;
+  return site.url + path + (ogImageVersion ? '?v=' + ogImageVersion : '');
 };
 
 /** `{{ src | picture(alt, className, sizes) }}`: responsive markup from the image manifest. */
@@ -102,7 +91,6 @@ export default eleventyConfig => {
   eleventyConfig.addFilter('md', mdInline);
   eleventyConfig.addFilter('longAgo', longAgo);
   eleventyConfig.addFilter('dateDiff', dateDiff);
-  eleventyConfig.addFilter('excludeTag', excludeTag);
   eleventyConfig.addFilter('stripIndex', stripIndex);
   eleventyConfig.addFilter('filterTagsFromFeeds', filterTagsFromFeeds);
   eleventyConfig.addFilter('topicTags', topicTags);

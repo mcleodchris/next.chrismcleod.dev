@@ -16,7 +16,6 @@ const positions = [
 export default function history(config) {
   const folder = 'recovery/pixel-meadow';
   config.addPassthroughCopy({[folder + '/june-2005.jpg']: 'pixel-meadow/june-2005.jpg'});
-  config.addLayoutAlias('transcript', '../../design/transcript.njk');
   const contents = positions.map(([id, start, end, file]) => {
     const recovered = id !== 'home';
     const path = (recovered ? folder : 'src/posts') + '/' + file + '.md';

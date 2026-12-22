@@ -20,30 +20,21 @@
 <meta property="og:url" content="{{ meta.url }}{{ page.url | escape }}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ (title or meta.siteName) | escape }}">
-{% set card = card or { ogImage: ogImage, ogImageVersion: ogImageVersion } %}
 {% set socialImage = card | socialImageUrl %}
 <meta property="og:image" content="{{ socialImage }}">
 {% set cardAlt %}{% if card.ogImage %}{{ title | escape }} — Chris McLeod, {{ page.date | formatDate('D MMMM YYYY') }}{% else %}{{ meta.meta_data.opengraph_default_alt | escape }}{% endif %}{% endset %}
 <meta property="og:image:alt" content="{{ cardAlt | safe }}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
-{% if card.ogImageVersion %}<meta property="og:image:height" content="630">{% endif %}
+<meta property="og:image:height" content="630">
 <meta name="twitter:image" content="{{ socialImage }}">
 <meta name="twitter:image:alt" content="{{ cardAlt | safe }}">
 <meta property="og:description" content="{{ pageDescription | escape }}">
 <meta property="og:site_name" content="{{ meta.siteName }}">
 <meta property="og:locale" content="{{ meta.locale }}">
-<meta
-property="article:author" content="{{ meta.author }}"> <!-- Twitter meta -->
+<meta property="article:author" content="{{ meta.author }}">
 <meta name="twitter:card" content="summary_large_image">
-{% if meta.meta_data.twitterSite %}
-  <meta name="twitter:site" content="{{ meta.meta_data.twitterSite }}">
-{% endif %}
-{% if meta.meta_data.twitterCreator %}
-  <meta name="twitter:creator" content="{{ meta.meta_data.twitterCreator }}">
-{% endif %}
-<meta
-name="twitter:dnt" content="on"> <!-- Favicon -->
+<meta name="twitter:dnt" content="on">
 {% if meta.meta_data.fediverseCreator %}
 <meta name="fediverse:creator" content="{{ meta.meta_data.fediverseCreator }}" />
 {% endif %}

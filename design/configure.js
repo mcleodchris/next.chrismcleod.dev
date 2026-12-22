@@ -22,7 +22,6 @@ import {
 
 // Both entry points share the same layouts, routes and versioned assets.
 export default function configureDesign(config, {preview}) {
-  if (!preview) config.addPassthroughCopy('src/assets/images/portrait-*');
   config.addPassthroughCopy('src/assets/images/icn-external.svg');
   let versions;
   config.on('eleventy.before', async ({directories}) => {
@@ -33,28 +32,6 @@ export default function configureDesign(config, {preview}) {
     return {ogImage, ogImageVersion: versions[ogImage || 'opengraph-default.jpg']};
   }
   config.addFilter('previewCard', cover);
-  config.addFilter('coverPath', title => {
-    const url = new URL(socialImageUrl(cover(title)));
-    return url.pathname + url.search;
-  });
-  for (const name of ['base', 'post', 'note', 'bookmark', 'page', 'blog']) {
-    config.addLayoutAlias(name, '../../design/' + name + '.njk');
-  }
-  config.addLayoutAlias('notes', '../../design/stream.njk');
-  config.addLayoutAlias('bookmarks', '../../design/bookmarks.njk');
-  config.addLayoutAlias('paintslam', '../../design/paintslam.njk');
-  for (const file of [
-    'pages/index.md',
-    'pages/about.md',
-    'pages/bookmarks.md',
-    'pages/archive.md',
-    'pages/paintslam-year.njk',
-    'pages/tags.njk',
-    'bookmarks/data.njk',
-    'pages/follow.md'
-  ]) {
-    config.ignores.add('./src/' + file);
-  }
   for (const [name, fn] of Object.entries({
     calendar,
     paintingArchive,
@@ -239,6 +216,10 @@ export default function configureDesign(config, {preview}) {
   );
   resource('opml', '/follow/feeds.opml', '{% include "design/feeds.opml.njk" %}');
   if (preview) {
+    config.addFilter('coverPath', title => {
+      const url = new URL(socialImageUrl(cover(title)));
+      return url.pathname + url.search;
+    });
     resource('branding', '/ideas/branding/', '{% include "design/branding.njk" %}');
   }
 }

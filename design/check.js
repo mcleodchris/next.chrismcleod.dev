@@ -67,7 +67,7 @@ assert.match(
 assert.equal(
   readdirSync(root + '/notes').filter(name => /^\d{12}$/.test(name)).length,
   count('notes'),
-  'Unexpected note pages in preview output. Check for stale pages before indexing.'
+  'Unexpected note pages in build output. Check for stale pages before indexing.'
 );
 
 assert.equal(posts.length, count('posts'));
@@ -147,10 +147,9 @@ assert.equal(
   readdirSync(root).some(name => /^podium.*\.ttf$/i.test(name)),
   false
 );
-const expectedNav = ['/', '/about/', '/notes/', '/bookmarks/0/', '/blog/'];
-for (const item of navigation().top) {
-  if (['Photos', 'Paintslam'].includes(item.text)) expectedNav.push(item.url);
-}
+const {photos, paintslam} = navigation();
+const expectedNav = ['/', '/about/', '/notes/', '/bookmarks/0/', '/blog/', photos];
+if (paintslam) expectedNav.push(paintslam);
 assert.deepEqual(
   home('.primary a')
     .toArray()
