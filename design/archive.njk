@@ -27,9 +27,9 @@
         <section class="month" tabindex="-1" id="month-{{ month.id }}">
           <h2>{{ month.name }} {{ year.year }}</h2>
           {{ rows(month.entries, '', month.entries.length == 1) }}
-          {% if month.id == '2005-05' %}
+          {% if designPreview and month.id == '2005-05' %}
             <a class="more" href="/archive/pixel-meadow/looking-for-a-designer/">Recovered draft · Looking For a Designer →</a>
-          {% elif month.id == '2005-06' %}
+          {% elif designPreview and month.id == '2005-06' %}
             <a class="more" href="/archive/pixel-meadow/">Pixel Meadow · Three recovered drafts <span aria-hidden="true">→</span></a>
           {% endif %}
         </section>
@@ -45,3 +45,4 @@
   <a href="/archive/posts.json">Download JSON</a>
   <a href="/blog/archive-digging/">The idea behind this archive</a>
 </footer>
+{% include "design/subscribe.njk" %}

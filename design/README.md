@@ -38,7 +38,7 @@ The site card shows the whole archive. On a post, the twelve squares run from Ja
 
 Edit [reading-paths.json](reading-paths.json). Each key is a stable fragment such as `work` in [`/paths/#work`](http://127.0.0.1:4317/paths/#work). Set `name` to the display title and list the last part of each blog URL under `slugs` in reading order. Eleventy resolves the original posts, titles and dates and reports a missing slug at build time. The posts keep their permanent URLs. Each shows its position, the next story and the complete sequence with the current entry marked.
 
-Use `intro` for an introduction that appears only in the reading paths archive, as in [Getting back to normal](http://127.0.0.1:4317/paths/#getting-back-to-normal). To feature a path on one other page, add a short introduction under `about`, `follow` or `bookmarks`. The introduction also appears in the archive, and each post links back to that page. The preview biography and its links live in [about.njk](about.njk). The production biography stays in `src/pages/about.md`. Use the optional `topic` field for a two-way link with a tag archive. Set `topicLabel` to customise the link text.
+Use `intro` for an introduction that appears only in the reading paths archive, as in [Getting back to normal](http://127.0.0.1:4317/paths/#getting-back-to-normal). To feature a path on one other page, add a short introduction under `about`, `follow` or `bookmarks`. The introduction also appears in the archive, and each post links back to that page. The biography and its links live in [about.njk](about.njk). Use the optional `topic` field for a two-way link with a tag archive. Set `topicLabel` to customise the link text.
 
 For a new certification, add the `certifications` tag to the post. It automatically joins [the full list](http://127.0.0.1:4317/tags/certifications/). To include it in [Always be learning](http://127.0.0.1:4317/paths/#always-be-learning), put its slug in that path’s list as well. The homepage dates, contents, counts and next links update on the next build.
 
@@ -90,21 +90,21 @@ The optional opening phrases in [paintslam.js](paintslam.js) are keyed by the da
 
 ## The archive as a source
 
-The [June 2005 screenshot](../recovery/pixel-meadow/june-2005.jpg) has a linked contents list, five addressable positions and [four recovered drafts](../recovery/pixel-meadow/README.md). Those drafts are separate from the published archive. Keep the source and the transcriptions together even if this design goes no further.
+The [June 2005 screenshot](../recovery/pixel-meadow/june-2005.jpg) has a linked contents list, five addressable positions and [four recovered drafts](../recovery/pixel-meadow/README.md). Those drafts are separate from the published archive. Keep the source and the transcriptions together.
 
 The same Eleventy collections supply HTML, [post metadata](http://127.0.0.1:4317/archive/posts.json), [bookmarks](http://127.0.0.1:4317/bookmarks/data.json) and the existing Atom, RSS and JSON feeds. [OPML](http://127.0.0.1:4317/follow/feeds.opml) imports one feed per stream. The downloads use canonical production URLs. A single author h-card sits inside each listing's h-feed, following [your parser investigation](../src/posts/2019-01-25-k-theme-mf2-markup-update.md). A complete post has its own h-entry, author, date, categories, URL and content.
 
 ## Run and review
 
-With the repository dependencies installed, `npm run design` builds and serves the local prototype. The server prints the port. To build without serving, run `npm run design:build`. Run `npm run design:check` against that output. The normal build and deployment still use the existing site. Only the prototype's check replaces the old portrait requirement with a check that it is absent.
+`npm start` serves the site at [localhost:3000](http://localhost:3000/) and rebuilds it as you edit. `npm run build` writes the production site to `dist/`, including analytics and Sequoia discussions and subscriptions. Run `npm run check` to verify that output.
 
-The preview shares the main site's PostCSS and esbuild pipeline. The homepage embeds the compiled CSS. Other pages link to that same stylesheet. The head script reads the saved font preference before loading styles and only preloads Atkinson when selected. The preview check therefore expects zero unconditional font preloads. Paintslam adds its own CSS. Each compiled stylesheet and script URL carries a hash of the file, so editing the diary styles leaves the other URLs intact. The search page waits for interaction before loading the index. Notes use the same UTC permalinks as the published site.
+For the unpublished comparison pages, use `npm run design` on port 4317. The alternate entry point adds the four recovered drafts, their source screenshot and the branding proofs. It sets `noindex` throughout. To build and check that preview separately, run `npm run design:build` and `npm run design:check`. Keep `.cache/design/` and `.cache/serve/` local.
 
-The alternate config writes to `.cache/design/`. The supplied PNGs and screenshot are unmodified. The original Podium licence was absent from the supplied ZIP. Confirm its terms for the outlined logo before publishing.
+All three commands share the same templates, PostCSS and esbuild pipeline. The homepage embeds the compiled CSS. Other pages link to that same stylesheet. The head script reads the saved font preference before loading styles and only preloads Atkinson when selected. The build checks therefore expect zero unconditional font preloads. Paintslam adds its own CSS. Each compiled stylesheet and script URL carries a hash of the file, so editing the diary styles leaves the other URLs intact. The search page waits for interaction before loading the index. Notes use the same UTC permalinks as the published site.
 
-For adoption I'd move the archive and post navigation into the existing layouts first. Keep existing IDs, redirects, feed paths and Markdown intact. Then bring over the homepage and typography. The proof omits analytics and live Sequoia discussion widgets. Review those integrations before deployment. Do not deploy the preview directory.
+The supplied PNGs and screenshot are unmodified. The original Podium licence was absent from the supplied ZIP. Confirm its terms for the outlined logo before publishing.
 
-Eight links in older writing have preview redirects to identified destinations. Four local paths still lack a verified destination. The source text is unchanged.
+Eight links in older writing have redirects to identified destinations. Four local paths still lack a verified destination. The source text is unchanged.
 
 - `/2004/11/21/minor-site-tweaks/`
 - `/blog/watched-john-wick-2014/`

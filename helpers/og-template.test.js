@@ -51,11 +51,27 @@ test('the first deployment replaces unversioned JPEGs in place without a force f
   writeFileSync(post, 'old cover');
   writeFileSync(site, 'old site card');
 
+  // A local production build can precede CI's first publishing step.
+  const dist = join(root, 'dist');
+  const output = join(dist, 'assets/images/social-preview/example-preview.jpeg');
+  await generateImages({root, previewDir: dist});
+  assert.equal((await sharp(output).metadata()).format, 'jpeg');
+  assert.equal(readFileSync(file, 'utf8'), source);
+  assert.equal(readFileSync(post, 'utf8'), 'old cover');
+  assert.equal(readFileSync(site, 'utf8'), 'old site card');
+
   await generateImages({root});
+  assert.deepEqual(readFileSync(output), readFileSync(post));
   for (const image of [post, site]) {
     assert.equal((await sharp(image).metadata()).format, 'jpeg');
   }
   const updated = readFileSync(file, 'utf8');
+  const clean = join(root, 'clean');
+  await generateImages({root, previewDir: clean});
+  assert.deepEqual(
+    readFileSync(join(clean, 'assets/images/social-preview/example-preview.jpeg')),
+    readFileSync(post)
+  );
   assert.equal(updated.replace(/\nogImageVersion: [a-f0-9]{16}/, ''), source);
   await generateImages({root});
   assert.equal(readFileSync(file, 'utf8'), updated);

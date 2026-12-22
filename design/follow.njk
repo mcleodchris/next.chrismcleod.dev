@@ -26,6 +26,7 @@
             <button type="button" hidden data-copy-rss="{{ meta.url }}{{ base }}rss" aria-label="Copy RSS address for {{ name }}">Copy RSS address</button>
             <span role="status"></span>
           </div>
+          {% if feed.key == 'blog' %}{% include 'design/subscribe.njk' %}{% endif %}
         </section>
       {% endfor %}
     </div>

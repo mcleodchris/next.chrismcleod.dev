@@ -11,7 +11,7 @@
  *
  * Edit helpers/og-template.js to change the SVG design.
  * Images are written to src/assets/images/social-preview/ and committed to the repo.
- * The site build copies them to dist/ via Eleventy's passthrough copy.
+ * Site builds reuse matching JPEGs and render missing or changed ones in the output directory.
  */
 
 import fs from 'fs';
@@ -38,13 +38,14 @@ async function writeCard(svg, file) {
   fs.writeFileSync(file, image);
 }
 
-// A preview has its own images and a disposable version index. It must never
-// touch the original covers, redirects, front matter or publishing state.
+// Only the explicit og command may update source files. Each Eleventy output
+// directory has its own disposable version index outside the published site.
 export async function generateImages({ root = ROOT, previewDir, force = false } = {}) {
   const POSTS_DIR = path.join(root, 'src/posts');
   const imagesDir = path.join(previewDir || path.join(root, 'src'), 'assets/images');
   const OUTPUT_DIR = path.join(imagesDir, 'social-preview');
-  const cacheFile = previewDir && path.join(previewDir, '../design-card-versions.json');
+  const cacheFile = previewDir && path.join(root, '.cache', `card-versions-${versionOf(path.resolve(previewDir))}.json`);
+  if (cacheFile) fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
   const cache = cacheFile && fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, 'utf8')) : {};
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
@@ -85,11 +86,16 @@ export async function generateImages({ root = ROOT, previewDir, force = false } 
     const version = versionOf(svg);
     const previous = previewDir ? cache[jpegFilename] : data.ogImageVersion;
 
-    if (force || previous !== version || isRenamed || !fs.existsSync(jpegPath)) {
+    const committed = path.join(root, 'src/assets/images/social-preview', jpegFilename);
+    if (!force && previous === version && (previewDir || !isRenamed) && fs.existsSync(jpegPath)) {
+      skipped++;
+    } else if (previewDir && !force && data.ogImage === jpegFilename &&
+               data.ogImageVersion === version && fs.existsSync(committed)) {
+      fs.copyFileSync(committed, jpegPath);
+      skipped++;
+    } else {
       await writeCard(svg, jpegPath);
       generated++;
-    } else {
-      skipped++;
     }
     if (previewDir) {
       cache[jpegFilename] = version;

@@ -1,5 +1,6 @@
 @import '../src/assets/css/global/fonts.css';
 @import '../src/assets/css/global/latin.css';
+@import './sequoia.css';
 
 /* One unmodified variable font contains both the weight and italic axes. */
 @font-face {

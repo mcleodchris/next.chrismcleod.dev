@@ -12,8 +12,8 @@
   "scripts": {
     "design:build": "eleventy --config=design/eleventy.js --quiet && pagefind --site .cache/design",
     "design": "npm run design:build && eleventy-dev-server .cache/design --port=4317",
-    "design:check": "node design/check.js && node helpers/check-build.js .cache/design --preview",
-    "start": "eleventy --serve --port=3000",
+    "design:check": "node design/check.js --preview && node helpers/check-build.js .cache/design --preview",
+    "start": "eleventy --serve --port=3000 --output=.cache/serve",
     "og": "node helpers/generate-og-images.js",
     "new:note": "node helpers/newNote.js",
     "new:post": "node helpers/newPost.js",
@@ -21,7 +21,7 @@
     "new:like": "node helpers/newLike.js",
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && eleventy && pagefind --site dist",
-    "check": "node helpers/check-build.js dist",
+    "check": "node design/check.js && node helpers/check-build.js dist",
     "data:sync": "node helpers/sync-data.js",
     "images:sync": "node helpers/sync-images.js",
     "test": "node --test"

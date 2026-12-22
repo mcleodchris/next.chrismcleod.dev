@@ -11,7 +11,7 @@ export default class JsonFeed {
     };
   }
 
-  render({ feed, meta, collections, page }) {
+  render({ feed, meta, collections, page, designPreview }) {
     const items = collections[feed.collection].slice(0, feed.limit).map(post => {
       const tags = this.filterTagsFromFeeds(post.data.tags);
       const isBookmark = post.data.layout === 'bookmark';
@@ -37,7 +37,7 @@ export default class JsonFeed {
           masto_text: this.makeTootText(posse),
           bsky_text: this.makeBlueskyText(posse),
           tags,
-          opengraph: this.socialImageUrl(post.data)
+          opengraph: this.socialImageUrl(this.previewCard(feed.key === 'blog' && post.data.title))
         },
         date_published: this.toIsoString(post.date),
         tags
@@ -53,7 +53,7 @@ export default class JsonFeed {
         description: meta.siteDescription,
         home_page_url: meta.url,
         feed_url: absoluteUrl(page.url, meta.url),
-        authors: [{ name: meta.author, url: meta.url, avatar: meta.indieweb.avatar }],
+        authors: [{ name: meta.author, url: meta.url, avatar: designPreview ? undefined : meta.indieweb.avatar }],
         items
       },
       null,

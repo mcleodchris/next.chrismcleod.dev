@@ -4,6 +4,7 @@ layout: base
 {% from "design/macros.njk" import stamp, rows, pathContents, notesAlongTheWay %}
 {% set next = collections.posts | neighbours(page.url) %}
 {% set path = next.path %}
+{% set discussion = atUri and not designPreview and eleventy.env.runMode == 'build' %}
 {% if path %}
   <nav class="after path-top" aria-label="Reading path">
     <a href="/paths/#{{ path.id }}"><span aria-hidden="true">← </span>{{ path.name | escape }}</a>
@@ -26,12 +27,13 @@ layout: base
   <div class="e-content prose">{{ content | postOutline | safe }}</div>
   <footer data-pagefind-ignore>
     <a href="mailto:{{ meta.authorEmail }}?subject={{ title | urlencode }}">Reply by email</a>
+    {% if discussion %}<sequoia-recommend></sequoia-recommend>{% endif %}
     <a href="/follow/">Follow this blog</a>
   </footer>
   <a href="https://brid.gy/publish/mastodon" hidden></a>
 </article>
 <div class="after">
-  {% if page.url == '/blog/six-tips-for-working-from-home/' %}
+  {% if designPreview and page.url == '/blog/six-tips-for-working-from-home/' %}
     <a class="facsimile" href="/archive/pixel-meadow/#home">
       <img width="254" height="340" src="/pixel-meadow/latest_little_thing.png" loading="lazy" alt="">
       See this post on the original June 2005 homepage →
@@ -65,4 +67,26 @@ layout: base
     {% if next.older %}<a href="{{ next.older.url }}" rel="prev"><small>← Older</small>{{ next.older.data.title | escape }}</a>{% endif %}
     {% if next.newer %}<a href="{{ next.newer.url }}" rel="next"><small>Newer →</small>{{ next.newer.data.title | escape }}</a>{% endif %}
   </nav>
+  {% if discussion %}
+    <sequoia-comments data-pagefind-ignore></sequoia-comments>
+    <script type="module">
+      // Wait until the reader approaches each component before contacting Sequoia.
+      function loadNear(selector, load) {
+        if (!('IntersectionObserver' in window)) return load();
+        const observer = new IntersectionObserver(entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            observer.disconnect();
+            load();
+          }
+        }, {rootMargin: '600px 0px'});
+        observer.observe(document.querySelector(selector));
+      }
+      // Sign-in returns to the original URL, which may be at the top of a long post.
+      const actions = () => import("{% assetUrl 'sequoia-subscribe' %}");
+      const params = new URLSearchParams(location.search);
+      if (params.has('sequoia_did') || params.has('sequoia_unsubscribed')) actions();
+      else loadNear('sequoia-recommend', actions);
+      loadNear('sequoia-comments', () => import("{% assetUrl 'sequoia-comments' %}"));
+    </script>
+  {% endif %}
 </div>

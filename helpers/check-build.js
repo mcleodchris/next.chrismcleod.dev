@@ -22,7 +22,6 @@ const args = process.argv.slice(2);
 const dir = args[0];
 const allowed = new Set();
 const preview = args.includes('--preview');
-const fontPreloads = preview ? 0 : 3;
 for (let i = 1; i < args.length; i++) {
   if (args[i] === '--allow' && args[i + 1]) allowed.add(args[++i]);
 }
@@ -238,26 +237,15 @@ const checks = {
     return problems.length ? `${problems.length} images without dimensions: ${problems.slice(0, 3).join('; ')}` : null;
   },
 
-  'homepage-portrait': () => {
+  'homepage-design': () => {
     const $ = loadDom(path.join(dir, 'index.html'));
-    if (preview) {
-      return $('img.u-photo, [href*="portrait-"]').length ? 'unexpected portrait in preview' : null;
+    if ($('.mast .brand > svg').length !== 1 || $('.front > article.lead.h-entry').length !== 1) {
+      return 'expected the wordmark and full latest post on the homepage';
     }
-    const portrait = $('img.u-photo');
-    const source = portrait.siblings('source[type="image/avif"]');
-    const preload = $('link[rel="preload"][as="image"][type="image/avif"]');
-    if (portrait.attr('fetchpriority') !== 'high' || portrait.attr('loading') === 'lazy') {
-      return 'homepage portrait should load immediately at high priority';
-    }
-    const srcset = source.attr('srcset');
-    if (!srcset || srcset !== preload.attr('imagesrcset') ||
-        !source.attr('sizes') || source.attr('sizes') !== preload.attr('imagesizes')) {
-      return 'portrait preload and picture must use the same candidates and sizes';
-    }
-    const files = srcset.split(',').map(candidate => candidate.trim().split(/\s+/)[0]);
-    files.push(portrait.attr('src'));
-    const missing = files.filter(file => !file || !fs.existsSync(path.join(dir, file)));
-    return missing.length ? `missing portrait files: ${missing.join(', ')}` : null;
+    const robots = $('meta[name="robots"]').attr('content');
+    if (robots !== (preview ? 'noindex' : 'index,follow')) return 'incorrect homepage indexing';
+    const error = loadDom(path.join(dir, '404.html'));
+    return error('meta[name="robots"]').attr('content') === 'noindex' ? null : '404 should be noindex';
   },
 
   'tag-links-resolve': () => {
@@ -295,14 +283,10 @@ const checks = {
 
   'homepage-fonts': () => {
     const $ = loadDom(path.join(dir, 'index.html'));
-    const fonts = $('link[rel="preload"][as="font"]').map((_, el) => el.attribs.href).get();
-    const css = $('style').text();
-    for (const font of fonts) {
-      if (!font.startsWith('/assets/fonts/latin/') || !css.includes(font) || !fs.existsSync(path.join(dir, font))) {
-        return `missing or unused Latin font preload: ${font}`;
-      }
-    }
-    return fonts.length === fontPreloads ? null : `expected ${fontPreloads} static font preloads`;
+    if ($('link[rel="preload"][as="font"]').length) return 'unexpected unconditional font preload';
+    const font = '/assets/fonts/atkinson/AtkinsonHyperlegibleNextVF-Variable.woff2';
+    return $('head script').text().includes(font) && $('head style').text().includes(font) &&
+      fs.existsSync(path.join(dir, font)) ? null : 'missing Atkinson font or conditional preload';
   },
 
   'og-image-is-image': () => {

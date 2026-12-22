@@ -20,13 +20,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ title | escape }}{% if not home %} — Chris McLeod{% endif %}</title>
+  <title>{{ (seo.title or title or meta.siteName) | escape }}{% if title and not home and not seo.title %} — {{ meta.siteName | escape }}{% endif %}</title>
   {% set card = (title if tags and 'posts' in tags else '') | previewCard %}
-  {% set title = title | escape %}
-  {% set description = (description or title) | escape %}
-  {% set metadata %}{% include "partials/meta-info.njk" %}{% endset %}
-  {{ metadata | previewHead | safe }}
-  <meta name="robots" content="noindex">
+  {% include "partials/meta-info.njk" %}
   <link rel="archives" href="/blog/">
   {% if page.url == '/blog/' %}<link rel="alternate" type="application/json" href="/archive/posts.json" title="All post metadata">{% endif %}
   {% if page.url == '/bookmarks/0/' %}<link rel="alternate" type="application/json" href="/bookmarks/data.json" title="All bookmarks">{% endif %}
@@ -70,6 +66,9 @@
     {% endif %}
   {% endif %}
   <script type="module" src="{% assetUrl 'script' %}"></script>
+  {% if not designPreview and eleventy.env.runMode == 'build' %}
+    <script defer src="https://ping.chrismcleod.dev/script.js" data-website-id="0bdce112-ba27-405d-b227-627311328c20"></script>
+  {% endif %}
   {% if youtube or (home and collections.posts[0].data.youtube) %}<script type="module" src="https://cdn.jsdelivr.net/npm/@justinribeiro/lite-youtube@1.4.0/lite-youtube.min.js"></script>{% endif %}
 </head>
 <body{% if listing %} class="h-feed"{% endif %}>

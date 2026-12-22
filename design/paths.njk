@@ -7,7 +7,7 @@
       {% if intro %}<p class="path-intro">{{ intro | escape }}</p>{% endif %}
       {{ rows(path.items) }}
       {{ pathTopic(path) }}
-      {% if path.id == 'pixel-meadow' %}<a class="more" href="/archive/pixel-meadow/">See the June 2005 homepage <span aria-hidden="true">→</span></a>{% endif %}
+      {% if designPreview and path.id == 'pixel-meadow' %}<a class="more" href="/archive/pixel-meadow/">See the June 2005 homepage <span aria-hidden="true">→</span></a>{% endif %}
     </section>
   {% endfor %}
 </section>

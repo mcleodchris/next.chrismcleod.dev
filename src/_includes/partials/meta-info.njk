@@ -1,38 +1,25 @@
-<meta
-  name="description"
-  content=" {% if seo.description %} {{ seo.description }} {% elif description %} {{ description }} {% else %} {{
-    meta.siteDescription }} {% endif %} ">
-    {% set darkTheme = designTokens.colors.items | where('name', 'machiatto-base') %}
-<meta
-  name="theme-color"
-  content="{{ darkTheme[0].value }}"
-  media="(prefers-color-scheme: dark)"
-/>
-{% set lightTheme = designTokens.colors.items | where('name', 'latte-base') %}
-<meta
-  name="theme-color"
-  content="{{ lightTheme[0].value }}"
-  media="(prefers-color-scheme: light)"
-/>
-<meta
-name="robots" content="index,follow"> <!-- All Search Engines -->
-<meta name="color-scheme" content="dark light">
-<meta
-name="googlebot" content="index,follow"> <!-- Google Specific -->
-<meta name="generator" content="{{ eleventy.generator }}"> <!-- thank you, Zach -->
-<!-- Disable automatic detection and formatting of possible phone numbers --> <meta
-name="format-detection" content="telephone=no"> <!-- Helps prevent duplicate content issues -->
-<link
-rel="canonical" href="{{ meta.url }}{{ page.url }}"> <!-- Links to information about the author(s) of the document -->
-<link rel="author" href="/humans.txt">
-{% if meta.meta_data.mastodonProfile %}
-  <!-- Mastodon verified site -->
-  <link rel="me" href="{{ meta.meta_data.mastodonProfile }}">
+{% set pageDescription = seo.description or description or title or meta.siteDescription %}
+<meta name="description" content="{{ pageDescription | escape }}">
+{% if designPreview or noindex %}
+  <meta name="robots" content="noindex">
+{% else %}
+  <meta name="robots" content="index,follow">
+  <meta name="googlebot" content="index,follow">
 {% endif %}
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="{{ meta.themeColor }}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#19191a" media="(prefers-color-scheme: dark)">
+<meta name="generator" content="{{ eleventy.generator }}">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="{{ meta.url }}{{ page.url | escape }}">
+<link rel="author" href="/humans.txt">
+{% for profile in [meta.meta_data.mastodonProfile, meta.meta_data.blueskyProfile, meta.meta_data.githubProfile] %}
+  {% if profile %}<link rel="me" href="{{ profile | escape }}">{% endif %}
+{% endfor %}
 <!-- Open Graph meta  -->
-<meta property="og:url" content="{{ meta.url }}{{ page.url }}">
+<meta property="og:url" content="{{ meta.url }}{{ page.url | escape }}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{% if title %}{{ title }}{% else %}{{ meta.siteName }}{% endif %}">
+<meta property="og:title" content="{{ (title or meta.siteName) | escape }}">
 {% set card = card or { ogImage: ogImage, ogImageVersion: ogImageVersion } %}
 {% set socialImage = card | socialImageUrl %}
 <meta property="og:image" content="{{ socialImage }}">
@@ -43,7 +30,7 @@ rel="canonical" href="{{ meta.url }}{{ page.url }}"> <!-- Links to information a
 {% if card.ogImageVersion %}<meta property="og:image:height" content="630">{% endif %}
 <meta name="twitter:image" content="{{ socialImage }}">
 <meta name="twitter:image:alt" content="{{ cardAlt | safe }}">
-<meta property="og:description" content="{% if description %}{{ description }}{% else %}{{ meta.siteDescription }}{% endif %}">
+<meta property="og:description" content="{{ pageDescription | escape }}">
 <meta property="og:site_name" content="{{ meta.siteName }}">
 <meta property="og:locale" content="{{ meta.locale }}">
 <meta

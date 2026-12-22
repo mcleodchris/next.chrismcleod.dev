@@ -12,7 +12,8 @@ import navigation from '../src/_data/navigation.js';
 import syndication from '../src/_data/syndication.js';
 import paths from './reading-paths.json' with {type: 'json'};
 
-const root = '.cache/design';
+const preview = process.argv.includes('--preview');
+const root = preview ? '.cache/design' : 'dist';
 const read = path => readFileSync(root + path, 'utf8');
 const page = path => load(read(path + 'index.html'));
 const count = dir =>
@@ -25,10 +26,10 @@ const hrefs = links => links.toArray().map(link => link.attribs.href);
 const pathname = url => decodeURI(new URL(url).pathname);
 
 // The shared build checker verifies each linked version against its file bytes.
-// Check the preview actually uses those files, including the inlined homepage.
+// Check that pages use those files, including the inlined homepage.
 const css = read('/assets/css/design.css');
-assert.equal(home('style').text(), css);
-assert.equal(home('link[rel=stylesheet]').length, 0);
+assert.equal(home('head style').text(), css);
+assert.equal(home('head link[rel=stylesheet]').length, 0);
 assert.equal(home('script[src^="/assets/scripts/design.js?v="]').length, 1);
 assert.equal(index('link[href^="/assets/css/design.css?v="]').length, 1);
 assert.equal(index('link[href^="/assets/css/paintslam.css"]').length, 0);
@@ -137,7 +138,7 @@ console.log(
   `Verified ${notes.size} notes and two-way links with ${expectedNotes.size} pages.`
 );
 assert.equal(
-  home('.h-feed .p-author.h-card .p-name.u-url').text().trim(),
+  home('.mast .p-author.h-card .p-name.u-url').text().trim(),
   'Chris McLeod'
 );
 assert.equal(home('.brand > svg').length, 1);
@@ -169,7 +170,7 @@ for (const link of home('.primary a')) {
   assert.equal(active.attr('href'), url);
 }
 assert.equal(XMLValidator.validate(read('/pixel-meadow/wordmark.svg')), true);
-assert.equal(home('.h-entry').length, 5);
+assert.equal(home('.front > article.lead.h-entry, .shelf .recent > article.h-entry').length, 5);
 const pick = home('.shelf .reading + #from-the-archives');
 assert.equal(pick.find('button.another[hidden]').length, 1);
 assert.equal(pick.find('.pick').length, 1);
@@ -447,20 +448,36 @@ console.log(
     ' OPML subscriptions.'
 );
 
-const history = page('/archive/pixel-meadow/');
-const drafts = history('.history li a[href^="/archive/pixel-meadow/"]');
-assert.equal(drafts.length, 4);
-for (const link of drafts) {
-  const url = history(link).attr('href');
-  const draft = page(url);
-  assert.equal(draft('h1').text(), history(link).text());
-  assert.ok(draft('.transcript .prose').text().length > 1000);
-  assert.equal(draft('[data-pagefind-body],.h-entry').length, 0);
-  assert.ok(!read('/sitemap.xml').includes(url));
-  assert.ok(!read('/archive/posts.json').includes(url));
-  assert.ok(!read('/follow/blog/feed.json').includes(url));
+assert.ok(existsSync(root + '/pagefind/pagefind-entry.json'));
+assert.equal(home('script[src^="https://ping.chrismcleod.dev/"]').length, preview ? 0 : 1);
+assert.equal(index('sequoia-subscribe').length, preview ? 0 : 1);
+assert.equal(subscriptions('sequoia-subscribe').length, preview ? 0 : 1);
+if (preview) {
+  const history = page('/archive/pixel-meadow/');
+  const drafts = history('.history li a[href^="/archive/pixel-meadow/"]');
+  assert.equal(drafts.length, 4);
+  for (const link of drafts) {
+    const url = history(link).attr('href');
+    const draft = page(url);
+    assert.equal(draft('h1').text(), history(link).text());
+    assert.ok(draft('.transcript .prose').text().length > 1000);
+    assert.equal(draft('[data-pagefind-body],.h-entry').length, 0);
+    assert.ok(!read('/sitemap.xml').includes(url));
+    assert.ok(!read('/archive/posts.json').includes(url));
+    assert.ok(!read('/follow/blog/feed.json').includes(url));
+  }
+  console.log('Verified the four separate Pixel Meadow drafts.');
+
+} else {
+  for (const path of ['/archive/pixel-meadow/', '/pixel-meadow/june-2005.jpg', '/ideas/branding/']) {
+    assert.ok(!existsSync(root + path), 'Preview content in production: ' + path);
+    assert.ok(!read('/sitemap.xml').includes(path));
+  }
+  for (const doc of [index, page('/paths/')]) {
+    assert.equal(doc('a[href^="/archive/pixel-meadow/"]').length, 0);
+  }
+  assert.ok(JSON.parse(read('/follow/blog/feed.json')).authors[0].avatar);
 }
-console.log('Verified the four separate Pixel Meadow drafts.');
 
 const logs = hobby();
 const years = Object.keys(logs);
