@@ -1,7 +1,8 @@
 // Check the actual output, including the HTML available before JavaScript runs.
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync, existsSync} from 'node:fs';
-import {load} from 'cheerio';
+import {gunzipSync} from 'node:zlib';
+import {builtSite} from './built-site.js';
 import {checkFeeds} from './check-feeds.js';
 import sharp from 'sharp';
 import {identity} from '../config/identity/index.js';
@@ -16,8 +17,7 @@ import legacyRedirects from '../src/_data/legacyRedirects.json' with {type: 'jso
 
 const preview = process.argv.includes('--preview');
 const root = preview ? '.cache/design' : 'dist';
-const read = path => readFileSync(root + path, 'utf8');
-const page = path => load(read(path + 'index.html'));
+const {read, page, files} = builtSite(root);
 const count = dir =>
   readdirSync('src/' + dir).filter(name => name.endsWith('.md')).length;
 const home = page('/');
@@ -484,6 +484,18 @@ console.log(
 );
 
 assert.ok(existsSync(root + '/pagefind/pagefind-entry.json'));
+// Check the titles returned by Pagefind, including its choice of metadata over h1.
+const indexedNotes = new Set();
+for (const file of files.filter(file => file.endsWith('.pf_fragment'))) {
+  const data = gunzipSync(readFileSync(file)).toString();
+  const {url, meta} = JSON.parse(data.slice(data.indexOf('{')));
+  if (!url.startsWith('/notes/')) continue;
+  assert.ok(notes.has(url) && !indexedNotes.has(url), url);
+  assert.match(meta.title, /^Note from /, url);
+  assert.equal(meta.title, page(url)('meta[property="og:title"]').attr('content'), url);
+  indexedNotes.add(url);
+}
+assert.deepEqual(indexedNotes, notes);
 assert.equal(home('script[src^="https://ping.chrismcleod.dev/"]').length, preview ? 0 : 1);
 if (preview) {
   const history = page('/archive/pixel-meadow/');

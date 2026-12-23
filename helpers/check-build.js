@@ -11,9 +11,10 @@
 import fs from 'fs';
 import { createHash } from 'node:crypto';
 import path from 'path';
-import * as cheerio from 'cheerio';
 import { XMLValidator, XMLParser } from 'fast-xml-parser';
 import {inspectPublication} from './sequoia-state.js';
+import {builtSite, summarise} from './built-site.js';
+import {checkLinks, checkSitemap} from './check-links.js';
 import { readFrontMatter } from './front-matter.js';
 import { walk } from './walk.js';
 
@@ -41,18 +42,8 @@ const SYSTEM_TAG_PAGES = [
 const filesIn = (folder, filter) => fs.existsSync(folder) ? walk(folder, filter) : [];
 const frontMatter = file => readFrontMatter(fs.readFileSync(file, 'utf8'));
 
-const rel = file => path.relative(dir, file);
-const summarise = (problems, detail) => {
-  if (!problems.length) return detail === undefined ? null : {detail};
-  const sample = problems.slice(0, 5).join('; ');
-  return `${problems.length} problem(s): ${sample}${problems.length > 5 ? '; …' : ''}`;
-};
-
-const htmlFiles = walk(dir, f => f.endsWith('.html'));
-const htmlCache = new Map();
-const domCache = new Map();
-const readHtml = file => htmlCache.getOrInsertComputed(file, f => fs.readFileSync(f, 'utf8'));
-const loadDom = file => domCache.getOrInsertComputed(file, f => cheerio.load(readHtml(f)));
+const site = builtSite(dir);
+const {htmlFiles, readHtml, loadDom, rel} = site;
 const disallow = text => summarise(htmlFiles.filter(f => readHtml(f).includes(text)).map(rel));
 
 const checks = {
@@ -167,15 +158,8 @@ const checks = {
     return summarise(problems, notes.length);
   },
 
-  'privacy-contact-links': () => {
-    const $ = loadDom(path.join(dir, 'privacy', 'index.html'));
-    for (const link of $('main a[href^="mailto:"], main a[href^="tel:"]')) {
-      if (!link.attribs.href.split(':')[1].trim() || !$(link).text().trim()) {
-        return 'privacy contact links need a destination and visible text';
-      }
-    }
-    return null;
-  },
+  'internal-links': () => checkLinks(site),
+  ...(!preview && {'sitemap-coverage': () => checkSitemap(site)}),
 
   'video-embeds': () => {
     const problems = [];
@@ -240,19 +224,6 @@ const checks = {
     if (robots !== (preview ? 'noindex' : 'index,follow')) return 'incorrect homepage indexing';
     const error = loadDom(path.join(dir, '404.html'));
     return error('meta[name="robots"]').attr('content') === 'noindex' ? null : '404 should be noindex';
-  },
-
-  'tag-links-resolve': () => {
-    const problems = new Set();
-    for (const file of htmlFiles) {
-      if (!readHtml(file).includes('/tags/')) continue;
-      const $ = loadDom(file);
-      $('a[href^="/tags/"]').each((_, a) => {
-        const name = decodeURIComponent(a.attribs.href.split(/[?#]/)[0].replace(/^\/tags\//, '').replace(/\/$/, ''));
-        if (!fs.existsSync(path.join(dir, 'tags', name, 'index.html'))) problems.add(`/tags/${name}`);
-      });
-    }
-    return summarise([...problems]);
   },
 
   'asset-content-versions': () => {
