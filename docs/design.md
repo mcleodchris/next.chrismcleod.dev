@@ -12,6 +12,8 @@ Pixel Meadow gave the homepage its rhythm. A short hello doubles as navigation u
 
 The [wordmark](../src/assets/images/pixel-meadow/wordmark.svg) combines the landscape curves from `Master_logo.ai` with the outlines of your name in Podium Regular and Fine. The hidden text provides the accessible name and the h-card name. No Podium font is served. The greens and blues show writing activity.
 
+The wordmark stays inline on every page. SVGO reduced the outlines and removed whitespace. The four paths in the 2005 Pixel Meadow landscape retain their original coordinates to preserve the edges of the gradients in Chromium. The final SVG is 4,094 bytes, down from 5,458, and needs no extra request. The [audit measurements](exec-plans/2026-12-site-audit.md#optimise-the-inline-version-first) cover first visits and repeat views. The public SVG remains at `/pixel-meadow/wordmark.svg`.
+
 The [Latest Little Thing](../src/assets/images/pixel-meadow/latest_little_thing.svg) and [Four Less Recent](../src/assets/images/pixel-meadow/4_icon.svg) badges use the paths from the original Illustrator files. SVG gradients and blur replace the bitmap shadows. The original PNGs remain available at their old URLs.
 
 The old homepage used green titles, cyan subheadings and orange details. Here the orange picks out dates and list markers. Only large titles use the brighter lime in light mode. Small green text and the increased contrast setting use a darker shade. Notes use a sky tint, tips use pale green, and warnings use peach. Article links keep their teal and underline. The archive highlights the chosen year and month in lime with bold text and `aria-current`.
@@ -76,7 +78,7 @@ Use the post’s URL slug. The build checks that the post exists and is newer th
 
 ## Notes along the way
 
-[Notes](http://127.0.0.1:4317/notes/) groups the stream by day. Each timestamp links to the note’s permanent address. The introduction links to the two social profiles. A note with a confirmed copy on Mastodon or Bluesky links directly to that post beside the timestamp and on its own page. Each such link is a [u-syndication](https://microformats.org/wiki/h-entry) property of the note. The [snapshot from Mage](../readme.md#cross-posting-notes) supplies the links. Notes without copies keep just the timestamp.
+[Notes](http://127.0.0.1:4317/notes/) groups the stream by day. Day labels and clock times use Europe/London. Each timestamp links to the note’s permanent UTC-minute address. Search results use the dated title even though the visible heading stays “Note”. The introduction links to the two social profiles. A note with a confirmed copy on Mastodon or Bluesky links directly to that post beside the timestamp and on its own page. Each such link is a [u-syndication](https://microformats.org/wiki/h-entry) property of the note. The [snapshot from Mage](../readme.md#cross-posting-notes) supplies the links. Notes without copies keep just the timestamp.
 
 Write notes as usual. On each build [note-links.js](../config/filters/note-links.js) picks at most one connection per note, in this order.
 
@@ -112,7 +114,9 @@ All three commands share the same templates, PostCSS and esbuild pipeline. The h
 
 The supplied PNGs and screenshot are unmodified. The original Podium licence was absent from the supplied ZIP. Confirm its terms for the outlined logo before publishing.
 
-Eight links in older writing have redirects to identified destinations. Four local paths still lack a verified destination. The source text is unchanged.
+The [Former URL map](../config/identity/redirects.js) drives redirects and backlinks. The restored `/rewriting-history/` and `/2021/05/21/summer-of-certifications/` addresses and earlier redirects recovered 29 Post-to-Post relationships. The obsolete imprint has been removed.
+
+Four historical targets have no verified surviving copy. The [checker](../helpers/check-links.js) records the exact source and target for each. Remove its exception when the target is recovered or the source link changes.
 
 - `/2004/11/21/minor-site-tweaks/`
 - `/blog/watched-john-wick-2014/`

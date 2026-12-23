@@ -31,9 +31,11 @@ Both `npm start` and `npm run build` use the layouts in [src/_layouts/](src/_lay
 | Folder | Content | Published at |
 | --- | --- | --- |
 | `src/posts/` | Blog posts | `/blog/<title>/` |
-| `src/notes/` | Short notes, many posted through mage's micropub endpoint | `/notes/<date>/` |
+| `src/notes/` | Short notes, many posted through Mage’s Micropub endpoint | `/notes/YYYYMMDDHHmm/` (UTC) |
 | `src/bookmarks/` | Links | `/bookmarks/<title>/` |
 | `src/likes/` | Likes | not published |
+
+The site displays and groups dates in **Europe/London**, including British Summer Time. A date like `2002-05-09` stays on that calendar day. Include a UTC offset or `Z` in new timestamps. Existing timestamps without offsets retain their UTC interpretation. A Note published at `2025-04-12T23:00Z` would display on 13 April in London and keep the URL `/notes/202504122300/`. Each UTC minute has one Note URL.
 
 The notes archive starts at `/notes/`, with older pages at `/notes/page-1/`, `/notes/page-2/`, and so on. Each page shows up to 25 full notes, newest first.
 
@@ -50,7 +52,7 @@ Post and bookmark URLs, file names and preview image names all come from the tit
 
 Use `npm run design` and visit [the cover preview](http://127.0.0.1:4317/ideas/branding/) to check the [template](helpers/og-template.js) without editing any posts. Both builds use [the landscape mark](src/assets/images/pixel-meadow/landscape.svg) for browser icons.
 
-Feeds are defined once, in `src/_data/feeds.js`, and rendered by the templates in `src/feeds/`.
+Feeds are defined once in `src/_data/feeds.js` and rendered by the templates in `src/feeds/`. Links inside entries resolve against the individual page. Atom and RSS include the saved destination for every Bookmark, including those without a comment. JSON Feed exposes it in `external_url`.
 
 ## Images
 
@@ -64,7 +66,9 @@ If the build warns `[images] N images have no manifest entry; run npm run images
 
 Some old images share a file name with another image in a different folder. The CDN keeps resized copies in one flat folder, so such images cannot have their own copies; they are always shown as their original. `images:sync` lists them.
 
-Templates can use `{{ src | picture(alt, className, sizes) }}`, and the `{% image src, alt, caption, sizes, classes, lazy %}` shortcode remains for the few images that need a class or eager loading.
+Keep images in Posts in Markdown. Gallery templates can use `{{ src | picture(alt, className, sizes) }}`. During a sync, an inconclusive probe preserves existing image metadata and leaves new images eligible for the next run. Use `npm run images:sync -- --reprobe` to refresh previously probed images.
+
+Use `{% youtube "video-id", "Video title" %}` for a video. The layout loads the player once when the rendered page contains a video, including on the homepage. Readers without JavaScript get a direct YouTube link.
 
 ## Where to edit the site
 
@@ -86,7 +90,7 @@ Eleventy reads the site from `src/`. Each page declares its own URL and layout i
 
 ### Styles
 
-The homepage embeds the compiled stylesheet to avoid a render-blocking request. Other pages link to the same CSS as a cacheable file.
+The homepage embeds the compiled stylesheet to avoid a render-blocking request. Other pages link to the same CSS as a cacheable file. Layout and page data select the active navigation `section`, the `listing` microformats and optional `pageStyle` and `pageScript` bundles. [Recovery styles](src/assets/css/recovery.css) ship only with the private design preview.
 
 [design.css](src/assets/css/design.css) imports [component styles](src/assets/css/components/). The [CSS build](config/assets/css.js) adds the font faces from [fonts.json](src/assets/css/fonts.json). PostCSS inlines imports and applies vendor prefixes. esbuild minifies the CSS and bundles JavaScript.
 
@@ -100,27 +104,23 @@ Eleventy appends a hash of each compiled CSS and JavaScript file to its URL. Unr
 
 ## Snapshots in `data/`
 
-`data/` holds committed snapshots of Paintslam entries, image metadata and links to cross-posted notes. The sync commands write atomically after validating the response. If a sync fails, the build can still use the committed snapshot.
+`data/` holds committed snapshots of Paintslam entries, image metadata and links to cross-posted notes. The sync commands write atomically after validating the response. If a sync fails, the build can still use the committed snapshot. Paintslam entries need a calendar date or timestamp with an offset, game and item names and a positive whole model count.
 
 ## Continuous integration
 
-`.github/workflows/check.yml` builds and checks every pull request, with no secrets.
+[Pull request checks](.github/workflows/check.yml) test both production and preview builds offline. Both workflows use `TZ=Europe/London`. The [link checker](helpers/check-links.js) follows redirects, checks local images and fragments, and compares the production sitemap to indexable canonical pages. New broken links and obsolete [historical exceptions](docs/design.md#run-and-review) fail the build.
 
-`.github/workflows/deploy-to-bunny.yml` runs on pushes to `develop`, on manual runs, and on the `function_trigger` repository dispatch that a Paintslam change sends. In order, it:
+[Deployment](.github/workflows/deploy-to-bunny.yml) runs on `develop` for pushes, manual runs and Paintslam’s `function_trigger` dispatch.
 
-1. syncs `data/hobby.json`, `data/images.json` and `data/note-syndication.json`. A failed Paintslam sync stops a dispatch-triggered run. Other sync failures produce warnings.
-2. generates social preview images, builds, and runs `npm run check`;
-3. publishes new and changed posts to the AT Protocol with Sequoia (`npx sequoia publish`), which writes `atUri` into post front matter;
-4. builds again and checks again, so pages include the new `atUri` values;
-5. commits the generated state (`.sequoia-state.json`, posts, preview images, `data/`) back to `develop` with `[skip ci]`;
-6. uploads `dist/` to Bunny storage.
-7. On `develop`, asks Mage to cross-post new notes and retry pending deliveries.
+1. Sync the committed snapshots. A failed Paintslam sync stops a dispatch-triggered run. Other sync failures produce warnings.
+2. Generate the covers, build the site and run `npm run check`.
+3. Validate Posts against Sequoia state, review the CLI dry run and check the publication account, remote documents and any proposed shares. A batch with writes reserves the `sequoia-pending` branch before publishing. Sequoia alone runs in UTC to preserve historical record timestamps.
+4. After checking each write, cover upload and social reference, atomically push verified state, Posts, covers and snapshots to `develop` with `[skip ci]` and release the pending branch.
+5. Rebuild and check the saved revision. Only the current branch tip can proceed to the Bunny upload and Mage Note delivery.
 
-If a run fails during steps 4–6, check whether step 5 committed `.sequoia-state.json` before re-running it. Without that state, Sequoia will see published posts as new again. Check the AT Protocol records first and, if necessary, commit the state file by hand.
+**After an interruption**, check `develop` and `sequoia-pending` before retrying. If the state commit succeeded and no pending branch remains, start a fresh run from the current tip. If the branch remains, reconcile the planned writes against the PDS and Bluesky before releasing it. See [publication setup and recovery](docs/publishing.md) for commands, artifacts and permissions.
 
-The first deploy with the new cover template replaces the tracked post JPEGs and the default site card at their existing paths. It gives every post an `ogImageVersion`. Sequoia updates the existing standard.site documents in place. A repeat build with the same covers leaves their versions unchanged. To check the pending updates, run `npx sequoia publish --dry-run` after `npm run og` in a working copy. Check the Bluesky decisions too, since Sequoia can share recent posts without an existing Bluesky reference.
-
-The deployment checks the pinned Sequoia CLI's output for a successful cover upload per document before it commits state. Keep Sequoia at 0.5.7 for this rollout. Version 0.5.8 changes how it hashes posts and extracts their text, and drops `canonicalUrl` on update. Revisit the record changes and [the log check](helpers/check-sequoia-publish.js) together when upgrading.
+The first cover refresh can update the entire Post archive at existing addresses. Review the dry run in a disposable checkout before deployment. Keep Sequoia pinned at 0.5.7 while the [log checks](helpers/check-sequoia-publish.js) depend on that version.
 
 ### Cross-posting notes
 
