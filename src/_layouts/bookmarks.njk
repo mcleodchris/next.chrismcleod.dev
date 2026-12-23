@@ -31,7 +31,7 @@ layout: base
           <span>{{ entry.host | escape }}</span>
         </div>
         <h2><a class="u-bookmark-of p-name" href="{{ item.data.bookmarkOf | escape }}" rel="external">{{ item.data.title | escape }}</a></h2>
-        <div class="e-content prose">{{ item.templateContent | safe }}</div>
+        {% if item.templateContent %}<div class="e-content prose">{{ item.templateContent | safe }}</div>{% endif %}
         {% if entry.related.length %}
           <div class="later">
             {{ 'Follow-up' if entry.followUp and entry.related.length == 1 else ('Related posts' if entry.followUp else 'Linked later in') }}

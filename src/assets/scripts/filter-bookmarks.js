@@ -4,7 +4,7 @@ const notes = filter.querySelector('[type=checkbox]');
 const count = filter.querySelector('[role=status]');
 const entries = [...document.querySelectorAll('.saved .h-entry')].map(node => {
   const link = node.querySelector('.u-bookmark-of');
-  const note = node.querySelector('.e-content').textContent.trim();
+  const note = node.querySelector('.e-content')?.textContent.trim() ?? '';
   const words = [link.textContent, link.href, note]
     .join(' ')
     .toLowerCase()

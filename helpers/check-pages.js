@@ -309,7 +309,10 @@ for (const [i, entry] of bookmarks.entries()) {
   assert.equal(row.find('.u-url').attr('href'), local);
   assert.equal(row.find('.dt-published').attr('datetime'), entry.date);
   assert.equal(row.find('.u-bookmark-of.p-name').attr('href'), entry.url);
-  assert.equal(row.find('.e-content').length, 1);
+  const comment = row.find('.e-content');
+  const individual = page(local)('.post .e-content');
+  assert.equal(comment.length, Number(!!comment.html()?.trim()), local);
+  assert.equal(individual.html(), comment.html(), local);
   assert.ok(entry.tags.every(tag => !SYSTEM_TAGS.includes(tag)));
   const expected = cited
     .get(entry.url)

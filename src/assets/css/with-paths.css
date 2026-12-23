@@ -199,9 +199,6 @@
   line-height: 1.55;
   margin-top: 0.55rem;
 }
-.saved .prose:empty {
-  display: none;
-}
 .saved-meta {
   gap: 0.2em 1rem;
 }

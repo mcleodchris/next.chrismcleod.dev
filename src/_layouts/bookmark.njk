@@ -8,7 +8,7 @@ layout: base
     <span class="p-author h-card"><a class="p-name u-url" href="/">{{ meta.author }}</a></span>
   </div>
   <h1><a class="u-bookmark-of p-name" href="{{ bookmarkOf | escape }}" rel="external">{{ title | escape }} ↗</a></h1>
-  <div class="e-content prose">{{ content | safe }}</div>
+  {% if content %}<div class="e-content prose">{{ content | safe }}</div>{% endif %}
 </article>
 {% set index = collections | contentIndex %}
 {% set entry = index.bookmarks.byUrl.get(page.url) %}
