@@ -5,17 +5,21 @@
 
 import fs from 'fs';
 import path from 'path';
+import {setTimeout as delay} from 'node:timers/promises';
 import {walk} from './walk.js';
 import sharp from 'sharp';
 import {
   CANDIDATE_WIDTHS,
   FORMATS,
+  RESIZED_BASE,
   basenameOf,
+  isCdnImage,
   normaliseUrl,
   variantUrl
 } from '../config/images/manifest.js';
 
-const CDN_IMAGE = /https:\/\/assets\.chrismcleod\.dev\/[^"')\s]+\.(?:png|jpe?g|gif|webp|avif)/gi;
+const CDN_IMAGE =
+  /https:\/\/assets\.chrismcleod\.dev\/[^"')\s]+\.(?:png|jpe?g|gif|webp|avif)/gi;
 
 /** Every CDN image URL written in a .md or .njk file under src/, normalised. */
 export const scanContentUrls = () => {
@@ -29,58 +33,85 @@ export const scanContentUrls = () => {
   return [...urls].sort();
 };
 
-const exists = async url => {
-  try {
-    const response = await fetch(url, { method: 'HEAD' });
-    return response.ok;
-  } catch {
-    return false;
+// A failed probe must not look like a missing variant. Retry a transient
+// failure once, leaving rate-limited requests for the next sync.
+async function request(url, method) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    let response;
+    try {
+      response = await fetch(url, {method, signal: AbortSignal.timeout(10000)});
+      if (response.ok) {
+        if (method === 'HEAD') return true;
+        return Buffer.from(await response.arrayBuffer());
+      }
+    } catch (error) {
+      if (attempt === 2) throw error;
+    }
+    if (response && !response.ok) {
+      await response.body?.cancel();
+      const {status} = response;
+      if (method === 'HEAD' && (status === 404 || status === 410)) return false;
+      if (
+        attempt === 2 ||
+        response.headers.has('retry-after') ||
+        (status < 500 && status !== 408)
+      ) {
+        throw new Error(`${method} ${url} HTTP ${status}`);
+      }
+    }
+    await delay(200);
   }
-};
+}
 
 /**
  * Downloads the original to read its size, then checks which variants exist.
- * Returns a manifest entry, or throws if the original cannot be downloaded.
+ * Returns a complete manifest entry, or throws if any result is uncertain.
  */
 export const probeImage = async url => {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
   // Variants are generated upright, so use the size after any EXIF rotation.
-  const { autoOrient } = await sharp(Buffer.from(await response.arrayBuffer())).metadata();
-  const { width, height } = autoOrient;
+  const {autoOrient} = await sharp(await request(url, 'GET')).metadata();
+  const {width, height} = autoOrient;
 
   const widths = [...new Set([...CANDIDATE_WIDTHS, width])].sort((a, b) => a - b);
   const variants = {};
   for (const format of FORMATS) {
     variants[format] = [];
     for (const w of widths) {
-      if (await exists(variantUrl(url, w, format))) variants[format].push(w);
+      if (await request(variantUrl(url, w, format), 'HEAD')) variants[format].push(w);
     }
   }
-  return { width, height, variants, source: 'probe' };
+  return {width, height, variants, source: 'probe'};
 };
 
 /** A manifest entry from one mage `/images/list` record, or undefined if it is unusable. */
 export const mageEntry = record => {
-  if (typeof record?.original !== 'string' || typeof record.metadata !== 'object' || !record.metadata) {
-    return undefined;
-  }
+  if (typeof record?.original !== 'string' || !isCdnImage(record.original)) return;
   const variants = {};
-  const all = [];
-  for (const [format, items] of Object.entries(record.metadata)) {
-    if (!Array.isArray(items) || !items.length) continue;
-    variants[format] = items.map(item => item.width).sort((a, b) => a - b);
-    all.push(...items.map(item => ({ ...item, format })));
+  let resizedBase;
+  // Mage generates all three formats. Reject a partial record before it can
+  // overwrite the dimensions or variants from the last successful sync.
+  for (const format of FORMATS) {
+    const items = record.metadata?.[format];
+    if (!Array.isArray(items) || !items.length) return;
+    const widths = new Set();
+    for (const item of items) {
+      const {width, height, url} = item ?? {};
+      if (!Number.isSafeInteger(width) || width < 1 || widths.has(width)) return;
+      if (!Number.isSafeInteger(height) || height < 1) return;
+      if (typeof url !== 'string' || !isCdnImage(url)) return;
+      // Some older Mage uploads live under a different resized/ directory.
+      const resized = normaliseUrl(url);
+      resizedBase ??= resized.slice(0, resized.lastIndexOf('/'));
+      if (resized !== variantUrl(record.original, width, format, {resizedBase})) return;
+      widths.add(width);
+    }
+    variants[format] = [...widths].sort((a, b) => a - b);
   }
-  if (!all.length) return undefined;
-  const jpegs = all.filter(item => item.format === 'jpeg');
-  const reference = (jpegs.length ? jpegs : all).reduce((a, b) => b.width > a.width ? b : a);
-  const entry = { width: reference.width, height: reference.height, variants, source: 'mage' };
-  // mage's URLs sometimes contain `//resized`; the CDN treats that as `/resized`.
-  const odd = all
-    .map(item => ({ ...item, url: normaliseUrl(item.url) }))
-    .find(item => item.url !== variantUrl(record.original, item.width, item.format));
-  if (odd) entry.resizedBase = odd.url.slice(0, odd.url.lastIndexOf('/'));
+  const {width, height} = record.metadata.jpeg.reduce((a, b) =>
+    b.width > a.width ? b : a
+  );
+  const entry = {width, height, variants, source: 'mage'};
+  if (resizedBase !== RESIZED_BASE) entry.resizedBase = resizedBase;
   return entry;
 };
 
@@ -97,6 +128,6 @@ export const mapLimit = async (items, limit, task) => {
   const worker = async () => {
     for (const [i, item] of queue) results[i] = await task(item, i);
   };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  await Promise.all(Array.from({length: Math.min(limit, items.length)}, worker));
   return results;
 };

@@ -1,66 +1,70 @@
-/**
- * Refreshes the committed Paintslam snapshot, data/hobby.json, from mage.
- *
- * Usage:
- *   MAGE_API_TOKEN=... npm run data:sync [-- --allow-empty]
- *
- * Builds never fetch this data; they read the snapshot. On any failure the
- * snapshot is left unchanged and the script exits with code 1. An empty
- * response never replaces a non-empty snapshot unless --allow-empty is given,
- * because mage answers with an empty array when its database query fails.
- */
-
+// MAGE_API_TOKEN=... npm run data:sync [-- --allow-empty]
+import {siteDate, toDate} from '../config/utils/index.js';
 import {mageSettings, openSnapshot} from './snapshot.js';
 
-const {origin, token} = mageSettings();
+const text = value => typeof value === 'string' && value.trim();
+// Mage sends calendar dates and timestamps. Older records use a space instead of T.
+const completeDate =
+  /^\d{4}-\d\d-\d\d(?:[T ]\d\d:\d\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d))?$/;
 
-const fail = message => {
-  console.error(`[data:sync] ${message}; data/hobby.json unchanged`);
-  process.exit(1);
-};
-
-/**
- * Groups entries by completion year, each year sorted by completion date.
- * Keeps only the fields the Paintslam pages show, leaving out mage's
- * database fields, which change on every save.
- */
-const byYear = entries => {
-  const years = {};
-  for (const { completedDate, game, item, modelCount } of entries) {
-    const year = new Date(completedDate).getFullYear();
-    (years[year] ??= []).push({ completedDate, game, item, modelCount: parseInt(modelCount, 10) });
+function painting(entry, index) {
+  const {completedDate, game, item, modelCount} = entry ?? {};
+  const date =
+    text(completedDate) && completeDate.test(completedDate) && toDate(completedDate);
+  if (!date || !Number.isFinite(+date)) {
+    throw new Error(`entry ${index} has an invalid completedDate`);
   }
-  for (const year in years) {
-    years[year].sort((a, b) => new Date(a.completedDate) - new Date(b.completedDate));
+  if (!text(game) || !text(item)) {
+    throw new Error(`entry ${index} needs game and item text`);
   }
-  return years;
-};
+  const count =
+    typeof modelCount === 'string' && /^\d+$/.test(modelCount)
+      ? Number(modelCount)
+      : modelCount;
+  if (!Number.isSafeInteger(count) || count < 1) {
+    throw new Error(`entry ${index} has an invalid modelCount`);
+  }
+  return {date, row: {completedDate, game, item, modelCount: count}};
+}
 
-const isEntry = entry =>
-  entry && typeof entry === 'object' &&
-  ['completedDate', 'game', 'item', 'modelCount'].every(key => key in entry);
-
-if (!token) fail('MAGE_API_TOKEN is not set');
-
-let entries;
-try {
-  const response = await fetch(`${origin}/hobby`, {
-    headers: { Authorization: `Bearer ${token}` }
+export async function syncHobby(file, origin, token, {allowEmpty = false} = {}) {
+  if (!token) throw new Error('MAGE_API_TOKEN is not set');
+  const response = await fetch(new URL('/hobby', origin), {
+    headers: {Authorization: `Bearer ${token}`},
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000)
   });
-  if (!response.ok) fail(`mage answered HTTP ${response.status}`);
-  entries = await response.json();
-} catch (error) {
-  fail(`request failed: ${error.message}`);
+  if (!response.ok) throw new Error(`mage answered HTTP ${response.status}`);
+  const entries = await response.json();
+  if (!Array.isArray(entries)) throw new Error('response is not an array');
+
+  // Mage can return [] on a database failure. Validate the whole response
+  // before replacing the last good snapshot, keeping tied dates in source order.
+  const snapshot = openSnapshot(file, {});
+  if (!entries.length && Object.keys(snapshot.data).length && !allowEmpty) {
+    throw new Error(
+      'mage returned no entries but the snapshot has some (pass --allow-empty to accept)'
+    );
+  }
+  const years = {};
+  for (const {date, row} of entries.map(painting).sort((a, b) => a.date - b.date)) {
+    (years[siteDate(date).year] ??= []).push(row);
+  }
+  return {count: entries.length, updated: snapshot.save(years)};
 }
 
-if (!Array.isArray(entries)) fail('response is not an array');
-const invalid = entries.findIndex(entry => !isEntry(entry));
-if (invalid !== -1) fail(`entry ${invalid} lacks completedDate, game, item or modelCount`);
-
-const snapshot = openSnapshot(new URL('../data/hobby.json', import.meta.url), {});
-if (!entries.length && Object.keys(snapshot.data).length && !process.argv.includes('--allow-empty')) {
-  fail('mage returned no entries but the snapshot has some (pass --allow-empty to accept)');
+if (import.meta.main) {
+  const {origin, token} = mageSettings();
+  const file = new URL('../data/hobby.json', import.meta.url);
+  try {
+    const {count, updated} = await syncHobby(file, origin, token, {
+      allowEmpty: process.argv.includes('--allow-empty')
+    });
+    console.log(
+      `[data:sync] ${count} entries; ${updated ? 'data/hobby.json updated' : 'no change'}`
+    );
+  } catch (error) {
+    console.error(`[data:sync] ${error.message}; data/hobby.json unchanged`);
+    process.exitCode = 1;
+  }
 }
-
-const result = snapshot.save(byYear(entries)) ? 'data/hobby.json updated' : 'no change';
-console.log(`[data:sync] ${entries.length} entries; ${result}`);
