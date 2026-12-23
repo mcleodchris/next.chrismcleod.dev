@@ -1,4 +1,4 @@
-import {absoluteUrl} from '@11ty/eleventy-plugin-rss';
+import {absoluteUrl, convertHtmlToAbsoluteUrls} from '@11ty/eleventy-plugin-rss';
 import {SYSTEM_TAGS} from '../../config/collections/index.js';
 import {makeTootText, makeBlueskyText} from '../../config/filters/posse.js';
 
@@ -21,24 +21,28 @@ export default class JsonFeed {
     };
   }
 
-  render({feed, meta, collections, page, designPreview}) {
+  async render({feed, meta, collections, page, designPreview}) {
     const entries = collections[feed.collection].slice(0, feed.limit);
-    const items = entries.map(({data, url, date, templateContent}) => {
+    const items = entries.map(async ({data, url, date, templateContent}) => {
       const {layout, title, bookmarkOf} = data;
       const tags = data.tags.filter(tag => !excludedTags.has(tag));
       const permalink = url?.replace('/index.html', '/') ?? '';
+      const postUrl = absoluteUrl(permalink, meta.url);
+      const content = await convertHtmlToAbsoluteUrls(templateContent, postUrl, {
+        closingSingleTag: 'slash'
+      });
       const posse = {
         layout,
         title,
         bookmark: bookmarkOf,
-        content: templateContent,
+        content,
         permalink
       };
       return {
         id: url ?? '',
         title: title ?? '',
-        url: absoluteUrl(permalink, meta.url),
-        content_html: templateContent,
+        url: postUrl,
+        content_html: content,
         summary: data.excerpt ?? '',
         image: data.image ? this.url(data.image) : '',
         ...(layout === 'bookmark' && {external_url: this.url(bookmarkOf ?? '')}),
@@ -69,7 +73,7 @@ export default class JsonFeed {
             avatar: designPreview ? undefined : meta.indieweb.avatar
           }
         ],
-        items
+        items: await Promise.all(items)
       },
       null,
       2

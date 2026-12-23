@@ -1,10 +1,7 @@
-import MarkdownIt from 'markdown-it';
 import {topicTags} from '../collections/index.js';
 import {formatDate, toDate} from '../utils/index.js';
 import {renderPicture} from '../images/picture.js';
 import content from './content.js';
-
-const md = new MarkdownIt();
 
 /** Returns all entries from the given array that match the specified key:value pair. */
 const where = (items, key, value) =>
@@ -47,20 +44,11 @@ function postAge(date) {
   if (years >= 3) return relativeTime.format(-Math.round(years), 'year');
 }
 
-/** Render short feed footers inline, longer or multiline footers as blocks. */
-const mdInline = content => {
-  if (!content) return;
-  return content.length > 200 || content.includes('\n')
-    ? md.render(content)
-    : md.renderInline(content);
-};
-
 export default function filters(config) {
   content(config);
   for (const fn of [where, toIsoString, noteSlug, formatDate, postAge, topicTags]) {
     config.addFilter(fn.name, fn);
   }
-  config.addFilter('md', mdInline);
   config.addFilter('picture', (src, alt, className, sizes) =>
     renderPicture({src, alt, className, sizes})
   );

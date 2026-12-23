@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import {load} from 'cheerio';
+import {checkFeeds} from './check-feeds.js';
 import sharp from 'sharp';
 import {identity} from '../config/identity/index.js';
 import {XMLParser, XMLValidator} from 'fast-xml-parser';
@@ -432,6 +433,7 @@ console.log(
   `Verified About, Follow, Bookmarks and all ${Object.keys(paths).length} reading paths.`
 );
 
+checkFeeds(read, {posts, bookmarks, notes});
 const opml = read('/follow/feeds.opml');
 assert.equal(XMLValidator.validate(opml), true);
 const feeds = new XMLParser({ignoreAttributes: false}).parse(opml).opml.body.outline;

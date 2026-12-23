@@ -32,17 +32,7 @@
     <link href="{% if legacy.linkToBookmark %}{{ post.data.bookmarkOf | url }}{% else %}{{ absolutePostUrl }}{% endif %}"/>
     <updated>{{ post.date | dateToRfc3339 }}</updated>
     <id>{{ absolutePostUrl }}</id>
-    <content xml:lang="{{ meta.lang }}" type="html">
-      {%- if legacy.linkToBookmark -%}
-      {%- if post.templateContent -%}
-        {{ post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) }}
-        &lt;hr&gt;
-      {% endif -%}
-        &lt;p&gt;{{ post.data.feedFooter | md | htmlToAbsoluteUrls(absolutePostUrl) }}&lt;/p&gt;
-      {%- else -%}
-      {{ post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) }}
-      {%- endif -%}
-    </content>
+    <content xml:lang="{{ meta.lang }}" type="html">{% include 'partials/feed-content.njk' %}</content>
   </entry>
   {%- endfor %}
 </feed>

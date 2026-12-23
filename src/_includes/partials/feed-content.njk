@@ -1,0 +1,9 @@
+{{- post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) -}}
+{%- if post.data.layout == 'bookmark' -%}
+  {# Escape the text and saved URL as HTML, then the whole fragment as XML. #}
+  {%- set footer -%}
+    {%- if post.templateContent -%}<hr>{%- endif -%}
+    <p><a href="{{ post.data.bookmarkOf }}">{{ post.data.title }}</a>, bookmarked {{ post.date | formatDate('MMMM D, YYYY') }} on <a href="{{ meta.url }}{{ '/bookmarks' if feed.legacy else feed.home }}">{{ meta.author }}'s bookmark page</a>.</p>
+  {%- endset -%}
+  {{- footer | forceescape -}}
+{%- endif -%}
