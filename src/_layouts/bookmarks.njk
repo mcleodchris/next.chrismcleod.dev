@@ -1,5 +1,11 @@
 ---
 layout: base
+section: Bookmarks
+listing: true
+pageStyle: pathsStyle
+pageScript: bookmarks
+indexUrl: /bookmarks/data.json
+indexTitle: All bookmarks
 ---
 {% from "macros.njk" import stamp, pathPreview %}
 {% set saved = (collections | contentIndex).bookmarks %}

@@ -16,7 +16,7 @@ import assets from './config/assets/index.js';
 export default function configureSite(config, {preview = false} = {}) {
   if (!preview) config.ignores.add('./src/pages/preview/**');
   config.addGlobalData('designPreview', preview);
-  config.addPlugin(assets);
+  config.addPlugin(assets, {preview});
   config.addPlugin(images, {preview});
   config.addPlugin(collections);
   config.addPlugin(filters);

@@ -25,3 +25,5 @@ jobs:
         run: npm run build
       - name: Check build
         run: npm run check
+      - name: Build and check the design preview
+        run: npm run design:build && npm run design:check

@@ -38,7 +38,9 @@ for (const [from, to] of Object.entries(legacyRedirects)) {
 // Check that pages use those files, including the inlined homepage.
 const css = read('/assets/css/design.css');
 assert.equal(home('head style').text(), css);
-assert.equal(home('head link[rel=stylesheet]').length, 0);
+assert.equal(home('head link[rel=stylesheet]').length, Number(preview));
+assert.equal(existsSync(root + '/assets/css/recovery.css'), preview);
+assert.doesNotMatch(css, /\.(transcript|facsimile|history)\b/);
 assert.ok(!existsSync(root + '/imprint/'));
 assert.equal(home('script[src^="/assets/scripts/design.js?v="]').length, 1);
 assert.equal(index('link[href^="/assets/css/design.css?v="]').length, 1);

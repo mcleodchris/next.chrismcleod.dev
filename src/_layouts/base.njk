@@ -1,12 +1,3 @@
-{% set home = page.url == "/" %}
-{% set listing = home or page.url in ['/blog/', '/paths/', '/notes/', '/bookmarks/0/'] or tag or page.url.startsWith('/blog/page-') or page.url.startsWith('/notes/page-') %}
-{% set section = 'Blog' %}
-{% if page.url in ['/blog/', '/topics/', '/paths/', '/search/'] or tag or page.url.startsWith('/archive/') or page.url.startsWith('/blog/page-') %}{% set section = 'Archives' %}
-{% elif page.url.startsWith('/notes/') %}{% set section = 'Notes' %}
-{% elif page.url.startsWith('/bookmarks/') %}{% set section = 'Bookmarks' %}
-{% elif page.url == '/about/' %}{% set section = 'About' %}
-{% elif page.url.startsWith('/paintslam/') %}{% set section = 'Paintslam' %}
-{% elif not home and not page.url.startsWith('/blog/') %}{% set section = '' %}{% endif %}
 {% macro navLink(name, url, label) -%}
   <a href="{{ url }}"{% if page.url == url %} aria-current="page"{% elif section == name %} aria-current="true"{% endif %}>{{ label or (name | lower) }}</a>
 {%- endmacro %}
@@ -22,8 +13,7 @@
   {% set cardTitle = title if tags and 'posts' in tags else '' %}
   {% include "partials/meta-info.njk" %}
   <link rel="archives" href="/blog/">
-  {% if page.url == '/blog/' %}<link rel="alternate" type="application/json" href="/archive/posts.json" title="All post metadata">{% endif %}
-  {% if page.url == '/bookmarks/0/' %}<link rel="alternate" type="application/json" href="/bookmarks/data.json" title="All bookmarks">{% endif %}
+  {% if indexUrl %}<link rel="alternate" type="application/json" href="{{ indexUrl }}" title="{{ indexTitle }}">{% endif %}
   <link rel="alternate" type="application/opml+xml" title="All feeds" href="/follow/feeds.opml">
   <script>
     {
@@ -53,16 +43,9 @@
   {% else %}
     <link rel="stylesheet" href="{% assetUrl 'style' %}">
   {% endif %}
-  {% if page.url.startsWith('/paintslam/') %}<link rel="stylesheet" href="{% assetUrl 'paintslam' %}">{% endif %}
-  {% if listing and section == 'Notes' %}<link rel="stylesheet" href="{% assetUrl 'notes' %}">{% endif %}
-  {% if page.url in ['/follow/', '/bookmarks/0/'] %}
-    <link rel="stylesheet" href="{% assetUrl 'pathsStyle' %}">
-    {% if page.url == '/follow/' %}
-      <script type="module" src="{% assetUrl 'follow' %}"></script>
-    {% else %}
-      <script type="module" src="{% assetUrl 'bookmarks' %}"></script>
-    {% endif %}
-  {% endif %}
+  {% if pageStyle %}<link rel="stylesheet" href="{% assetUrl pageStyle %}">{% endif %}
+  {% if designPreview %}<link rel="stylesheet" href="{% assetUrl 'recovery' %}">{% endif %}
+  {% if pageScript %}<script type="module" src="{% assetUrl pageScript %}"></script>{% endif %}
   <script type="module" src="{% assetUrl 'script' %}"></script>
   {% if not designPreview and eleventy.env.runMode == 'build' %}
     <script defer src="https://ping.chrismcleod.dev/script.js" data-website-id="0bdce112-ba27-405d-b227-627311328c20"></script>

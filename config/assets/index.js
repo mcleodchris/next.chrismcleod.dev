@@ -5,7 +5,7 @@ import {bundle} from './javascript.js';
 const css = name => compiledAsset(`./src/assets/css/${name}.css`, compileStylesheet);
 const js = name => compiledAsset(`./src/assets/scripts/${name}.js`, bundle);
 
-export default function assets(config) {
+export default function assets(config, {preview} = {}) {
   config.addWatchTarget('./src/assets/**');
   config.addPassthroughCopy('src/assets/fonts/');
   config.addPassthroughCopy('src/assets/images/icn-external.svg');
@@ -13,6 +13,7 @@ export default function assets(config) {
 
   registerAssets(config, {
     style: css('design'),
+    ...(preview && {recovery: css('recovery')}),
     paintslam: css('paintslam'),
     notes: css('notes'),
     pathsStyle: css('with-paths'),
