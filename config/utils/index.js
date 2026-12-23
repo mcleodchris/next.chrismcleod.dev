@@ -1,56 +1,54 @@
-const monthName = { MMMM: new Intl.DateTimeFormat('en', { month: 'long' }), MMM: new Intl.DateTimeFormat('en', { month: 'short' }) };
-const ordinalSuffix = { one: 'st', two: 'nd', few: 'rd', other: 'th' };
-const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' });
+const timeZone = 'Europe/London';
+
+// Match Eleventy's UTC interpretation of date-only and offset-free front matter.
+// A Date supplied by Eleventy already represents the published instant.
+export function toDate(value = new Date()) {
+  if (value instanceof Date) return value;
+  if (typeof value !== 'string') return new Date(value ?? NaN);
+  if (/^\d{4}-\d\d-\d\d$/.test(value)) value += 'T00:00Z';
+  else if (!/(Z|[+-]\d\d:?\d\d)$/i.test(value)) value += 'Z';
+  try {
+    return new Date(Temporal.Instant.from(value).epochMilliseconds);
+  } catch {
+    return new Date(NaN);
+  }
+}
+
+// Display, group and draw the archive in London. Feed timestamps and Note
+// URLs continue to use the original instant, including during British Summer Time.
+export function siteDate(value) {
+  return toDate(value).toTemporalInstant().toZonedDateTimeISO(timeZone);
+}
+
+const partName = options => {
+  const formatter = new Intl.DateTimeFormat('en', {timeZone, ...options});
+  return date => formatter.format(date.epochMilliseconds);
+};
+const ordinalSuffix = {one: 'st', two: 'nd', few: 'rd', other: 'th'};
+const ordinalRules = new Intl.PluralRules('en', {type: 'ordinal'});
 const pad = value => String(value).padStart(2, '0');
 
 const dateTokens = {
-  YYYY: date => String(date.getFullYear()),
-  MMMM: date => monthName.MMMM.format(date),
-  MMM: date => monthName.MMM.format(date),
-  MM: date => pad(date.getMonth() + 1),
-  Do: date => `${date.getDate()}${ordinalSuffix[ordinalRules.select(date.getDate())]}`,
-  DD: date => pad(date.getDate()),
-  D: date => String(date.getDate()),
-  HH: date => pad(date.getHours()),
-  h: date => String(date.getHours() % 12 || 12),
-  mm: date => pad(date.getMinutes()),
-  a: date => (date.getHours() < 12 ? 'am' : 'pm')
+  YYYY: date => date.year,
+  MMMM: partName({month: 'long'}),
+  MMM: partName({month: 'short'}),
+  MM: date => pad(date.month),
+  dddd: partName({weekday: 'long'}),
+  Do: date => date.day + ordinalSuffix[ordinalRules.select(date.day)],
+  DD: date => pad(date.day),
+  D: date => date.day,
+  HH: date => pad(date.hour),
+  h: date => date.hour % 12 || 12,
+  mm: date => pad(date.minute),
+  a: date => (date.hour < 12 ? 'am' : 'pm')
 };
 
-const DATE_STRING = /^(\d{4})[-/]?(\d{1,2})?[-/]?(\d{0,2})[Tt\s]*(\d{1,2})?:?(\d{1,2})?:?(\d{1,2})?[.:]?(\d+)?$/;
-
-/**
- * A Date from a value, read as dayjs reads it: no value means now, null is
- * invalid, and a string without a time zone (such as `2026-01-04`, which
- * `new Date()` would read as UTC) is local time.
- */
-const toDate = value => {
-  if (value === null) return new Date(NaN);
-  if (value === undefined) return new Date();
-  if (typeof value === 'string' && !/Z$/i.test(value)) {
-    const parts = value.match(DATE_STRING);
-    if (parts) {
-      const [, year, month, day, hours, minutes, seconds, fraction] = parts;
-      return new Date(year, month - 1 || 0, day || 1, hours || 0, minutes || 0, seconds || 0, (fraction || '0').substring(0, 3));
-    }
-  }
-  return new Date(value);
-};
-
-/**
- * Formats a date in local time with dayjs-style tokens (YYYY, MMMM, MMM, MM,
- * Do, DD, D, HH, h, mm, a); text in [brackets] is kept as it is. An invalid
- * date gives "Invalid Date", as with dayjs.
- */
-const formatDate = (value, format) => {
-  const date = toDate(value);
-  if (Number.isNaN(date.getTime())) return 'Invalid Date';
-  return format.replace(/\[([^\]]*)]|YYYY|MMMM|MMM|MM|Do|DD|D|HH|h|mm|a/g, (token, literal) =>
-    literal ?? dateTokens[token](date)
+export function formatDate(value, format) {
+  const instant = toDate(value);
+  if (Number.isNaN(instant.getTime())) return 'Invalid Date';
+  const date = siteDate(instant);
+  return format.replace(
+    /\[([^\]]*)]|YYYY|MMMM|MMM|MM|dddd|Do|DD|D|HH|h|mm|a/g,
+    (token, literal) => literal ?? dateTokens[token](date)
   );
-};
-
-export {
-  toDate,
-  formatDate
-};
+}

@@ -1,4 +1,4 @@
-import {formatDate} from '../utils/index.js';
+import {formatDate, siteDate} from '../utils/index.js';
 
 // Optional copy for the last painting session. A new finish automatically
 // switches the introduction back to the live figures from the hobby log.
@@ -16,7 +16,7 @@ const finishes = {
 
 function paintingYear([year, entries]) {
   const months = Array.from({length: 12}, (_, index) => {
-    const date = new Date(Number(year), index, 1);
+    const date = new Date(Date.UTC(Number(year), index, 1));
     return {
       id: 'month-' + formatDate(date, 'YYYY-MM'),
       name: formatDate(date, 'MMMM'),
@@ -54,6 +54,6 @@ export function paintingArchive(hobby, year) {
     log,
     latest,
     finish: finishes[latest?.date],
-    thisYear: Number(year) === new Date().getFullYear()
+    thisYear: Number(year) === siteDate().year
   };
 }

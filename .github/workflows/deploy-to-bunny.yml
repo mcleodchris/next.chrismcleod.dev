@@ -8,6 +8,9 @@ on:
     types: [function_trigger]
   workflow_dispatch:
 
+env:
+  TZ: Europe/London
+
 permissions:
   contents: write
 

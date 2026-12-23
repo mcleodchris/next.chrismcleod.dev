@@ -3,6 +3,9 @@ name: Check
 on:
   pull_request:
 
+env:
+  TZ: Europe/London
+
 jobs:
   check:
     runs-on: ubuntu-latest

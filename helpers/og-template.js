@@ -2,7 +2,7 @@
 // the HTML. Shape text from the checked-in fonts, independently of the host OS.
 import {readFileSync} from 'node:fs';
 import {openSync} from 'fontkit';
-import {formatDate} from '../config/utils/index.js';
+import {formatDate, siteDate} from '../config/utils/index.js';
 
 const asset = path => new URL('../src/assets/' + path, import.meta.url);
 const heading = openSync(
@@ -105,7 +105,7 @@ export function renderOgTemplate({title, date, months}) {
   const top = 308 - (size * (0.67 + (lines.length - 1) * 1.04)) / 2;
   // January to December, frozen at publication so a new post won't change
   // older covers. The current month stands out in both colour and size.
-  const month = date.getMonth();
+  const month = siteDate(date).month - 1;
   const strip = months
     .map((count, i) => {
       const x = 755 + i * 31;

@@ -20,7 +20,7 @@ import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 
 import { renderOgTemplate, renderSiteCard } from './og-template.js';
-import { toDate } from '../config/utils/index.js';
+import { siteDate, toDate } from '../config/utils/index.js';
 import { calendar } from '../config/filters/archive.js';
 import { formerUrl, identity } from '../config/identity/index.js';
 import { appendToList, readFrontMatter, setValue } from './front-matter.js';
@@ -54,10 +54,11 @@ export async function generateImages({ root = ROOT, previewDir, force = false } 
       const filePath = path.join(POSTS_DIR, file);
       const content = fs.readFileSync(filePath, 'utf-8');
       const data = readFrontMatter(content);
-      if (!data?.title || !data.date || !Number.isFinite(+toDate(data.date))) {
+      const date = toDate(data?.date);
+      if (!data?.title || !data.date || !Number.isFinite(+date)) {
         throw new Error('Missing title or invalid date in ' + file);
       }
-      return { file, filePath, content, data, date: toDate(data.date) };
+      return { file, filePath, content, data, date };
     });
 
   const { columns, first } = calendar(posts);
@@ -79,7 +80,7 @@ export async function generateImages({ root = ROOT, previewDir, force = false } 
     const jpegFilename = identity('post', data.title).previewImage;
     const jpegPath = path.join(OUTPUT_DIR, jpegFilename);
     const isRenamed = Boolean(data.ogImage) && data.ogImage !== jpegFilename;
-    const months = columns[date.getFullYear() - first].cells;
+    const months = columns[siteDate(date).year - first].cells;
     const svg = renderOgTemplate({ title: data.title, date, months });
     const version = versionOf(svg);
     const previous = previewDir ? cache[jpegFilename] : data.ogImageVersion;

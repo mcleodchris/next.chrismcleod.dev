@@ -3,7 +3,6 @@ layout: base
 ---
 {% from "macros.njk" import noteLink %}
 {% from "partials/note-copies.njk" import noteCopies %}
-{% set weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] %}
 {# Shorten a long URL visually only when it stands alone as the link text. #}
 {% set longLink = r/<p><a href="(https?:[^"]{60,})"[^>]*>\1<\/a><\/p>/ %}
 <section class="notebook">
@@ -15,7 +14,7 @@ layout: base
   {% for item in pagination.items %}
     {% set slug = item.date | noteSlug %}
     {% set day = item.date | formatDate('D MMMM YYYY') %}
-    {% set weekday = weekdays[item.date.getDay()] %}
+    {% set weekday = item.date | formatDate('dddd') %}
     {% set continued = not loop.first and day == (pagination.items[loop.index0 - 1].date | formatDate('D MMMM YYYY')) %}
     {% set related = collections | noteContext(item.url, meta.url, hobby) %}
     <article id="note-{{ slug }}" aria-labelledby="time-{{ slug }}" class="h-entry{% if continued %} continued{% endif %}{% if longLink.test(item.templateContent) %} long-link{% endif %}">

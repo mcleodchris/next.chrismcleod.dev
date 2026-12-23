@@ -16,7 +16,7 @@ permalink: /follow/{{ feed.key }}/feed.rss
       <title>{{ post.data.title }}</title>
       <link>{{ absolutePostUrl }}</link>
       <description>{% include 'partials/feed-content.njk' %}</description>
-      <pubDate>{{ post.date | dateToRfc822 }}</pubDate>
+      <pubDate>{{ post.date | dateToRfc822('UTC') }}</pubDate>
       <dc:creator>{{ meta.author }}</dc:creator>
       <guid>{{ absolutePostUrl }}</guid>
     </item>

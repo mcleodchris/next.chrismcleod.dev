@@ -1,21 +1,21 @@
 import {load} from 'cheerio';
-import {formatDate} from '../utils/index.js';
+import {formatDate, siteDate} from '../utils/index.js';
 import {topicTags} from '../collections/index.js';
 
 // Use the same calendar as the visible dates. The feed and JSON keep the full instant.
 export function calendar(posts) {
-  const years = Map.groupBy(posts, post => post.date.getFullYear());
+  const years = Map.groupBy(posts, post => siteDate(post.date).year);
   const first = Math.min(...years.keys());
   const last = Math.max(...years.keys());
   // Keep gaps in the scale, but don't make links to empty years or months.
   const columns = Array.from({length: last - first + 1}, (_, index) => {
     const year = first + index;
     const items = years.get(year) ?? [];
-    const months = Map.groupBy(items, item => item.date.getMonth());
+    const months = Map.groupBy(items, item => siteDate(item.date).month);
     return {
       year,
       count: items.length,
-      cells: Array.from({length: 12}, (_, i) => months.get(i)?.length ?? 0),
+      cells: Array.from({length: 12}, (_, i) => months.get(i + 1)?.length ?? 0),
       months: Array.from(months.values(), entries => ({
         id: formatDate(entries[0].date, 'YYYY-MM'),
         name: formatDate(entries[0].date, 'MMMM'),
@@ -63,8 +63,8 @@ export function resolvePaths(posts, paths) {
       id,
       ...details,
       items,
-      first: items[0].date.getFullYear(),
-      last: items.at(-1).date.getFullYear()
+      first: siteDate(items[0].date).year,
+      last: siteDate(items.at(-1).date).year
     };
   });
 }

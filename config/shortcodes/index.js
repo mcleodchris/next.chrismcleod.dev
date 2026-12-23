@@ -1,3 +1,4 @@
+import {formatDate} from '../utils/index.js';
 import {renderPicture} from '../images/picture.js';
 
 // Legacy widths after the lazy flag are ignored. The manifest supplies them.
@@ -26,5 +27,5 @@ function youtube(id, label) {
 export default function shortcodes(config) {
   config.addShortcode('image', image);
   config.addShortcode('youtube', youtube);
-  config.addShortcode('year', () => String(new Date().getFullYear()));
+  config.addShortcode('year', () => formatDate(new Date(), 'YYYY'));
 }
