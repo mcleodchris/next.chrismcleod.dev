@@ -8,7 +8,6 @@ tags:
   - mobile
   - technology
 archived: true
-youtube: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyquy5rk2p"
 ogImage: the-original-iphone-was-announced-10-years-ago-today-preview.jpeg
 ---

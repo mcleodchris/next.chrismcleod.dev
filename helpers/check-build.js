@@ -177,6 +177,24 @@ const checks = {
     return null;
   },
 
+  'video-embeds': () => {
+    const problems = [];
+    for (const file of htmlFiles) {
+      const $ = loadDom(file);
+      const embeds = $('lite-youtube');
+      if ($('script[type=module][src*="/lite-youtube.min.js"]').length !== Number(embeds.length > 0)) {
+        problems.push(rel(file) + ': incorrect YouTube script count');
+      }
+      for (const node of embeds) {
+        const fallback = $(node).next('a');
+        if (!fallback.text().trim() || fallback.attr('href') !== 'https://www.youtube.com/watch?v=' + node.attribs.videoid) {
+          problems.push(rel(file) + ': missing video link');
+        }
+      }
+    }
+    return summarise(problems);
+  },
+
   // The state file's `slug` is derived from the file name; the URL a record
   // links to is the post's Sequoia path, resolved from its title.
   'sequoia-slugs-resolve': () => {

@@ -2,7 +2,6 @@
 title: "“Warhammer Animations” teaser"
 date: 2019-11-30
 archived: true
-youtube: true
 tags:
   - warhammer
   - media

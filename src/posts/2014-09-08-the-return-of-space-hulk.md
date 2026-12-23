@@ -6,7 +6,6 @@ tags:
   - warhammer
   - warhammer-40000
 archived: true
-youtube: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqyzv5c2p"
 ogImage: the-return-of-space-hulk-preview.jpeg
 ---

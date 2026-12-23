@@ -5,7 +5,6 @@ tags:
   - books
   - video
 redirectFrom: ['/2023/01/07/the-little-library/']
-youtube: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqhat6k2p"
 ogImage: the-little-library-preview.jpeg
 ---

@@ -67,7 +67,7 @@
   {% if not designPreview and eleventy.env.runMode == 'build' %}
     <script defer src="https://ping.chrismcleod.dev/script.js" data-website-id="0bdce112-ba27-405d-b227-627311328c20"></script>
   {% endif %}
-  {% if youtube or (home and collections.posts[0].data.youtube) %}<script type="module" src="https://cdn.jsdelivr.net/npm/@justinribeiro/lite-youtube@1.4.0/lite-youtube.min.js"></script>{% endif %}
+  {% if '<lite-youtube ' in content %}<script type="module" src="https://cdn.jsdelivr.net/npm/@justinribeiro/lite-youtube@1.4.0/lite-youtube.min.js"></script>{% endif %}
 </head>
 <body{% if listing %} class="h-feed"{% endif %}>
   <a class="skip" href="#main">Skip to content</a>

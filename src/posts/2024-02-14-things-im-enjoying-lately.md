@@ -3,7 +3,6 @@ title: Things I'm Enjoying Lately
 date: 2024-02-14T16:54Z
 tags:
   - personal
-youtube: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqfkltc2p"
 ogImage: things-im-enjoying-lately-preview.jpeg
 ---

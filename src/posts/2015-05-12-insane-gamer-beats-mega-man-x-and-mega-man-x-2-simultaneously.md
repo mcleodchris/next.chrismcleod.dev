@@ -6,7 +6,6 @@ tags:
   - nostalgia
   - nintendo
 archived: true
-youtube: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqvxjok2p"
 ogImage: insane-gamer-beats-mega-man-x-and-mega-man-x-2-simultaneously-preview.jpeg
 ---

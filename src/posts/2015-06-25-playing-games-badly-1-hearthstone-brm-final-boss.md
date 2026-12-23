@@ -6,7 +6,6 @@ tags:
   - gaming
   - video
 archived: true
-youtube: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqvmpy22p"
 ogImage: playing-games-badly-1-hearthstone-brm-final-boss-preview.jpeg
 ---

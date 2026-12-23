@@ -5,7 +5,6 @@ tags:
   - 3d-printing
   - projects
   - tools
-youtube: true
 redirectFrom: ['/2023/01/05/magpuck-prototype-v2/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqhelcc2p"
 ogImage: magpuck-prototype-v2-preview.jpeg

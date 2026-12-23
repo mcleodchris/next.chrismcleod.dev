@@ -4,7 +4,6 @@ date: 2013-05-23
 tags:
   - technology
 archived: true
-youtube: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr2eqac2p"
 ogImage: wireless-charging-awesome-concept-crappy-reality-preview.jpeg
 ---

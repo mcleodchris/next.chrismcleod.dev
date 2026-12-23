@@ -782,6 +782,9 @@ h2 + .eyebrow,
 .prose :is(img, video) {
   height: auto;
 }
+lite-youtube:defined + a {
+  display: none;
+}
 .prose figure {
   text-align: center;
 }
