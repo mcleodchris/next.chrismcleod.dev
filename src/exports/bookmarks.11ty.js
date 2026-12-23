@@ -5,13 +5,8 @@ export default class Bookmarks {
     return {permalink: '/bookmarks/data.json', eleventyExcludeFromCollections: true};
   }
 
-  render({collections, meta, readingPaths}) {
-    const index = this.bookmarkIndex(
-      collections.allBookmarks,
-      collections.posts,
-      meta.url,
-      readingPaths
-    );
-    return bookmarkData(index, meta.url);
+  render(data) {
+    const {bookmarks} = this.contentIndex(data.collections, data);
+    return bookmarkData(bookmarks, data.meta.url);
   }
 }

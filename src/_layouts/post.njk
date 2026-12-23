@@ -2,7 +2,8 @@
 layout: base
 ---
 {% from "macros.njk" import stamp, rows, pathContents, notesAlongTheWay %}
-{% set next = collections.posts | neighbours(page.url, readingPaths) %}
+{% set index = collections | contentIndex %}
+{% set next = index.posts.get(page.url) %}
 {% set path = next.path %}
 {% if path %}
   <nav class="after path-top" aria-label="Reading path">
@@ -37,7 +38,7 @@ layout: base
       See this post on the original June 2005 homepage →
     </a>
   {% endif %}
-  {% set citations = collections.posts | citedBy(page.url, meta.url) %}
+  {% set citations = index.citedBy(page.url) %}
   {% if path %}
     <section class="path-end">
       <div class="path-meta">{{ 'Next in' if next.following else 'End of' }} “{{ path.name | escape }}”</div>
@@ -57,7 +58,7 @@ layout: base
       </div>
     </section>
   {% endif %}
-  {{ notesAlongTheWay(collections | notesFor(page.url, meta.url, hobby)) }}
+  {{ notesAlongTheWay(index.notes.byPage.get(page.url)) }}
   {% if citations.length %}
     <section><h2>Posts that link here</h2>{{ rows(citations, listing=false) }}</section>
   {% endif %}

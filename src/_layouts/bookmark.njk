@@ -10,9 +10,9 @@ layout: base
   <h1><a class="u-bookmark-of p-name" href="{{ bookmarkOf | escape }}" rel="external">{{ title | escape }} ↗</a></h1>
   <div class="e-content prose">{{ content | safe }}</div>
 </article>
-{% set saved = collections.allBookmarks | bookmarkIndex(collections.posts, meta.url, readingPaths) %}
-{% set entry = saved.entries | where('item.url', page.url) | first %}
-{% set notes = collections | notesFor(page.url, meta.url, hobby) %}
+{% set index = collections | contentIndex %}
+{% set entry = index.bookmarks.byUrl.get(page.url) %}
+{% set notes = index.notes.byPage.get(page.url) %}
 {% if entry.related.length or notes.length %}
   <div class="after">
     {% if entry.related.length %}

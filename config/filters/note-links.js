@@ -1,19 +1,26 @@
 import {load} from 'cheerio';
+import {pathKey} from '../identity/redirects.js';
 
 const sixWeeks = 42 * 24 * 60 * 60 * 1000;
 const context = (label, page) => ({label, title: page.data.title, url: page.url});
 
 // Reuse the post citation index. Only shared external URLs need a time limit.
 // A direct link is useful even when the destination is years older.
-export function noteLinks({posts, allNotes, allBookmarks}, origin, hobby, citations) {
+export function noteLinks(
+  {posts, allNotes, allBookmarks},
+  origin,
+  hobby,
+  citations,
+  resolve = pathKey
+) {
   const pages = new Map();
   const saved = new Map();
   for (const post of posts) {
-    pages.set(new URL(post.url, origin).pathname, context('On the blog', post));
+    pages.set(post.url, context('On the blog', post));
   }
   for (const bookmark of allBookmarks) {
     const entry = context('Bookmarked', bookmark);
-    pages.set(new URL(bookmark.url, origin).pathname, entry);
+    pages.set(bookmark.url, entry);
     saved.set(bookmark.data.bookmarkOf, entry);
   }
   for (const year of Object.keys(hobby)) {
@@ -28,8 +35,8 @@ export function noteLinks({posts, allNotes, allBookmarks}, origin, hobby, citati
       const {href} = anchor.attribs;
       const target = URL.parse(href, base);
       if (!target) continue;
-      if (target.origin === origin) {
-        const page = pages.get(target.pathname.replace(/\/?$/, '/'));
+      if (target.origin === base.origin) {
+        const page = pages.get(resolve(target.pathname));
         if (page) return page;
         continue;
       }

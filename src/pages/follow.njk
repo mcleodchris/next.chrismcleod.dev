@@ -51,7 +51,7 @@ permalink: /follow/index.html
         '/bookmarks/rss-blogrolls-are-a-federated-social-network/',
         '/bookmarks/three-reasons-why-i-subscribe-to-my-own-rss-feeds/'
       ] %}
-        {% set item = collections.allBookmarks | where('url', url) | first %}
+        {% set item = (collections | contentIndex).bookmarks.byUrl.get(url).item %}
         {% if item %}<a href="{{ item.url }}">{{ item.data.title | escape }}</a>{% endif %}
       {% endfor %}
     </section>

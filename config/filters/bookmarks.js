@@ -1,8 +1,7 @@
 import {load} from 'cheerio';
 
 // Keep editorial connections distinct from evidence that a post cites the URL.
-export function bookmarkIndex(bookmarks, posts, links, paths) {
-  const byUrl = new Map(posts.map(post => [post.url, post]));
+export function bookmarkIndex(bookmarks, posts, links) {
   const sites = new Set();
   let featured;
   let withNotes = 0;
@@ -16,7 +15,7 @@ export function bookmarkIndex(bookmarks, posts, links, paths) {
     const linkedIn = [...(links.get(bookmarkOf) ?? [])].filter(p => p.date > item.date);
     const entry = {item, host, comment, linkedIn};
     if (followUp !== undefined) {
-      const post = byUrl.get('/blog/' + followUp?.post + '/');
+      const {post, path} = posts.byUrl.get('/blog/' + followUp?.post + '/') ?? {};
       if (!post || post.date <= item.date) {
         throw new Error(
           `${item.inputPath}: followUp.post must name a later blog post (got "${followUp?.post}")`
@@ -25,7 +24,6 @@ export function bookmarkIndex(bookmarks, posts, links, paths) {
       if (followUp.note !== undefined && typeof followUp.note !== 'string') {
         throw new Error(`${item.inputPath}: followUp.note must be text`);
       }
-      const path = paths.find(path => path.items.includes(post));
       entry.followUp = {post, note: followUp.note?.trim(), path};
       if (!featured || post.date > featured.followUp.post.date) featured = entry;
     }
@@ -36,5 +34,6 @@ export function bookmarkIndex(bookmarks, posts, links, paths) {
     return entry;
   });
   const others = entries.filter(entry => entry !== featured && entry.related.length);
-  return {entries, sites: sites.size, withNotes, featured, others};
+  const byUrl = new Map(entries.map(entry => [entry.item.url, entry]));
+  return {entries, byUrl, sites: sites.size, withNotes, featured, others};
 }

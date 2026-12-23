@@ -14,7 +14,7 @@ permalink: "/notes/{{ date | noteSlug }}/index.html"
   </div>
   {% include "partials/old-post-warning.njk" %}
   <div class="e-content prose">{{ content | safe }}</div>
-  {{ noteLink(collections | noteContext(page.url, meta.url, hobby)) }}
+  {{ noteLink((collections | contentIndex).notes.byNote.get(page.url)) }}
   <footer data-pagefind-ignore>
     {{ noteCopies(syndication[page.url], page.date) }}
     <a href="/follow/#notes">Follow just my notes</a>

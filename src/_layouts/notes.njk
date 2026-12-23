@@ -16,7 +16,7 @@ layout: base
     {% set day = item.date | formatDate('D MMMM YYYY') %}
     {% set weekday = item.date | formatDate('dddd') %}
     {% set continued = not loop.first and day == (pagination.items[loop.index0 - 1].date | formatDate('D MMMM YYYY')) %}
-    {% set related = collections | noteContext(item.url, meta.url, hobby) %}
+    {% set related = (collections | contentIndex).notes.byNote.get(item.url) %}
     <article id="note-{{ slug }}" aria-labelledby="time-{{ slug }}" class="h-entry{% if continued %} continued{% endif %}{% if longLink.test(item.templateContent) %} long-link{% endif %}">
       <div class="day" aria-hidden="true"><strong>{{ weekday }}</strong>{{ day }}</div>
       <div class="note">

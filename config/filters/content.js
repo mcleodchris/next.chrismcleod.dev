@@ -1,3 +1,4 @@
+import {formerUrls} from '../identity/redirects.js';
 import {paintingArchive} from './paintslam.js';
 import {bookmarkIndex} from './bookmarks.js';
 import {noteLinks} from './note-links.js';
@@ -6,8 +7,7 @@ import {
   opening,
   postOutline,
   topicIndex,
-  resolvePaths,
-  neighbours,
+  postIndex,
   references
 } from './archive.js';
 
@@ -16,39 +16,31 @@ export default function content(config) {
     config.addFilter(fn.name, fn);
   }
 
-  // These indexes depend on the rendered content. Build each on first use
-  // and discard it before the next render, including in watch mode.
-  const cache = new Map();
-  config.on('eleventy.before', () => cache.clear());
-  function oncePerBuild(build) {
-    return (...args) => cache.getOrInsertComputed(build, () => build(...args));
-  }
-
-  const paths = oncePerBuild(resolvePaths);
-  const citations = oncePerBuild(references);
-  const notes = oncePerBuild((collections, origin, hobby) =>
-    noteLinks(collections, origin, hobby, citations(collections.posts, origin))
+  // Reading paths need only metadata. Wait for rendered HTML before indexing
+  // citations, comments and Note contexts. Drop both indexes on every rebuild.
+  let blog, index;
+  config.on('eleventy.before', () => {
+    blog = index = undefined;
+  });
+  config.addFilter(
+    'resolvePaths',
+    (posts, definitions) => (blog ??= postIndex(posts, definitions)).paths
   );
 
-  config.addFilter('resolvePaths', paths);
-  config.addFilter('neighbours', (posts, url, definitions) =>
-    neighbours(posts, url, paths(posts, definitions))
-  );
-  config.addFilter('citedBy', (posts, url, origin) => [
-    ...(citations(posts, origin).get(new URL(url, origin).pathname) ?? [])
-  ]);
-  config.addFilter(
-    'bookmarkIndex',
-    oncePerBuild((items, posts, origin, definitions) =>
-      bookmarkIndex(items, posts, citations(posts, origin), paths(posts, definitions))
-    )
-  );
-  config.addFilter('noteContext', (collections, url, origin, hobby) =>
-    notes(collections, origin, hobby).byNote.get(url)
-  );
-  config.addFilter(
-    'notesFor',
-    (collections, url, origin, hobby) =>
-      notes(collections, origin, hobby).byPage.get(url) ?? []
-  );
+  // Nunjucks supplies the global data in ctx. The JSON export passes it directly.
+  config.addFilter('contentIndex', function (collections, data = this.ctx) {
+    if (index) return index;
+    const {meta, legacyRedirects, hobby, readingPaths} = data;
+    const {all, posts, allBookmarks} = collections;
+    blog ??= postIndex(posts, readingPaths);
+    const {resolve} = formerUrls(all, legacyRedirects);
+    const links = references(posts, meta.url, resolve);
+    index = {
+      posts: blog.byUrl,
+      citedBy: url => [...(links.get(url) ?? [])],
+      bookmarks: bookmarkIndex(allBookmarks, blog, links),
+      notes: noteLinks(collections, meta.url, hobby, links, resolve)
+    };
+    return index;
+  });
 }

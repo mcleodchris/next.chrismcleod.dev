@@ -1,6 +1,7 @@
 import {load} from 'cheerio';
 import {formatDate, siteDate} from '../utils/index.js';
 import {topicTags} from '../collections/index.js';
+import {pathKey} from '../identity/redirects.js';
 
 // Use the same calendar as the visible dates. The feed and JSON keep the full instant.
 export function calendar(posts) {
@@ -50,37 +51,33 @@ export function topicIndex(posts) {
 }
 
 // Keep editorial choices separate from the titles, dates and URLs in the blog.
-export function resolvePaths(posts, paths) {
-  const byUrl = new Map(posts.map(post => [post.url, post]));
-  return Object.entries(paths).map(([id, {slugs, ...details}]) => {
+export function postIndex(posts, definitions = {}) {
+  const byUrl = new Map(
+    posts.map((post, i) => [post.url, {post, older: posts[i + 1], newer: posts[i - 1]}])
+  );
+  const paths = Object.entries(definitions).map(([id, {slugs, ...details}]) => {
     const items = slugs.map(slug => {
-      const post = byUrl.get('/blog/' + slug + '/');
+      const post = byUrl.get('/blog/' + slug + '/')?.post;
       if (!post)
         throw new Error('Check reading path ' + id + ' for missing post ' + slug);
       return post;
     });
-    return {
+    const path = {
       id,
       ...details,
       items,
       first: siteDate(items[0].date).year,
       last: siteDate(items.at(-1).date).year
     };
+    // If a Post belongs to several paths, keep showing the first one.
+    items.forEach((post, i) => {
+      const entry = byUrl.get(post.url);
+      if (!entry.path)
+        Object.assign(entry, {path, position: i + 1, following: items[i + 1]});
+    });
+    return path;
   });
-}
-
-export function neighbours(posts, url, paths) {
-  const i = posts.findIndex(post => post.url === url);
-  const current = posts[i];
-  const path = paths.find(path => path.items.includes(current));
-  const position = path && path.items.indexOf(current) + 1;
-  return {
-    older: posts[i + 1],
-    newer: posts[i - 1],
-    path,
-    position,
-    following: path?.items[position]
-  };
+  return {byUrl, paths};
 }
 
 function metadata(item) {
@@ -119,22 +116,21 @@ export function bookmarkData(index, origin) {
 
 // Index citations once per build, using the HTML the blog actually links from.
 // Never infer a relationship from keywords or change the archived text.
-export function references(posts, origin) {
+export function references(posts, origin, resolve = pathKey) {
   const links = new Map();
   const add = (key, post) => links.getOrInsertComputed(key, () => new Set()).add(post);
   for (const source of posts) {
     const $ = load(source.templateContent);
     const base = new URL(source.url, origin);
+    const self = resolve(base.pathname);
     for (const anchor of $('a[href]')) {
       const {href} = anchor.attribs;
+      const target = URL.parse(href, base);
+      const path = target?.origin === base.origin && resolve(target.pathname);
+      if (path === self) continue;
       // Bookmark matches use the exact saved address, including query and fragment.
       if (/^https?:\/\//i.test(href)) add(href, source);
-      const target = URL.parse(href, base);
-      if (target?.origin !== origin || !/^\/(blog|notes)\//.test(target.pathname))
-        continue;
-      const path = target.pathname.replace(/\/?$/, '/');
-      if (path === base.pathname) continue;
-      add(path, source);
+      if (path && /^\/(blog|notes)\//.test(path)) add(path, source);
     }
   }
   return links;

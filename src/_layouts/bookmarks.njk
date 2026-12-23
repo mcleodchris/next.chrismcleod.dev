@@ -2,9 +2,9 @@
 layout: base
 ---
 {% from "macros.njk" import stamp, pathPreview %}
-{% set saved = collections.allBookmarks | bookmarkIndex(collections.posts, meta.url, readingPaths) %}
+{% set saved = (collections | contentIndex).bookmarks %}
 {% set featured = saved.featured %}
-{% set atkinson = collections.allBookmarks | where('url', '/bookmarks/atkinson-hyperlegible-font-by-the-braille-institute/') | first %}
+{% set atkinson = saved.byUrl.get('/bookmarks/atkinson-hyperlegible-font-by-the-braille-institute/').item %}
 
 <div class="front bio with-paths">
   <section class="post saved">

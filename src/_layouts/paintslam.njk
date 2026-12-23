@@ -106,7 +106,7 @@ layout: base
         </section>
       {% endif %}
     {% endfor %}
-    {{ notesAlongTheWay(collections | notesFor(page.url, meta.url, hobby)) }}
+    {{ notesAlongTheWay((collections | contentIndex).notes.byPage.get(page.url)) }}
     <section class="explain">
       <h2>What’s Paintslam?</h2>
       <p>{{ event | safe }} is a yearly community event where we keep a log of the miniatures we paint.</p>
