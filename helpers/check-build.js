@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import path from 'path';
 import * as cheerio from 'cheerio';
 import { XMLValidator, XMLParser } from 'fast-xml-parser';
-import { identity } from '../config/identity/index.js';
+import {inspectPublication} from './sequoia-state.js';
 import { readFrontMatter } from './front-matter.js';
 import { walk } from './walk.js';
 
@@ -180,15 +180,8 @@ const checks = {
   // The state file's `slug` is derived from the file name; the URL a record
   // links to is the post's Sequoia path, resolved from its title.
   'sequoia-slugs-resolve': () => {
-    const stateFile = path.join(ROOT, '.sequoia-state.json');
-    if (!fs.existsSync(stateFile)) return null;
-    const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
     const missing = [];
-    for (const source of Object.keys(state.posts ?? {})) {
-      const file = path.join(ROOT, source);
-      if (!fs.existsSync(file)) continue;
-      const { title } = frontMatter(file) ?? {};
-      const postPath = identity('post', title).sequoiaPath;
+    for (const {path: postPath} of inspectPublication(ROOT).posts) {
       if (!fs.existsSync(path.join(dir, postPath, 'index.html'))) missing.push(postPath);
     }
     return summarise(missing);

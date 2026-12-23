@@ -27,10 +27,20 @@ test('a document write alone does not prove its cover was uploaded', () => {
   for (const cid of ['bafkreiabc', 'bafkreixyz']) {
     assert.throws(() => checkSequoiaPublish(publish.replace(cid, 'undefined')), /Missing cover/);
   }
-  assert.throws(() => checkSequoiaPublish(publish.replace('◇  Created:', 'Uploaded image blob: bafkreixyz\nCreated:')), /Unmatched/);
+  assert.throws(
+    () => checkSequoiaPublish(publish.replace('◇  Created:', 'Uploaded image blob: bafkreixyz\nCreated:')),
+    /Unmatched/
+  );
 });
 
 test('rejects failure messages even with successful totals', () => {
+  assert.throws(
+    () =>
+      checkSequoiaPublish(
+        'Error parsing x.md: Could not parse frontmatter\n◆  All posts are up to date. Nothing to publish.'
+      ),
+    /reported an error/
+  );
   for (const failure of [
     '▲  Cover image not found: old.jpeg',
     'Error uploading image old.jpeg: unavailable',
@@ -44,8 +54,13 @@ test('rejects failure messages even with successful totals', () => {
 
 test('rejects incomplete logs, mismatched totals and unconfirmed Bluesky references', () => {
   for (const log of [
-    '', 'Dry run complete. No changes made.', publish.split('●  Published:')[0],
-    publish.replace('2 posts', '3 posts'), publish.replace('Updated: 1', 'Updated: 0'),
+    '',
+    '0 posts to publish:',
+    'Dry run complete. No changes made.',
+    publish.split('●  Published:')[0],
+    publish.replace('2 posts', '3 posts'),
+    publish.replace('Updated: 1', 'Updated: 0'),
     publish.replace('Bluesky post already exists, skipping', '')
-  ]) assert.throws(() => checkSequoiaPublish(log));
+  ])
+    assert.throws(() => checkSequoiaPublish(log));
 });
