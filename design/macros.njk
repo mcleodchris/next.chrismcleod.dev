@@ -92,19 +92,28 @@
   <section class="map">
     <h2><a href="/blog/">Archives <span aria-hidden="true">→</span></a></h2>
     <div class="counts" data-total="{{ posts.length }} posts · {{ chart.first }}–{{ chart.last }}">{{ posts.length }} posts · {{ chart.first }}–{{ chart.last }}</div>
-    <nav aria-label="Posts by year. Each square is a month. Darker squares mean more posts.">
-      <div class="plot" style="--years: {{ chart.columns.length }}">
+    <div class="map-track">
+      <nav id="archive-years" class="plot" aria-label="Posts by year. Each square is a month. Darker squares mean more posts.">
         {% for col in chart.columns %}
           {% if col.count %}
-          <a href="/blog/#year-{{ col.year }}" aria-label="{{ col.year }} · {{ col.count }} posts">
-          {% else %}<span aria-hidden="true">{% endif %}
+          <a href="/blog/#year-{{ col.year }}" data-year="{{ col.year }}" aria-label="{{ col.year }} · {{ col.count }} {{ 'post' if col.count == 1 else 'posts' }}" draggable="false">
+          {% else %}<span data-year="{{ col.year }}" aria-hidden="true">{% endif %}
           {% for n in col.cells %}<i data-level="{{ n if n < 5 else 5 }}"></i>{% endfor %}
           {% if col.count %}</a>{% else %}</span>{% endif %}
         {% endfor %}
-      </div>
-      <div class="axis" aria-hidden="true">{% for year in chart.ticks %}<span>{{ year }}</span>{% endfor %}</div>
-    </nav>
+      </nav>
+    </div>
     <div class="legend"><span>One square per month</span><span>Fewer <i></i><i></i><i></i><i></i><i></i> More</span></div>
+    <div class="map-controls" hidden>
+      <span class="map-range"></span>
+      {% for direction in ['Earlier', 'Later'] %}
+        <button type="button" aria-label="{{ direction }} years" aria-controls="archive-years">
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 12H4m7-7-7 7 7 7"/>
+          </svg>
+        </button>
+      {% endfor %}
+    </div>
     <div class="map-links"><a href="/blog/">By year</a><a href="/topics/">By topic</a><a href="/paths/">Reading paths</a></div>
   </section>
 {% endmacro %}

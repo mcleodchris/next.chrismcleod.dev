@@ -2,6 +2,7 @@
 @import '../src/assets/css/global/latin.css';
 @import './sequoia.css';
 @import './lightbox.css';
+@import './archive-map.css';
 
 /* One unmodified variable font contains both the weight and italic axes. */
 @font-face {
@@ -425,7 +426,7 @@ input {
 .eyebrow,
 time,
 .counts,
-.axis,
+.map-range,
 small,
 .another,
 .tags,
@@ -504,62 +505,15 @@ a[rel='bookmark'] time {
   font-size: 1.34em;
   line-height: 1;
 }
-.map h2 {
-  font-size: 2rem;
-  margin-bottom: 0.22em;
-}
 h2 a span {
   color: var(--accent);
   font-size: 0.77em;
   vertical-align: 0.1em;
   font-weight: 400;
 }
-.plot {
-  display: grid;
-  grid-template-columns: repeat(var(--years), 1fr);
-  margin: 1.65rem -1px 0.45rem;
-}
-.plot > * {
-  display: grid;
-  gap: 2px;
-  padding: 0 1px;
-}
-.plot i {
-  aspect-ratio: 1;
-  background: var(--empty);
-  border-radius: 1px;
-}
-.plot i[data-level='1'] {
-  background: var(--level1);
-}
-.plot i[data-level='2'] {
-  background: var(--level2);
-}
-.plot i[data-level='3'] {
-  background: var(--level3);
-}
-.plot i[data-level='4'] {
-  background: var(--level4);
-}
-.plot i[data-level='5'] {
-  background: var(--level5);
-}
-.plot a:is(:hover, :focus-visible) {
-  outline: 2px solid var(--ink);
-  outline-offset: 0;
-  z-index: 1;
-}
-.axis,
 .map-links,
 .line {
   justify-content: space-between;
-}
-.axis {
-  display: flex;
-  font-size: 0.74rem;
-}
-.map-links {
-  margin-top: 1.65rem;
 }
 .map-links a {
   font-size: 0.92rem;
@@ -1229,40 +1183,6 @@ th {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 3rem;
   }
-  .map {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto 1fr auto;
-    gap: 0.6rem 2rem;
-  }
-  .map nav,
-  .legend {
-    grid-column: 2;
-  }
-  .map .counts {
-    grid-row: 2;
-  }
-  .map .map-links {
-    grid-row: 3;
-    align-self: end;
-  }
-  .map nav {
-    grid-row: 1/3;
-  }
-  .map h2,
-  .counts,
-  .map-links {
-    grid-column: 1;
-  }
-  .map-links {
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin: 0;
-  }
-  .legend,
-  .plot {
-    margin-top: 0;
-  }
   .lead h1 {
     font-size: clamp(2rem, 6.35vw, 3rem);
   }
@@ -1312,35 +1232,6 @@ th {
   }
   .prose {
     font-size: 1.14rem;
-  }
-  .map {
-    display: block;
-  }
-  .map h2 {
-    font-size: 1.6rem;
-  }
-  .map .plot,
-  .map-links {
-    margin-top: 1rem;
-  }
-  .map {
-    position: relative;
-  }
-  .map .counts {
-    position: absolute;
-    top: 0.45rem;
-    right: 0;
-  }
-  .legend {
-    margin-top: 0.7rem;
-  }
-  .map nav,
-  .legend {
-    max-width: 26rem;
-    margin-inline: auto;
-  }
-  .map-links {
-    justify-content: space-between;
   }
   table {
     font-size: 0.86rem;
@@ -1397,10 +1288,6 @@ th {
   .counts {
     font-size: 0.78rem;
   }
-  .plot > * {
-    gap: 1px;
-    padding: 0 0.5px;
-  }
   .archive-head nav {
     justify-content: space-between;
     gap: 0.3rem;
@@ -1436,9 +1323,6 @@ th {
   }
   .recent h2 {
     font-size: 1.25rem;
-  }
-  .map .counts {
-    position: static;
   }
   .legend {
     font-size: 0.69rem;

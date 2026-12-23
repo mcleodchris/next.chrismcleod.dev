@@ -26,10 +26,7 @@ export function calendar(posts) {
       }))
     };
   });
-  const ticks = Array.from({length: 5}, (_, i) =>
-    Math.round(first + ((last - first) * i) / 4)
-  );
-  return {first, last, columns, ticks, years: columns.filter(col => col.count).reverse()};
+  return {first, last, columns, years: columns.filter(col => col.count).reverse()};
 }
 
 export function opening(html, limit) {

@@ -12,6 +12,8 @@ Pixel Meadow gave the homepage its rhythm. A short hello doubles as navigation u
 
 The [wordmark](pixel-meadow/wordmark.svg) combines the landscape curves from `Master_logo.ai` with the outlines of your name in Podium Regular and Fine. The hidden text provides the accessible name and the h-card name. No Podium font is served. The greens and blues show writing activity.
 
+The [Latest Little Thing](pixel-meadow/latest_little_thing.svg) and [Four Less Recent](pixel-meadow/4_icon.svg) badges use the paths from the original Illustrator files. SVG gradients and blur replace the bitmap shadows. The original PNGs remain available at their old URLs.
+
 The old homepage used green titles, cyan subheadings and orange details. Here the orange picks out dates and list markers. Only large titles use the brighter lime in light mode. Small green text and the increased contrast setting use a darker shade. Notes use a sky tint, tips use pale green, and warnings use peach. Article links keep their teal and underline. The archive highlights the chosen year and month in lime with bold text and `aria-current`.
 
 Open **Aa Reading settings** in the header to choose a font and a theme. On small screens the button shows **Aa**. The browser remembers both choices across the site. System follows your device’s light or dark setting.
@@ -33,6 +35,12 @@ The site card shows the whole archive. On a post, the twelve squares run from Ja
 - **Remember roughly when?** Each column on the homepage represents a year, January at the top. Colour runs from one post to five or more in a month. Blank squares mean no surviving post in this collection. Follow a year into the browser sketched in [Archive Digging](../src/posts/2004-12-07-archive-digging.md). Try [August 2018](http://127.0.0.1:4317/blog/#month-2018-08) with 54 posts. Every populated month is an HTML fragment. The script limits the view to a selection. Without it all 565 titles are available to the browser's Find command.
 - **Remember the subject?** [Topics](http://127.0.0.1:4317/topics/) counts posts separately from other kinds of writing. [Search](http://127.0.0.1:4317/search/) covers posts, notes and bookmarks. Dates, tags, older and newer neighbours, and links back from other posts keep discovery available on individual pages.
 - **Just browsing?** Short [reading paths](http://127.0.0.1:4317/paths/) connect writing across years, including Linux wireless in 2004 and 2026. Start with [working from home](http://127.0.0.1:4317/paths/#working-from-home). In 2005 the first tip was to get up early. By 2024 the time before work sometimes went on flying a dragon round Pandaria. These are hand-picked sequences. Elsewhere the build finds posts that actually linked to the one being read.
+
+### Homepage archive map
+
+The map opens at the most recent year. Use the arrow buttons, drag with a mouse, or swipe to browse older years. Hover or focus a column to see its post count. With a year focused, the left and right arrow keys skip empty years. Home and End jump to the first and last populated years.
+
+Each month keeps its square shape as the archive grows. The cells are 24px on desktop and 32px at widths up to 55rem or with a coarse primary pointer. Without JavaScript the year links and native horizontal scrolling still work.
 
 ## Editing a reading path
 
@@ -80,7 +88,7 @@ The same match supplies the small link on the note and the chronological list on
 
 ## From the archives
 
-Below the reading paths, [From the archives](http://127.0.0.1:4317/#from-the-archives) picks a random post on each page load. Every published blog post has an equal chance. The browser loads [the post index](http://127.0.0.1:4317/archive/posts.json) once and uses its titles, dates and short excerpts. **Shuffle** works through the whole collection before repeating a post. Without JavaScript or if the index fails to load, readers get the oldest surviving post and the button stays hidden.
+Below the reading paths, [From the archives](http://127.0.0.1:4317/#from-the-archives) starts with the oldest surviving post. The first **Shuffle** click fetches [the post index](http://127.0.0.1:4317/archive/posts.json). Subsequent clicks reuse the index in memory for that page visit. Each post appears once per round, and a fresh round avoids repeating the last selection. If the request fails, the current post stays visible and the button offers a retry. Without JavaScript the original post remains readable and the button stays hidden.
 
 ## Paintslam
 

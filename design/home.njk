@@ -4,7 +4,7 @@
 <div class="front">
   <article class="lead h-entry">
     <header>
-      <img src="/pixel-meadow/latest_little_thing.png" width="254" height="340" alt="Latest little thing">
+      <img src="/pixel-meadow/latest_little_thing.svg" width="254" height="340" alt="Latest little thing">
       <div class="dateline">
         {{ stamp(lead.date,'D MMMM YYYY') }}
         <a href="#more-posts">More posts <span aria-hidden="true">↓</span></a>
@@ -20,7 +20,7 @@
   <aside class="shelf" id="more-posts" tabindex="-1" aria-label="More posts">
     {{ map(posts) }}
     <section class="recent">
-      <h2><img src="/pixel-meadow/4_icon.png" width="343" height="367" alt="">The Four Less Recent</h2>
+      <h2><img src="/pixel-meadow/4_icon.svg" width="343" height="367" alt="">The Four Less Recent</h2>
       {% for item in posts.slice(1, 5) %}
         <article class="h-entry">
           {{ stamp(item.date,'D MMMM YYYY') }}

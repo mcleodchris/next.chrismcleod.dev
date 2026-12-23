@@ -35,7 +35,9 @@ assert.equal(index('link[href^="/assets/css/design.css?v="]').length, 1);
 assert.equal(index('link[href^="/assets/css/paintslam.css"]').length, 0);
 const atkinson = '/assets/fonts/atkinson/AtkinsonHyperlegibleNextVF-Variable.woff2';
 const settings = home('.mast .tools #reading-settings[popover]');
-assert.equal(home('.mast .tools button[popovertarget="reading-settings"]').length, 1);
+const settingsButton = home('.mast .tools button[popovertarget="reading-settings"]');
+assert.equal(settingsButton.length, 1);
+assert.equal(settingsButton.attr('aria-label'), settingsButton.text().trim());
 assert.equal(settings.length, 1);
 assert.equal(home('.colophon [name="theme"]').length, 0);
 assert.deepEqual(
@@ -169,6 +171,14 @@ for (const link of home('.primary a')) {
   assert.equal(active.attr('href'), url);
 }
 assert.equal(XMLValidator.validate(read('/pixel-meadow/wordmark.svg')), true);
+for (const selector of ['.lead header img', '.recent h2 img']) {
+  const src = home(selector).attr('src');
+  assert.match(src, /^\/pixel-meadow\/.*\.svg$/);
+  const badge = read(src);
+  assert.equal(XMLValidator.validate(badge), true, src);
+  assert.match(badge, /<svg[^>]+viewBox=/);
+  assert.doesNotMatch(badge, /<(image|text|script)\b/);
+}
 assert.equal(home('.front > article.lead.h-entry, .shelf .recent > article.h-entry').length, 5);
 const pick = home('.shelf .reading + #from-the-archives');
 assert.equal(pick.find('button.another[hidden]').length, 1);
@@ -326,9 +336,25 @@ if (featured) {
       '/paths/' + new URL(featured.followUp.readingPath).hash
     );
 }
-for (const link of home('.plot a')) {
-  const hash = home(link).attr('href').split('#')[1];
-  assert.ok(index('#' + hash + ' .h-entry').length > 0);
+const plot = home('#archive-years.plot');
+assert.equal(plot.length, 1);
+assert.equal(
+  home('.map-controls[hidden] button[aria-controls="archive-years"]').length,
+  2
+);
+for (const column of plot.children()) {
+  const year = home(column).attr('data-year');
+  assert.match(year, /^\d{4}$/);
+  assert.equal(home(column).children('i').length, 12);
+  const entries = index('#year-' + year + ' .h-entry');
+  if (entries.length) {
+    assert.equal(home(column).attr('href'), '/blog/#year-' + year);
+    const unit = entries.length === 1 ? 'post' : 'posts';
+    assert.equal(home(column).attr('aria-label'), `${year} · ${entries.length} ${unit}`);
+  } else {
+    assert.equal(home(column).attr('aria-hidden'), 'true');
+    assert.ok(!home(column).is('a'));
+  }
 }
 assert.equal(home('.plot a').length, index('.year').length);
 assert.equal(home('.plot i:not([data-level="0"])').length, index('.month').length);

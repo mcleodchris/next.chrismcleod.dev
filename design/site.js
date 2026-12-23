@@ -1,3 +1,4 @@
+import './archive-map.js';
 import './lightbox.js';
 
 const reader = document.querySelector('.reader');
@@ -36,27 +37,62 @@ for (const map of document.querySelectorAll('.map, .paintmap')) {
   }
 }
 
-async function enableShuffle(section) {
-  let posts;
-  try {
-    const response = await fetch('/archive/posts.json', {priority: 'low'});
-    if (!response.ok) return;
-    posts = (await response.json()).posts;
-  } catch {
-    // The oldest post is already readable in the HTML.
-    return;
+// Keep short examples out of the tab order. Font swaps can change the width
+// of the code without changing the width of its scroll container.
+const examples = document.querySelectorAll('pre:not([tabindex])');
+if (examples.length) {
+  function updateFocus(block) {
+    if (block.scrollWidth > block.clientWidth || block.scrollHeight > block.clientHeight) {
+      block.tabIndex = 0;
+    } else {
+      block.removeAttribute('tabindex');
+    }
   }
-  if (!posts?.length) return;
+  const observer = new ResizeObserver(entries => {
+    for (const {target} of entries) updateFocus(target);
+  });
+  examples.forEach(block => observer.observe(block));
+  const refresh = () => examples.forEach(updateFocus);
+  document.fonts.addEventListener('loadingdone', refresh);
+  reader?.addEventListener('change', refresh);
+}
 
+function enableShuffle(section) {
   const shuffle = section.querySelector('.another');
   const pick = section.querySelector('.pick');
   const time = pick.querySelector('time');
   const title = pick.querySelector('h3 a');
   const summary = pick.querySelector('p');
-  let remaining = posts.slice();
+  let posts;
+  let remaining;
   let current;
 
-  function draw() {
+  async function draw() {
+    if (!posts) {
+      if (shuffle.getAttribute('aria-busy') === 'true') return;
+      shuffle.setAttribute('aria-busy', 'true');
+      shuffle.textContent = 'Loading…';
+      try {
+        const response = await fetch('/archive/posts.json');
+        if (!response.ok) throw new Error('Archive unavailable');
+        const data = await response.json();
+        if (!Array.isArray(data.posts)) throw new Error('Invalid archive');
+        // Count the post already on the page as the first pick.
+        remaining = data.posts.filter(post => new URL(post.url).pathname !== title.pathname);
+        if (!remaining.length) {
+          shuffle.hidden = true;
+          return;
+        }
+        posts = data.posts;
+        shuffle.textContent = 'Shuffle';
+      } catch {
+        shuffle.textContent = 'Retry shuffle';
+        return;
+      } finally {
+        shuffle.removeAttribute('aria-busy');
+      }
+    }
+
     // On a fresh round, put the last post back only after the first draw.
     const restart = !remaining.length;
     if (restart) remaining = posts.filter(post => post !== current);
@@ -73,12 +109,9 @@ async function enableShuffle(section) {
     summary.hidden = !post.summary;
   }
 
-  draw();
-  if (posts.length > 1) {
-    pick.setAttribute('aria-live', 'polite');
-    shuffle.addEventListener('click', draw);
-    shuffle.hidden = false;
-  }
+  pick.setAttribute('aria-live', 'polite');
+  shuffle.addEventListener('click', draw);
+  shuffle.hidden = false;
 }
 
 const archivePick = document.getElementById('from-the-archives');
