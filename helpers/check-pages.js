@@ -39,6 +39,7 @@ for (const [from, to] of Object.entries(legacyRedirects)) {
 const css = read('/assets/css/design.css');
 assert.equal(home('head style').text(), css);
 assert.equal(home('head link[rel=stylesheet]').length, 0);
+assert.ok(!existsSync(root + '/imprint/'));
 assert.equal(home('script[src^="/assets/scripts/design.js?v="]').length, 1);
 assert.equal(index('link[href^="/assets/css/design.css?v="]').length, 1);
 assert.equal(index('link[href^="/assets/css/paintslam.css"]').length, 0);
