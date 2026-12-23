@@ -21,4 +21,4 @@ Enter what I’m nicknaming the “MagPuck” - a simple jig that will align a b
 
 No first attempt is perfect though - no doubt you’ve noticed where I had to carve out an indentation to let me lever out the base. The next iteration will have that built-in. Another change will be to make the MagPuck modular, so as to make it more efficient to print, while supporting multiple base sizes and magnet configuration. Below is a sneak peek at the next iteration, which I’ll be printing out as soon as the printer finishes some terrain I kicked off before I’d had my ideas on how to improve on the prototype.
 
-![](assets/images/Screenshot_20221224_200953-1024x585.png)
+![CAD model of the modular MagPuck jig for centring magnets beneath miniature bases.](https://assets.chrismcleod.dev/chrismcleod.dev/2022/12/Screenshot_20221224_200953.png)

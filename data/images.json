@@ -193,6 +193,16 @@
       },
       "source": "probe"
     },
+    "https://assets.chrismcleod.dev/chrismcleod.dev/2022/12/Screenshot_20221224_200953.png": {
+      "width": 1317,
+      "height": 752,
+      "variants": {
+        "avif": [],
+        "webp": [],
+        "jpeg": []
+      },
+      "source": "probe"
+    },
     "https://assets.chrismcleod.dev/chrismcleod.dev/2022/12/image.png": {
       "width": 1133,
       "height": 554,

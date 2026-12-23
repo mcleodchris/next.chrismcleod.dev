@@ -18,5 +18,5 @@ This week I will be getting my hands on my new phone. It’s not an iPhone, but 
 
 I have a feeling though that if I want something like this, I’ll have to make it myself. Which is a shame, because it means it’ll probably never get done…
 
-[^1]: Catchy, huh? Maybe they should have stuck with the “Herald” code-name instead. [↩](footnote-1-ref)
-[^2]: Well, 320x240 once oriented for use with the keyboard. [↩](#footnote-2-ref)
+[^1]: Catchy, huh? Maybe they should have stuck with the “Herald” code-name instead.
+[^2]: Well, 320x240 once oriented for use with the keyboard.

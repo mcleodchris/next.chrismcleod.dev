@@ -9,7 +9,7 @@ atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqn6rck
 ogImage: calling-it-quits-on-k-preview.jpeg
 ---
 
-I've taken the decision to switch my site away from [the custom theme called "K"](/blog/open-sourcing-my-indieweb-wordpress-theme/) I was building, and for now I'm using the excellent [Autonomie](https://github.com/pfefferle/Autonomie) by [Matthias Pfefferle](https://notiz.blog/) instead[1](#footnote "go to footnote"). Development of K had already slowed to a standstill, and realistically, I’m not going to go back to it anytime soon. It feels a little like a failure, a little like giving up, but I think it's ultimately the right thing to do.
+I've taken the decision to switch my site away from [the custom theme called "K"](/blog/open-sourcing-my-indieweb-wordpress-theme/) I was building, and for now I'm using the excellent [Autonomie](https://github.com/pfefferle/Autonomie) by [Matthias Pfefferle](https://notiz.blog/) instead[^1]. Development of K had already slowed to a standstill, and realistically, I’m not going to go back to it anytime soon. It feels a little like a failure, a little like giving up, but I think it's ultimately the right thing to do.
 
 I made a lot of mistakes while building K, which overcomplicated things, made development more difficult, and ultimately led me into a dead-end. I thought "for simplicity" that I would use [the Bootstrap frontend framework](https://getbootstrap.com/), as it would give me a robust foundation to build on. It did, but I had to bend and twist WordPress in increasingly hacky ways to get the output to “play nice.” A large chunk of the K codebase was being taken up by code solely tasked with massaging the output of WordPress to add the right Bootstrap classes or container markup. It felt increasingly fragile and hacky, and it was a bad sign. K would work for my setup, but I couldn’t ensure it would work for everyone.
 
@@ -25,4 +25,4 @@ None of this is meant as a knock against Bootstrap, or WordPress, or build syste
 
 [I put the source code to K on GitHub](https://github.com/MrKapowski/k-theme) right back [near the start of the project](/blog/k-theme-status-update-2019-01-09/). If you want to take a look, steal any code, rework it into something usable - feel more than welcome to!
 
-1 As a result, a couple of things that were setup specifically for K are broken. I'll look into fixing those over the next few days. [⤴️](#footnote-link "return to top")
+[^1]: As a result, a couple of things that were setup specifically for K are broken. I'll look into fixing those over the next few days.

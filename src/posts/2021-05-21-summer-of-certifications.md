@@ -6,7 +6,7 @@ tags:
   - azure
   - certifications
   - learning
-redirectFrom: ['/2021/05/21/summer-of-certification/']
+redirectFrom: ['/2021/05/21/summer-of-certification/', '/2021/05/21/summer-of-certifications/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqjgufc2p"
 ogImage: summer-of-certifications-preview.jpeg
 ---

@@ -36,7 +36,7 @@ If you already have an account on Bluesky that's using their PDS servers (the de
 
 [goat]: https://whtwnd.com/bnewbold.net/3l5ii332pf32u
 
-But why do this? The first is exercising that little bit of control over your data - you own the server, so you can back it up, export it, migrate it, etc, whenever you want to. If the Bluesky app goes down then you can still post to your PDS and it will appear on the network through other AppViews until Bluesky comes back online. If Bluesky corp ever goes full-Elon then your data is isolated. Assuming other Relays and AppViews come online then everyone can technically carry on by using "Greensky" or whatever alternative comes along. Some of [the developers are looking for volunteers](selhost) to help prove this out.
+But why do this? The first is exercising that little bit of control over your data - you own the server, so you can back it up, export it, migrate it, etc, whenever you want to. If the Bluesky app goes down then you can still post to your PDS and it will appear on the network through other AppViews until Bluesky comes back online. If Bluesky corp ever goes full-Elon then your data is isolated. Assuming other Relays and AppViews come online then everyone can technically carry on by using "Greensky" or whatever alternative comes along. Some of [the developers are looking for volunteers][selfhost] to help prove this out.
 
 [selfhost]: https://alice.bsky.sh/post/3laega7icmi2q
 

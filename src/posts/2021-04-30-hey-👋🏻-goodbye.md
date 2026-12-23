@@ -22,8 +22,6 @@ Apparently management didn’t know until someone raised concerns recently. That
 
 But let’s suppose for a moment they were (as they say) completely ignorant - for years - of the list… what other abuses are they still unaware of? Are there other skeletons hidden in the closet? And how is that in any way supposed to inspire confidence in me, their customer, that they know what they’re doing to protect my data? Especially data as sensitive and far reaching as email?
 
-No thank you. No amount of convenient email organisation is worth that. So: subscription cancelled, data exported, deleted[1](#fn1), and the app has been removed from my devices.
+No thank you. No amount of convenient email organisation is worth that. So: subscription cancelled, data exported, deleted[^1], and the app has been removed from my devices.
 
----
-
-1. Has it been though? I guess that’s something I’ll need to take on trust… [↩](#fnref1)
+[^1]: Has it been though? I guess that’s something I’ll need to take on trust…
