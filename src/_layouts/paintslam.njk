@@ -1,0 +1,115 @@
+---
+layout: base
+---
+{% from "macros.njk" import notesAlongTheWay %}
+{% set archive = hobby | paintingArchive(theYear) %}
+{% set log = archive.log %}
+{% set event %}<a href="https://www.paintslam.com/" rel="external">Paintslam</a>{% endset %}
+<div class="front paintslam">
+  <article class="log">
+    <h1>Paintslam {{ log.year }}</h1>
+    <p class="prose">
+      {% if archive.finish %}
+        {{ archive.finish }} on {{ archive.latest.date | formatDate('D MMMM') }} brought my {{ event | safe }} total to <strong>{{ log.total }} models</strong> {{ 'this year' if archive.thisYear else 'in ' + log.year }}.
+      {% else %}
+        I’ve logged <strong>{{ log.total }} {{ 'model' if log.total == 1 else 'models' }}</strong> for {{ event | safe }} {{ log.year }}.
+        {% if archive.latest %}My latest entry was {{ archive.latest.item | trim | escape }} on {{ archive.latest.date | formatDate('D MMMM') }}.{% endif %}
+      {% endif %}
+    </p>
+    <a class="more jump-years" href="#painting-archive">Browse all years <span aria-hidden="true">↓</span></a>
+
+    {% for month in log.months | reverse %}
+      {% if month.items.length %}
+        <section class="logmonth" id="{{ month.id }}" tabindex="-1" aria-labelledby="{{ month.id }}-title">
+          <header>
+            <h2 id="{{ month.id }}-title">{{ month.name }}</h2>
+            <small>{{ month.count }} painted · {{ month.total }} so far</small>
+          </header>
+          <ol role="list">
+            {% for row in month.items | reverse %}
+              <li class="logitem">
+                <time datetime="{{ row.date }}">{{ row.date | formatDate('D MMM') }}</time>
+                <div>
+                  <h3>{{ row.item | trim | escape }}</h3>
+                  <p>{{ row.game | trim | escape }}</p>
+                </div>
+                <span>× {{ row.modelCount }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+        </section>
+      {% endif %}
+    {% endfor %}
+
+    <details>
+      <summary>View the full table for {{ log.year }}</summary>
+      <div class="logtable" role="region" aria-label="Painting log for {{ log.year }}" tabindex="0">
+        <table>
+          <caption class="sr-only">Paintslam {{ log.year }} in completion order</caption>
+          <thead>
+            <tr>
+              <th scope="col">Game</th>
+              <th scope="col">Item</th>
+              <th scope="col">Models</th>
+              <th scope="col">Running total</th>
+              <th scope="col">Completed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in log.rows %}
+              <tr>
+                <td>{{ row.game | trim | escape }}</td>
+                <td>{{ row.item | trim | escape }}</td>
+                <td>{{ row.modelCount }}</td>
+                <td>{{ row.total }}</td>
+                <td><time datetime="{{ row.date }}">{{ row.date | formatDate('Do MMM') }}</time></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </article>
+
+  <aside class="shelf" aria-label="More about painting">
+    <section class="paintmap" id="painting-archive" tabindex="-1">
+      <h2>Painting archive</h2>
+      {% set span %}{{ archive.total }} models · {{ (archive.years | last).year }}–{{ (archive.years | first).year }}{% endset %}
+      <div class="counts" data-total="{{ span }}">{{ span }}</div>
+      <nav class="calendar" aria-label="Browse painting logs by year or month">
+        <div class="months initials" aria-hidden="true">
+          {% for month in log.months %}<small>{{ month.name[0] }}</small>{% endfor %}
+        </div>
+        {% for year in archive.years %}
+          {% set url = '/paintslam/' + year.year + '/' %}
+          <div class="months">
+            <a class="yearname" href="{{ url }}"{% if year.year == log.year %} aria-current="page"{% endif %}>{{ year.year }}</a>
+            {% for month in year.months %}
+              {% if month.items.length %}
+                <a class="cell" href="{{ url }}#{{ month.id }}" data-level="{{ month.level }}" aria-label="{{ month.name }} {{ year.year }} · {{ month.count }} {{ 'model' if month.count == 1 else 'models' }}">{{ month.count }}</a>
+              {% else %}
+                <span class="cell" aria-hidden="true"></span>
+              {% endif %}
+            {% endfor %}
+            <small class="year-total"><span class="sr-only">Total for {{ year.year }} </span>{{ year.total }}</small>
+          </div>
+        {% endfor %}
+      </nav>
+      <p>Choose a month to see what I painted.</p>
+    </section>
+    {% for path in collections.posts | resolvePaths(readingPaths) %}
+      {% if path.id in ['miniatures', 'hobby-backlog'] %}
+        <section class="then">
+          <h2>{{ path.name | escape }}</h2>
+          <p>{{ path.intro | escape }}</p>
+          <a href="/paths/#{{ path.id }}" class="more">Read all {{ path.items.length }} posts <span aria-hidden="true">→</span></a>
+        </section>
+      {% endif %}
+    {% endfor %}
+    {{ notesAlongTheWay(collections | notesFor(page.url, meta.url, hobby)) }}
+    <section class="explain">
+      <h2>What’s Paintslam?</h2>
+      <p>{{ event | safe }} is a yearly community event where we keep a log of the miniatures we paint.</p>
+    </section>
+  </aside>
+</div>

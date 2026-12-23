@@ -1,0 +1,24 @@
+---
+layout: base
+eleventyComputed:
+  title: Note from {{ date | formatDate('D MMMM YYYY, h:mma') }}
+permalink: "/notes/{{ date | noteSlug }}/index.html"
+---
+{% from "macros.njk" import stamp, noteLink %}
+{% from "partials/note-copies.njk" import noteCopies %}
+<article class="post h-entry" data-pagefind-body>
+  <h1>Note</h1>
+  <div class="dateline">
+    <a href="{{ page.url }}" class="u-url">{{ stamp(page.date,'D MMMM YYYY [at] h:mma') }}</a>
+    <span class="p-author h-card"><a class="p-name u-url" href="/">{{ meta.author }}</a></span>
+  </div>
+  {% include "partials/old-post-warning.njk" %}
+  <div class="e-content prose">{{ content | safe }}</div>
+  {{ noteLink(collections | noteContext(page.url, meta.url, hobby)) }}
+  <footer data-pagefind-ignore>
+    {{ noteCopies(syndication[page.url], page.date) }}
+    <a href="/follow/#notes">Follow just my notes</a>
+  </footer>
+  <a hidden href="https://brid.gy/publish/bluesky"></a>
+  <a hidden href="https://brid.gy/publish/mastodon"></a>
+</article>

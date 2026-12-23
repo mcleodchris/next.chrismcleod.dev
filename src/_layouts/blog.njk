@@ -1,0 +1,8 @@
+---
+layout: base
+---
+{% from "macros.njk" import archiveHeader, rows %}
+{{ archiveHeader(page.url) }}
+<h2>All posts · Page {{ pagination.pageNumber + 1 }}</h2>
+{{ rows(pagination.items) }}
+{% include 'partials/pagination.njk' %}

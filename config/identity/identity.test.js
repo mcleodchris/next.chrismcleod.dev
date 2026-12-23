@@ -18,6 +18,21 @@ test('a redirect cannot take over an archive page or duplicate another redirect'
   ]);
 });
 
+test('current pages and explicit redirects take priority over historical addresses', () => {
+  const pages = [
+    { inputPath: './src/pages/example.md', url: '/example/', data: { redirectFrom: '/moved/' } }
+  ];
+  const legacyRedirects = {
+    '/example/': '/obsolete/',
+    '/moved/': '/obsolete/',
+    '/older/': '/example/'
+  };
+  assert.deepEqual(redirects.pagination.before(pages, { legacyRedirects }), [
+    { from: '/moved/', to: '/example/' },
+    { from: '/older/', to: '/example/' }
+  ]);
+});
+
 test('a Post is named everywhere after its title', () => {
   const { slug: postSlug, url, previewImage, sequoiaPath, fileName } = identity('post', 'Whimsy Is Enough');
   assert.equal(postSlug, 'whimsy-is-enough');

@@ -1,0 +1,13 @@
+---
+title: Topics
+layout: base
+permalink: /topics/index.html
+---
+{% from "macros.njk" import archiveHeader %}
+{{ archiveHeader(page.url) }}
+{% set topics = collections.posts | topicIndex %}
+<nav class="topics" aria-label="Blog topics">
+  {% for name, count in topics %}
+    <a href="/tags/{{ name | urlencode }}/">{{ name | escape }} <small>{{ count }}</small></a>
+  {% endfor %}
+</nav>

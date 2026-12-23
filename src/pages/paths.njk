@@ -1,0 +1,18 @@
+---
+title: Reading paths
+layout: base
+permalink: /paths/index.html
+---
+{% from "macros.njk" import archiveHeader, rows, pathTopic %}
+{{ archiveHeader(page.url) }}
+<section class="paths">
+  {% for path in collections.posts | resolvePaths(readingPaths) %}
+    <section id="{{ path.id }}"><h2>{{ path.name | escape }}</h2>
+      {% set intro = path.intro or path.about or path.follow or path.bookmarks %}
+      {% if intro %}<p class="path-intro">{{ intro | escape }}</p>{% endif %}
+      {{ rows(path.items) }}
+      {{ pathTopic(path) }}
+      {% if designPreview and path.id == 'pixel-meadow' %}<a class="more" href="/archive/pixel-meadow/">See the June 2005 homepage <span aria-hidden="true">→</span></a>{% endif %}
+    </section>
+  {% endfor %}
+</section>

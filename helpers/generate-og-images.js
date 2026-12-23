@@ -22,7 +22,7 @@ import sharp from 'sharp';
 
 import { renderOgTemplate, renderSiteCard } from './og-template.js';
 import { toDate } from '../config/utils/index.js';
-import { calendar } from '../design/archive.js';
+import { calendar } from '../config/filters/archive.js';
 import { formerUrl, identity } from '../config/identity/index.js';
 import { appendToList, readFrontMatter, setValue } from './front-matter.js';
 

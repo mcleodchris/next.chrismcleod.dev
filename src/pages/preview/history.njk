@@ -1,0 +1,30 @@
+---
+title: Pixel Meadow in June 2005
+layout: base
+permalink: /archive/pixel-meadow/index.html
+---
+<article class="history">
+  <div>
+    <a href="/blog/#month-2005-06" class="eyebrow">← June 2005</a>
+    <h1>Pixel Meadow</h1>
+    <p>In June 2005 the front page carried five posts in full. The newest had a badge. The others went under “The Four Less Recent”.</p>
+    <h2>On this page</h2>
+    <ol>
+      {% for item in pixelMeadow %}
+        <li>
+          <small>{{ item.date }}</small>
+          <a href="{{ item.url }}">{{ item.title | escape }}</a>
+          <a class="jump" href="#{{ item.id }}" aria-label="Original screenshot of {{ item.title | escape }}">Original</a>
+        </li>
+      {% endfor %}
+    </ol>
+    <p>“Six Tips for Working from Home” is in the blog archive. The other four are draft transcriptions recovered from this screenshot.</p>
+    <a href="/paths/#pixel-meadow" class="more">Read more from Pixel Meadow <span aria-hidden="true">→</span></a>
+  </div>
+  <figure class="scan">
+    <a href="/pixel-meadow/june-2005.jpg"><img src="/pixel-meadow/june-2005.jpg" width="600" height="3908" alt="Open the full June 2005 homepage. The original Pixel Meadow logo sits above a narrow column of five posts with green titles and blue subheadings."></a>
+    {% for item in pixelMeadow %}
+      <span id="{{ item.id }}" tabindex="-1" style="top:calc(100% * {{ item.start }} / 3908)"><span class="sr-only">{{ item.title | escape }}</span></span>
+    {% endfor %}
+  </figure>
+</article>

@@ -1,0 +1,24 @@
+---
+title: Topic
+layout: base
+pagination:
+  data: collections.contentTags
+  size: 1
+  alias: tag
+permalink: '/tags/{{ tag }}/index.html'
+eleventyComputed:
+  title: '{{ tag }}'
+---
+{% from "macros.njk" import archiveHeader, rows %}
+{{ archiveHeader('/topics/') }}
+<h2>{{ tag | escape }}</h2>
+{% for path in collections.posts | resolvePaths(readingPaths) | where('topic',tag) %}
+  <a class="more" href="/paths/#{{ path.id }}">Reading path · {{ path.name | escape }} <span aria-hidden="true">→</span></a>
+{% endfor %}
+{% for kind in ['post','note','bookmark'] %}
+  {% set items = collections[tag] | where('data.layout',kind) | reverse %}
+  {% if items.length %}
+    <h3 class="eyebrow">{{ kind }}s · {{ items.length }}</h3>
+    {{ rows(items) }}
+  {% endif %}
+{% endfor %}

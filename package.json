@@ -10,9 +10,9 @@
   },
   "type": "module",
   "scripts": {
-    "design:build": "npm run clean -- .cache/design && eleventy --config=design/eleventy.js --quiet && pagefind --site .cache/design",
+    "design:build": "npm run clean -- .cache/design && eleventy --config=config/preview/eleventy.js --quiet && pagefind --site .cache/design",
     "design": "npm run design:build && eleventy-dev-server .cache/design --port=4317",
-    "design:check": "node design/check.js --preview && node helpers/check-build.js .cache/design --preview",
+    "design:check": "node helpers/check-pages.js --preview && node helpers/check-build.js .cache/design --preview",
     "start": "npm run clean -- .cache/serve && eleventy --serve --port=3000 --output=.cache/serve",
     "og": "node helpers/generate-og-images.js",
     "new:note": "node helpers/newNote.js",
@@ -21,7 +21,7 @@
     "new:like": "node helpers/newLike.js",
     "clean": "node helpers/clean.js",
     "build": "npm run clean && eleventy && pagefind --site dist",
-    "check": "node design/check.js && node helpers/check-build.js dist",
+    "check": "node helpers/check-pages.js && node helpers/check-build.js dist",
     "data:sync": "node helpers/sync-data.js",
     "images:sync": "node helpers/sync-images.js",
     "test": "node --test"

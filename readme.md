@@ -11,7 +11,7 @@ Cheerio's selector dependencies still request `css-what` 6.x. A scoped npm overr
 | Command | What it does |
 | --- | --- |
 | `npm start` | Serve the site at http://localhost:3000 and rebuild pages and search on edits |
-| `npm run design` | Include the private [recovery and branding previews](design/README.md) at http://127.0.0.1:4317 |
+| `npm run design` | Include the private [recovery and branding previews](docs/design.md) at http://127.0.0.1:4317 |
 | `npm run design:build`, `npm run design:check` | Build the preview in `.cache/design/` and check it |
 | `npm run build` | Build the site into `dist/`, then index it for search with Pagefind |
 | `npm test` | Run the unit tests (`*.test.js`, with Node's built-in test runner) |
@@ -24,7 +24,7 @@ Cheerio's selector dependencies still request `css-what` 6.x. A scoped npm overr
 
 The sync commands read `MAGE_API_TOKEN` and optionally `MAGE_URL` from the environment or a `.env` file. See `.env-sample`. A build never needs the network or any secret.
 
-Both `npm start` and `npm run build` use the layouts in [design/](design/README.md). The development server writes to `.cache/serve/` so it can stay open during a production build. Only `dist/` includes analytics and live Sequoia widgets. Both commands generate missing or changed covers in their output directories and leave the source posts and tracked JPEGs untouched.
+Both `npm start` and `npm run build` use the layouts in [src/_layouts/](src/_layouts/). The development server writes to `.cache/serve/` so it can stay open during a production build. Only `dist/` includes analytics and live Sequoia widgets. Both commands generate missing or changed covers in their output directories and leave the source posts and tracked JPEGs untouched.
 
 ## Content
 
@@ -48,7 +48,7 @@ Front matter keys with special meaning:
 
 Post and bookmark URLs, file names and preview image names all come from the title, through `config/identity/`. The terms are defined in `CONTEXT.md`.
 
-Use `npm run design` and visit [the cover preview](http://127.0.0.1:4317/ideas/branding/) to check the [template](helpers/og-template.js) without editing any posts. Both builds use [the landscape mark](design/pixel-meadow/landscape.svg) for browser icons.
+Use `npm run design` and visit [the cover preview](http://127.0.0.1:4317/ideas/branding/) to check the [template](helpers/og-template.js) without editing any posts. Both builds use [the landscape mark](src/assets/images/pixel-meadow/landscape.svg) for browser icons.
 
 Feeds are defined once, in `src/_data/feeds.js`, and rendered by the templates in `src/feeds/`.
 
@@ -66,17 +66,33 @@ Some old images share a file name with another image in a different folder. The 
 
 Templates can use `{{ src | picture(alt, className, sizes) }}`, and the `{% image src, alt, caption, sizes, classes, lazy %}` shortcode remains for the few images that need a class or eager loading.
 
-## Layouts and styles
+## Where to edit the site
 
-Eleventy resolves layout names directly in `design/`. For example, `layout: post` selects [design/post.njk](design/post.njk). The files in `src/pages/` provide standalone pages and pagination settings. [design/configure.js](design/configure.js) registers the other routes, data exports and page-specific bundles. Shared partials live in `src/_includes/`. Some older posts include the gallery from there directly.
+Eleventy reads the site from `src/`. Each page declares its own URL and layout in front matter. For example, [the homepage](src/pages/index.njk) uses [the shared page shell](src/_layouts/base.njk). [Blog posts](src/posts/posts.11tydata.js) use [the post layout](src/_layouts/post.njk), which in turn uses that same shell.
+
+| To change | Start here |
+| --- | --- |
+| A page, its URL or pagination | [src/pages/](src/pages/), including [the archive](src/pages/archive.njk) and [Paintslam](src/pages/paintslam.njk) |
+| Navigation, the footer or the reading controls | [src/_layouts/base.njk](src/_layouts/base.njk) |
+| A post, note or bookmark layout | [src/_layouts/](src/_layouts/) |
+| Reusable markup and the archive map | [src/_includes/](src/_includes/) and [macros.njk](src/_includes/macros.njk) |
+| Reading paths | [src/_data/readingPaths.json](src/_data/readingPaths.json) and [the editing guide](docs/design.md#editing-a-reading-path) |
+| Site metadata, navigation links or historical redirects | [src/_data/](src/_data/) |
+| Styles, browser scripts, fonts or images | [src/assets/](src/assets/) |
+| Subscription feeds and downloadable indexes | [src/feeds/](src/feeds/) and [src/exports/](src/exports/) |
+| Preview-only pages | [src/pages/preview/](src/pages/preview/) and [config/preview/](config/preview/) |
+
+[.eleventy.js](.eleventy.js) loads the build plugins from [config/](config/). [Content filters](config/filters/content.js) connect posts, bookmarks and notes. [Asset registration](config/assets/index.js) controls the CSS and JavaScript bundles. [Image handling](config/images/) covers responsive images, favicons and social cards. [helpers/](helpers/) contains command-line tools and build checks.
+
+### Styles
 
 The homepage embeds the compiled stylesheet to avoid a render-blocking request. Other pages link to the same CSS as a cacheable file.
 
-`design/style.css` is the shared entry point. PostCSS inlines imports and applies vendor prefixes. esbuild minifies the CSS and bundles JavaScript.
+[design.css](src/assets/css/design.css) imports global font definitions and [component styles](src/assets/css/components/). PostCSS inlines imports and applies vendor prefixes. esbuild minifies the CSS and bundles JavaScript.
 
 ### Fonts
 
-The reading settings offer Atkinson Hyperlegible Next, system serif, system sans-serif and Mono (iA Writer Duo and Quattro). The head script preloads the variable Atkinson file in `design/type/` only when that font is selected. The full fonts are retained for extended characters. Most pages only need the smaller Latin faces in `src/assets/fonts/latin/`. When updating the font sources, run `uv run helpers/subset-fonts.py` and commit those WOFF2 files and `src/assets/css/global/latin.css`. Normal builds use the committed files and need no Python environment. Font licences are in `src/assets/fonts/OFL-*.txt`.
+The reading settings offer Atkinson Hyperlegible Next, system serif, system sans-serif and Mono (iA Writer Duo and Quattro). The head script preloads the variable Atkinson file in `src/assets/fonts/atkinson/` only when that font is selected. The full fonts are retained for extended characters. Most pages only need the smaller Latin faces in `src/assets/fonts/latin/`. When updating the font sources, run `uv run helpers/subset-fonts.py` and commit those WOFF2 files and `src/assets/css/global/latin.css`. Normal builds use the committed files and need no Python environment. Font licences are in `src/assets/fonts/OFL-*.txt`.
 
 ### Loading assets
 

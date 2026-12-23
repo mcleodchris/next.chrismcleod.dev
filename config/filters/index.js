@@ -4,6 +4,7 @@ import { SYSTEM_TAGS } from '../collections/index.js';
 import { formatDate, toDate } from '../utils/index.js';
 import { makeTootText, makeBlueskyText } from './posse.js';
 import { renderPicture } from '../images/picture.js';
+import content from './content.js';
 
 const md = new MarkdownIt();
 
@@ -84,6 +85,7 @@ const picture = (src, alt, className, sizes) => renderPicture({ src, alt, classN
 export { socialImageUrl };
 
 export default eleventyConfig => {
+  content(eleventyConfig);
   eleventyConfig.addFilter('where', where);
   eleventyConfig.addFilter('toIsoString', toISOString);
   eleventyConfig.addFilter('noteSlug', noteSlug);

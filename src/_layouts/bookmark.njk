@@ -1,0 +1,30 @@
+---
+layout: base
+---
+{% from "macros.njk" import stamp, rows, notesAlongTheWay %}
+<article class="post h-entry" data-pagefind-body>
+  <div class="dateline">
+    <a href="{{page.url}}" class="u-url">Bookmarked {{ stamp(page.date) }}</a>
+    <span class="p-author h-card"><a class="p-name u-url" href="/">{{ meta.author }}</a></span>
+  </div>
+  <h1><a class="u-bookmark-of p-name" href="{{ bookmarkOf | escape }}" rel="external">{{ title | escape }} ↗</a></h1>
+  <div class="e-content prose">{{ content | safe }}</div>
+</article>
+{% set saved = collections.allBookmarks | bookmarkIndex(collections.posts, meta.url, readingPaths) %}
+{% set entry = saved.entries | where('item.url', page.url) | first %}
+{% set notes = collections | notesFor(page.url, meta.url, hobby) %}
+{% if entry.related.length or notes.length %}
+  <div class="after">
+    {% if entry.related.length %}
+      <section class="path-end">
+        <h2>{{ 'What happened next' if entry.followUp else 'Posts that link here' }}</h2>
+        {% if entry.followUp.note %}<p class="path-intro">{{ entry.followUp.note | escape }}</p>{% endif %}
+        {{ rows(entry.related, page.url) }}
+        {% if entry.followUp.path %}
+          <a class="more" href="/paths/#{{ entry.followUp.path.id }}">{{ entry.followUp.path.name | escape }} <span aria-hidden="true">→</span></a>
+        {% endif %}
+      </section>
+    {% endif %}
+    {{ notesAlongTheWay(notes) }}
+  </div>
+{% endif %}

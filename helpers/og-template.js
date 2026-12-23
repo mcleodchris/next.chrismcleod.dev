@@ -4,17 +4,17 @@ import {readFileSync} from 'node:fs';
 import {openSync} from 'fontkit';
 import {formatDate} from '../config/utils/index.js';
 
-const asset = path => new URL('../' + path, import.meta.url);
+const asset = path => new URL('../src/assets/' + path, import.meta.url);
 const heading = openSync(
-  asset('design/type/atkinson/AtkinsonHyperlegibleNextVF-Variable.woff2')
+  asset('fonts/atkinson/AtkinsonHyperlegibleNextVF-Variable.woff2')
 ).getVariation({wght: 620});
 const emoji = openSync(
   new URL(
     import.meta.resolve('@fontsource/noto-emoji/files/noto-emoji-emoji-500-normal.woff2')
   )
 );
-const mono = openSync(asset('src/assets/fonts/duo/iAWriterDuoS-Regular.woff2'));
-const wordmark = readFileSync(asset('design/pixel-meadow/wordmark.svg'), 'utf8').replace(
+const mono = openSync(asset('fonts/duo/iAWriterDuoS-Regular.woff2'));
+const wordmark = readFileSync(asset('images/pixel-meadow/wordmark.svg'), 'utf8').replace(
   'currentColor',
   '#132820'
 );

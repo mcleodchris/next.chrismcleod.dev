@@ -1,0 +1,53 @@
+---
+title: Archives
+layout: base
+permalink: /blog/index.html
+---
+{% from "macros.njk" import archiveHeader, rows %}
+{% set book = collections.posts | calendar %}
+{{ archiveHeader(page.url) }}
+<div id="browser">
+  <nav aria-label="Years" class="years">
+    <h2>Year</h2>
+    <ol role="list">
+      {% for year in book.years %}
+        <li><a href="#year-{{ year.year }}">{{ year.year }} <small>{{ year.count }}</small></a></li>
+      {% endfor %}
+    </ol>
+  </nav>
+  <div class="contents">
+    {% for year in book.years %}
+    <section id="year-{{ year.year }}" class="year" tabindex="-1">
+      <nav aria-label="Months in {{ year.year }}">
+        <h2>{{ year.year }}</h2>
+        <ol role="list">
+          <li><a href="#year-{{ year.year }}">All months <small>{{ year.count }}</small></a></li>
+          {% for month in year.months %}
+          <li><a href="#month-{{ month.id }}">{{ month.name }} <small>{{ month.entries.length }}</small></a></li>
+          {% endfor %}
+        </ol>
+      </nav>
+      <div>
+        {% for month in year.months %}
+        <section class="month" tabindex="-1" id="month-{{ month.id }}">
+          <h2>{{ month.name }} {{ year.year }}</h2>
+          {{ rows(month.entries, '', month.entries.length == 1) }}
+          {% if designPreview and month.id == '2005-05' %}
+            <a class="more" href="/archive/pixel-meadow/looking-for-a-designer/">Recovered draft · Looking For a Designer →</a>
+          {% elif designPreview and month.id == '2005-06' %}
+            <a class="more" href="/archive/pixel-meadow/">Pixel Meadow · Three recovered drafts <span aria-hidden="true">→</span></a>
+          {% endif %}
+        </section>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+<footer class="index-foot">
+  <span>{{ collections.posts.length }} posts · {{ book.first }}–{{ book.last }}</span>
+  <a href="/blog/page-0/">Newest first</a>
+  <a href="/archive/posts.json">Download JSON</a>
+  <a href="/blog/archive-digging/">The idea behind this archive</a>
+</footer>
+{% include "partials/subscribe.njk" %}
