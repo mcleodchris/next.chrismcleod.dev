@@ -124,8 +124,7 @@ while (nextPage) {
     assert.ok(targets.length <= 1);
     assert.deepEqual(hrefs(note('.context a')), targets);
     if (targets.length) {
-      if (!expectedNotes.has(targets[0])) expectedNotes.set(targets[0], []);
-      expectedNotes.get(targets[0]).push({date, url});
+      expectedNotes.getOrInsert(targets[0], []).push({date, url});
     }
   }
   previousPage = nextPage;
@@ -160,13 +159,7 @@ assert.equal(
 const {photos, paintslam} = navigation();
 const expectedNav = ['/', '/about/', '/notes/', '/bookmarks/0/', '/blog/', photos];
 if (paintslam) expectedNav.push(paintslam);
-assert.deepEqual(
-  home('.primary a')
-    .toArray()
-    .map(link => home(link).attr('href'))
-    .sort(),
-  expectedNav.sort()
-);
+assert.deepEqual(hrefs(home('.primary a')).sort(), expectedNav.sort());
 for (const link of home('.primary a')) {
   const url = home(link).attr('href');
   if (!url.startsWith('/')) {
@@ -191,12 +184,9 @@ assert.equal(home('.front > article.lead.h-entry, .shelf .recent > article.h-ent
 const pick = home('.shelf .reading + #from-the-archives');
 assert.equal(pick.find('button.another[hidden]').length, 1);
 assert.equal(pick.find('.pick').length, 1);
-assert.equal(
-  pick.find('h3 a').attr('href'),
-  decodeURI(new URL(posts.at(-1).url).pathname)
-);
+assert.equal(pick.find('h3 a').attr('href'), pathname(posts.at(-1).url));
 assert.equal(pick.find('p').text(), posts.at(-1).summary);
-const leadUrl = decodeURI(new URL(posts[0].url).pathname);
+const leadUrl = pathname(posts[0].url);
 assert.equal(home('.lead .u-url').attr('href'), leadUrl);
 assert.equal(home('.lead .e-content').text(), page(leadUrl)('.post .e-content').text());
 assert.equal(home('[data-pagefind-body]').length, 0);
@@ -257,17 +247,22 @@ const fallback = await checkCard(
   'Chris McLeod'
 );
 assert.equal(home('link[rel=alternate][href*="/feed."]').length, 9);
+assert.equal(
+  home('link[rel="site.standard.publication"]').attr('href'),
+  read('/.well-known/site.standard.publication').trim()
+);
 assert.equal(index('.h-entry').length, posts.length);
 assert.equal(new Set(posts.map(post => post.url)).size, posts.length);
 const links = index('.h-entry .u-url').toArray();
 const cited = new Map(bookmarks.map(entry => [entry.url, []]));
 for (const [i, post] of posts.entries()) {
-  const path = decodeURI(new URL(post.url).pathname);
+  const path = pathname(post.url);
   const link = index(links[i]);
   assert.equal(link.attr('href'), path);
   assert.equal(link.find('.dt-published').attr('datetime'), post.date);
   assert.equal(link.find('.p-name').text(), post.title);
   const doc = page(path);
+  assert.equal(doc('link[rel="site.standard.document"]').attr('href'), post.atUri, path);
   const image =
     '/assets/images/social-preview/' + identity('post', post.title).previewImage;
   cardUrls.set(new URL(post.url).href, await checkCard(doc, image, post.title));
@@ -476,21 +471,12 @@ assert.deepEqual(hrefs(subscriptions('.shelf .also a')), [
   '/bookmarks/three-reasons-why-i-subscribe-to-my-own-rss-feeds/'
 ]);
 console.log(
-  'Verified the homepage, ' +
-    posts.length +
-    ' posts, ' +
-    index('.month').length +
-    ' months, ' +
-    bookmarks.length +
-    ' bookmarks and ' +
-    feeds.length +
-    ' OPML subscriptions.'
+  `Verified the homepage, ${posts.length} posts, ${index('.month').length} months, ` +
+    `${bookmarks.length} bookmarks and ${feeds.length} OPML subscriptions.`
 );
 
 assert.ok(existsSync(root + '/pagefind/pagefind-entry.json'));
 assert.equal(home('script[src^="https://ping.chrismcleod.dev/"]').length, preview ? 0 : 1);
-assert.equal(index('sequoia-subscribe').length, preview ? 0 : 1);
-assert.equal(subscriptions('sequoia-subscribe').length, preview ? 0 : 1);
 if (preview) {
   const history = page('/archive/pixel-meadow/');
   const drafts = history('.history li a[href^="/archive/pixel-meadow/"]');

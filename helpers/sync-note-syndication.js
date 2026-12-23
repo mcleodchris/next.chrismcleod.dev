@@ -1,4 +1,4 @@
-import {readFileSync, renameSync, writeFileSync} from 'node:fs';
+import {mageSettings, openSnapshot} from './snapshot.js';
 import meta from '../src/_data/meta.js';
 import sequoia from '../sequoia.json' with {type: 'json'};
 
@@ -46,24 +46,11 @@ export async function syncCopies(file, origin, token) {
     signal: AbortSignal.timeout(15000)
   });
   if (!response.ok) throw new Error(`Mage returned HTTP ${response.status}`);
-  const previous = readFileSync(file, 'utf8');
-  const snapshot = mergeCopies(JSON.parse(previous), await response.json());
-  const next = JSON.stringify(snapshot, null, 2) + '\n';
-  if (previous === next) return;
-  const temp = new URL(file.href + '.tmp');
-  writeFileSync(temp, next);
-  renameSync(temp, file);
+  const snapshot = openSnapshot(file);
+  snapshot.save(mergeCopies(snapshot.data, await response.json()));
 }
 
 if (import.meta.main) {
-  try {
-    process.loadEnvFile();
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
-  await syncCopies(
-    new URL('../data/note-syndication.json', import.meta.url),
-    process.env.MAGE_URL || 'https://mage.chrismcleod.dev',
-    process.env.MAGE_API_TOKEN
-  );
+  const {origin, token} = mageSettings();
+  await syncCopies(new URL('../data/note-syndication.json', import.meta.url), origin, token);
 }

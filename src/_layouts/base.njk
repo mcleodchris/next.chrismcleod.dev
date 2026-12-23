@@ -19,7 +19,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ (seo.title or title or meta.siteName) | escape }}{% if title and not home and not seo.title %} — {{ meta.siteName | escape }}{% endif %}</title>
-  {% set card = (title if tags and 'posts' in tags else '') | previewCard %}
+  {% set cardTitle = title if tags and 'posts' in tags else '' %}
   {% include "partials/meta-info.njk" %}
   <link rel="archives" href="/blog/">
   {% if page.url == '/blog/' %}<link rel="alternate" type="application/json" href="/archive/posts.json" title="All post metadata">{% endif %}

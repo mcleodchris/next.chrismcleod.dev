@@ -160,21 +160,12 @@
 .calendar .cell {
   color: #142720;
 }
-.cell[data-level='1'] {
-  background-color: var(--level1);
-}
-.cell[data-level='2'] {
-  background-color: var(--level2);
-}
-.cell[data-level='3'] {
-  background-color: var(--level3);
-}
+/* Darker than the archive swatch to keep the count legible. */
 .cell[data-level='4'] {
   background-color: #087973;
-  color: white;
 }
+.cell[data-level='4'],
 .cell[data-level='5'] {
-  background-color: var(--level5);
   color: white;
 }
 a.cell:is(:hover, :focus-visible) {

@@ -11,52 +11,44 @@ import {
   references
 } from './archive.js';
 
-// Shared by the pages, layouts and JSON exports. Resolve links only once
-// the post, bookmark and note bodies are available for this build.
 export default function content(config) {
   for (const fn of [calendar, paintingArchive, opening, postOutline, topicIndex]) {
     config.addFilter(fn.name, fn);
   }
-  let paths;
-  let incoming;
-  let saved;
-  let connections;
-  config.on('eleventy.before', () => {
-    paths = undefined;
-    incoming = undefined;
-    saved = undefined;
-    connections = undefined;
-  });
-  const pathsFor = (posts, definitions) => (paths ??= resolvePaths(posts, definitions));
-  config.addFilter('resolvePaths', pathsFor);
-  config.addFilter('neighbours', (posts, url, definitions) =>
-    neighbours(posts, url, pathsFor(posts, definitions))
+
+  // These indexes depend on the rendered content. Build each on first use
+  // and discard it before the next render, including in watch mode.
+  const cache = new Map();
+  config.on('eleventy.before', () => cache.clear());
+  function oncePerBuild(build) {
+    return (...args) => cache.getOrInsertComputed(build, () => build(...args));
+  }
+
+  const paths = oncePerBuild(resolvePaths);
+  const citations = oncePerBuild(references);
+  const notes = oncePerBuild((collections, origin, hobby) =>
+    noteLinks(collections, origin, hobby, citations(collections.posts, origin))
   );
 
-  const citations = (posts, origin) => (incoming ??= references(posts, origin));
-  config.addFilter('citedBy', (posts, url, origin) => {
-    return [...(citations(posts, origin).get(new URL(url, origin).pathname) ?? [])];
-  });
-  function bookmarks(items, posts, origin, definitions) {
-    saved ??= bookmarkIndex(items, posts, citations(posts, origin), pathsFor(posts, definitions));
-    return saved;
-  }
-  config.addFilter('bookmarkIndex', bookmarks);
-  function linkedNotes(collections, origin, hobby) {
-    connections ??= noteLinks(
-      collections,
-      origin,
-      hobby,
-      citations(collections.posts, origin)
-    );
-    return connections;
-  }
+  config.addFilter('resolvePaths', paths);
+  config.addFilter('neighbours', (posts, url, definitions) =>
+    neighbours(posts, url, paths(posts, definitions))
+  );
+  config.addFilter('citedBy', (posts, url, origin) => [
+    ...(citations(posts, origin).get(new URL(url, origin).pathname) ?? [])
+  ]);
+  config.addFilter(
+    'bookmarkIndex',
+    oncePerBuild((items, posts, origin, definitions) =>
+      bookmarkIndex(items, posts, citations(posts, origin), paths(posts, definitions))
+    )
+  );
   config.addFilter('noteContext', (collections, url, origin, hobby) =>
-    linkedNotes(collections, origin, hobby).byNote.get(url)
+    notes(collections, origin, hobby).byNote.get(url)
   );
   config.addFilter(
     'notesFor',
     (collections, url, origin, hobby) =>
-      linkedNotes(collections, origin, hobby).byPage.get(url) ?? []
+      notes(collections, origin, hobby).byPage.get(url) ?? []
   );
 }

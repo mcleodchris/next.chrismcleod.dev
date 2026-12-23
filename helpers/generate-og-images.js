@@ -16,7 +16,6 @@
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 
@@ -26,8 +25,7 @@ import { calendar } from '../config/filters/archive.js';
 import { formerUrl, identity } from '../config/identity/index.js';
 import { appendToList, readFrontMatter, setValue } from './front-matter.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(import.meta.dirname, '..');
 // Stable input digest, independent of the platform's JPEG encoder. Sequoia
 // hashes the Markdown, so a changed cover needs a change in the file, too.
 const versionOf = svg => createHash('sha256').update(svg).digest('hex').slice(0, 16);
@@ -149,6 +147,6 @@ export async function generateImages({ root = ROOT, previewDir, force = false } 
   if (failed > 0) throw new Error('Failed to update preview image metadata');
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   await generateImages({ force: process.argv.includes('--force') });
 }

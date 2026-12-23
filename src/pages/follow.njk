@@ -4,11 +4,6 @@ layout: base
 permalink: /follow/index.html
 ---
 {% from "macros.njk" import pathPreview %}
-{% set streams = {
-  blog: {url: '/', description: 'Longer pieces on software, the web and life in general.'},
-  bookmarks: {url: '/bookmarks/0/', description: 'Interesting things I’ve found on other people’s sites.'},
-  notes: {url: '/notes/', description: 'Short updates and things I’m thinking about.'}
-} %}
 <div class="front bio with-paths">
   <article class="post">
     <h1>{{ title | escape }}</h1>
@@ -22,8 +17,8 @@ permalink: /follow/index.html
         {% set name = feed.name | capitalize | escape %}
         {% set base = '/follow/' ~ feed.key ~ '/feed.' %}
         <section id="{{ feed.key }}">
-          <h2><a href="{{ streams[feed.key].url }}">{{ name }}</a></h2>
-          <p>{{ streams[feed.key].description }}</p>
+          <h2><a href="{{ feed.home }}">{{ name }}</a></h2>
+          <p>{{ feed.description }}</p>
           <div class="feed-controls">
             {% for format in ['RSS', 'Atom', 'JSON'] %}
               <a href="{{ base }}{{ format | lower }}" aria-label="{{ name }} {{ format }} feed">{{ format }}</a>
@@ -31,7 +26,6 @@ permalink: /follow/index.html
             <button type="button" hidden data-copy-rss="{{ meta.url }}{{ base }}rss" aria-label="Copy RSS address for {{ name }}">Copy RSS address</button>
             <span role="status"></span>
           </div>
-          {% if feed.key == 'blog' %}{% include 'partials/subscribe.njk' %}{% endif %}
         </section>
       {% endfor %}
     </div>

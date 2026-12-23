@@ -4,12 +4,10 @@
   max-width: 57rem;
   margin-inline: auto;
 }
-.notebook header,
-.notebook article {
+.notebook :is(header, article) {
   display: grid;
   grid-template-columns: var(--date-column) minmax(0, 1fr);
   column-gap: var(--gap);
-  align-items: first baseline;
 }
 .notebook header {
   margin-bottom: clamp(2.1rem, 4.6vw, 3.75rem);
@@ -30,6 +28,7 @@
   display: block;
 }
 .notebook article {
+  align-items: first baseline;
   margin-block-start: clamp(2.4rem, 3.6vw, 3.25rem);
   scroll-margin-top: clamp(2rem, 10vh, 6rem);
 }
@@ -41,7 +40,7 @@
 }
 .notebook .day {
   color: var(--muted);
-  font: normal 0.88rem/1.6 var(--mono);
+  font: 0.88rem/1.6 var(--mono);
 }
 .notebook .day strong {
   display: block;
@@ -81,12 +80,11 @@
   text-decoration: none;
   font-size: 0.965rem;
 }
-.notebook article footer a:hover,
-.notebook article footer a:focus-visible {
+.notebook article footer a:is(:hover, :focus-visible) {
   text-decoration: underline;
 }
 .notebook article .u-url {
-  font: normal 0.9rem/1.45 var(--mono);
+  font: 0.9rem/1.45 var(--mono);
   color: var(--orange);
 }
 .notebook article time {
@@ -112,8 +110,7 @@
   .notebook {
     max-width: 37rem;
   }
-  .notebook header,
-  .notebook article {
+  .notebook :is(header, article) {
     display: block;
   }
   .notebook header h1 {

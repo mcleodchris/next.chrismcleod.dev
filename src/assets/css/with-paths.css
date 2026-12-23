@@ -1,26 +1,23 @@
-.with-paths h1 {
-  margin: 0 0 1.25rem;
-}
-.with-paths .lead-in {
+.lead-in {
   font-size: clamp(1.12rem, 1.6vw, 1.3rem);
   line-height: 1.55;
   color: var(--body);
 }
-.with-paths .feeds {
+.feeds {
   margin: 2.25rem 0;
 }
-.with-paths .feeds > section + section {
+.feeds > section + section {
   margin-top: 2rem;
 }
-.with-paths .feeds h2 a {
+.feeds h2 a {
   display: inline-block;
 }
-.with-paths .feeds h2 a::after {
+.feeds h2 a::after {
   content: ' →';
   font-size: 0.8em;
   color: var(--accent);
 }
-.with-paths .feeds p {
+.feeds p {
   font-size: 1.1rem;
   margin-block: 0.38rem;
   color: var(--body);
@@ -35,16 +32,14 @@
 }
 .feed-controls {
   margin-top: 0.65rem;
-  font-size: 1rem;
 }
-.feed-controls a {
+.feed-controls :is(a, button) {
   font-weight: 600;
 }
 .feed-controls button {
   background: var(--meadow);
   color: var(--accent);
   border: 0;
-  font-weight: 600;
   padding: 0.4em 0.8em;
 }
 .feed-controls :is(button, input) {
@@ -59,29 +54,28 @@
   color: var(--body);
   font-size: 0.95rem;
 }
-.with-paths .quiet {
-  margin: 2.25rem 0 0;
+.quiet {
+  margin-top: 2.25rem;
 }
-.with-paths .quiet h2 {
+.quiet h2 {
   margin-bottom: 0.65rem;
 }
-.with-paths .quiet p,
+.quiet p,
 .with-paths .shelf p {
   font-size: 1.13rem;
   line-height: 1.52;
   color: var(--body);
 }
-.with-paths .quiet p + p {
+.quiet p + p {
   margin-top: 0.75rem;
 }
-.with-paths .shelf > .path + .path {
+.shelf > .path + .path {
   margin-top: 2.45rem;
 }
 .with-paths .shelf h2 {
   font-size: 1.85rem;
 }
-.with-paths .shelf > * + .also,
-.with-paths .shelf > * + .then {
+.shelf > * + :is(.also, .then) {
   margin-top: 2.8rem;
 }
 .with-paths .shelf > .then h2 {
@@ -91,20 +85,6 @@
 .with-paths .shelf > .then p {
   font-size: 1.07rem;
 }
-.with-paths .shelf .more {
-  margin-top: 0.8rem;
-}
-.with-paths .shelf .path-links .more {
-  margin: 0;
-}
-.with-paths .shelf .path-topic {
-  font-size: 1rem;
-}
-.with-paths .shelf .also a {
-  display: block;
-  padding-block: 0.5rem;
-  font-size: 1.05rem;
-}
 .with-paths .shelf .also h2 {
   margin-bottom: 0.35rem;
   font-size: 1.55rem;
@@ -112,65 +92,60 @@
 .with-paths .shelf .also p {
   font-size: 1.06rem;
 }
-.with-paths .shelf .also p a {
-  display: inline;
-  padding: 0;
+.also > a,
+.also li a {
+  font-size: 1.05rem;
 }
-.with-paths .shelf .also li {
-  font-size: 1rem;
+.also > a {
+  display: block;
+  padding-block: 0.5rem;
+}
+.also li {
   line-height: 1.4;
 }
-.with-paths .shelf .also li + li {
+.also li + li {
   margin-top: 0.85rem;
 }
-.with-paths .shelf .also li a {
-  padding: 0;
-  display: inline;
-}
-.with-paths .shelf .also details {
+.also details {
   margin: 1.05em 0;
 }
-.with-paths .shelf .also summary {
-  color: var(--accent);
-  text-decoration: underline;
-  cursor: pointer;
-  text-underline-offset: 0.18em;
-}
-.with-paths .shelf .also details ul {
+.also details ul {
   margin-top: 1rem;
 }
-.with-paths .shelf .also li strong {
+.also li strong {
   display: block;
   margin-bottom: 0.25rem;
 }
-.with-paths .shelf .also li > span {
+.also li > span {
   display: block;
   margin: 0.5rem 0;
 }
-.with-paths .shelf .also li > span::before {
+.also li > span::before {
   content: '→ ';
   color: var(--orange);
 }
-.with-paths .shelf .also .stamp {
+.shelf .also p.stamp {
   font: 0.86rem/1.5 var(--mono);
   color: var(--orange);
   margin-block: 1rem 0.28rem;
 }
-.with-paths .shelf .also p + p {
+.stamp a:not(:hover) {
+  color: inherit;
+}
+.stamp a:hover time {
+  color: inherit;
+}
+.also p + p {
   margin-top: 0.65rem;
 }
-.with-paths .shelf .also h3 {
+.also h3 {
   font-size: 1.31rem;
 }
-.with-paths .shelf .also h3 a {
-  font-size: inherit;
+.also h3 a {
+  padding-block: 0.5rem;
   line-height: 1.25;
-  display: inline;
 }
-.with-paths .shelf .also h3 a:hover {
-  color: var(--accent);
-}
-.with-paths .shelf .also a.story {
+.also a.story {
   display: inline-block;
   font-weight: bold;
 }
@@ -178,11 +153,10 @@
   margin-top: 1.75rem;
 }
 #bookmark-filter input[type='search'] {
-  box-sizing: border-box;
   width: 100%;
   min-height: 2.8rem;
   background: var(--wash);
-  border: 1px solid var(--muted);
+  border-color: var(--muted);
   padding: 0.6rem 0.8rem;
   cursor: text;
   font: 1.06rem/1.4 var(--text);
@@ -195,7 +169,6 @@
   justify-content: space-between;
 }
 .filter-controls [role='status'] {
-  font-size: 1rem;
   color: var(--muted);
 }
 .filter-controls label {
@@ -212,7 +185,7 @@
   accent-color: var(--accent);
 }
 .saved .h-entry {
-  padding: 1.45rem 0 0;
+  padding-top: 1.45rem;
   margin-bottom: 1.1rem;
   scroll-margin-top: 1.25rem;
 }
@@ -222,10 +195,9 @@
   text-wrap: pretty;
 }
 .saved .prose {
-  color: var(--body);
   font-size: 1.1rem;
   line-height: 1.55;
-  margin: 0.55rem 0 0;
+  margin-top: 0.55rem;
 }
 .saved .prose:empty {
   display: none;
@@ -236,9 +208,6 @@
 .saved-meta span {
   font-size: 0.95rem;
   color: var(--muted);
-}
-.saved-meta time {
-  color: var(--orange);
 }
 .saved-meta a {
   text-decoration: none;
@@ -266,18 +235,17 @@
     margin: 1rem 0;
   }
   .jump-ideas a {
-    font-size: 1rem;
     font-weight: 600;
     color: var(--accent);
     text-decoration: underline;
   }
-  .with-paths .shelf > .jump-ideas {
+  .shelf > .jump-ideas {
     margin-top: 2rem;
   }
-  .with-paths .shelf {
+  .shelf {
     scroll-margin-top: 1rem;
   }
-  .with-paths .shelf .also {
+  .also {
     max-width: 34rem;
   }
   .saved .h-entry {
@@ -288,26 +256,16 @@
   .feed-controls {
     gap: 0.35rem 1rem;
   }
-  .with-paths .feeds p {
+  .feeds p {
     font-size: 1.05rem;
   }
   .with-paths .shelf h2 {
     font-size: 1.6rem;
   }
-  .with-paths .shelf .path h3 {
+  .shelf .path h3 {
     font-size: 1.4rem;
   }
   .filter-controls {
     gap: 0.2rem 0.5rem;
   }
-}
-.with-paths .shelf .also .stamp a {
-  color: var(--orange);
-  font: inherit;
-}
-.with-paths .shelf .also .stamp a:hover {
-  color: var(--accent);
-}
-.with-paths .shelf .also .stamp a:hover time {
-  color: inherit;
 }

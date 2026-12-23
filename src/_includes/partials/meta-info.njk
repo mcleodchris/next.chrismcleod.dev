@@ -20,9 +20,9 @@
 <meta property="og:url" content="{{ meta.url }}{{ page.url | escape }}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ (title or meta.siteName) | escape }}">
-{% set socialImage = card | socialImageUrl %}
+{% set socialImage = cardTitle | coverUrl %}
 <meta property="og:image" content="{{ socialImage }}">
-{% set cardAlt %}{% if card.ogImage %}{{ title | escape }} — Chris McLeod, {{ page.date | formatDate('D MMMM YYYY') }}{% else %}{{ meta.meta_data.opengraph_default_alt | escape }}{% endif %}{% endset %}
+{% set cardAlt %}{% if cardTitle %}{{ title | escape }} — Chris McLeod, {{ page.date | formatDate('D MMMM YYYY') }}{% else %}{{ meta.meta_data.opengraph_default_alt | escape }}{% endif %}{% endset %}
 <meta property="og:image:alt" content="{{ cardAlt | safe }}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">

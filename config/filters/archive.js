@@ -1,8 +1,6 @@
 import {load} from 'cheerio';
 import {formatDate} from '../utils/index.js';
-import {SYSTEM_TAGS} from '../collections/index.js';
-
-export const topics = item => item.data.tags.filter(tag => !SYSTEM_TAGS.includes(tag));
+import {topicTags} from '../collections/index.js';
 
 // Use the same calendar as the visible dates. The feed and JSON keep the full instant.
 export function calendar(posts) {
@@ -45,7 +43,8 @@ export function opening(html, limit) {
 export function topicIndex(posts) {
   const counts = new Map();
   for (const post of posts) {
-    for (const tag of topics(post)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    for (const tag of topicTags(post.data.tags))
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
   }
   return [...counts].sort(([a], [b]) => a.localeCompare(b));
 }
@@ -88,7 +87,7 @@ function metadata(item) {
   return {
     title: item.data.title,
     date: item.date.toISOString(),
-    tags: topics(item)
+    tags: topicTags(item.data.tags)
   };
 }
 
@@ -122,25 +121,19 @@ export function bookmarkData(index, origin) {
 // Never infer a relationship from keywords or change the archived text.
 export function references(posts, origin) {
   const links = new Map();
-  function add(key, post) {
-    if (!links.has(key)) links.set(key, new Set());
-    links.get(key).add(post);
-  }
+  const add = (key, post) => links.getOrInsertComputed(key, () => new Set()).add(post);
   for (const source of posts) {
     const $ = load(source.templateContent);
+    const base = new URL(source.url, origin);
     for (const anchor of $('a[href]')) {
-      const href = $(anchor).attr('href');
+      const {href} = anchor.attribs;
       // Bookmark matches use the exact saved address, including query and fragment.
       if (/^https?:\/\//i.test(href)) add(href, source);
-      const target = URL.parse(href, origin + source.url);
-      if (
-        !target ||
-        target.origin !== origin ||
-        !/^\/(blog|notes)\//.test(target.pathname)
-      )
+      const target = URL.parse(href, base);
+      if (target?.origin !== origin || !/^\/(blog|notes)\//.test(target.pathname))
         continue;
       const path = target.pathname.replace(/\/?$/, '/');
-      if (path === new URL(source.url, origin).pathname) continue;
+      if (path === base.pathname) continue;
       add(path, source);
     }
   }

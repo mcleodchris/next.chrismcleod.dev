@@ -31,14 +31,11 @@ export const renderPicture = ({
   sizes = '(min-width: 55rem) 820px, 100vw'
 }) => {
   const entry = lookup(src);
-  if (!entry) {
-    if (isCdnImage(src)) missing.add(src);
-    return plainImg({ src, alt, className, loading });
-  }
+  if (!entry && isCdnImage(src)) missing.add(src);
 
   const metadata = {};
   for (const format of FORMATS) {
-    const widths = entry.variants?.[format] ?? [];
+    const widths = entry?.variants?.[format] ?? [];
     if (!widths.length) continue;
     metadata[format] = widths.map(width => {
       const url = variantUrl(src, width, format, entry);
@@ -54,7 +51,7 @@ export const renderPicture = ({
   }
 
   if (!Object.keys(metadata).length) {
-    return plainImg({ src, alt, className, loading, width: entry.width, height: entry.height });
+    return plainImg({ src, alt, className, loading, width: entry?.width, height: entry?.height });
   }
 
   const attributes = { alt: alt ?? '', sizes, loading, decoding: 'async' };

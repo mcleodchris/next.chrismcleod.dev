@@ -15,6 +15,7 @@ import * as cheerio from 'cheerio';
 import { XMLValidator, XMLParser } from 'fast-xml-parser';
 import { identity } from '../config/identity/index.js';
 import { readFrontMatter } from './front-matter.js';
+import { walk } from './walk.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 
@@ -37,39 +38,26 @@ const SYSTEM_TAG_PAGES = [
   'notesForFeed', 'postsForFeed', 'redirects'
 ];
 
-const walk = (folder, filter, out = []) => {
-  if (!fs.existsSync(folder)) return out;
-  for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-    const full = path.join(folder, entry.name);
-    if (entry.isDirectory()) walk(full, filter, out);
-    else if (filter(full)) out.push(full);
-  }
-  return out;
-};
-
+const filesIn = (folder, filter) => fs.existsSync(folder) ? walk(folder, filter) : [];
 const frontMatter = file => readFrontMatter(fs.readFileSync(file, 'utf8'));
 
 const rel = file => path.relative(dir, file);
-const summarise = (problems, max = 5) =>
-  `${problems.length} problem(s): ${problems.slice(0, max).join('; ')}${problems.length > max ? '; …' : ''}`;
+const summarise = (problems, detail) => {
+  if (!problems.length) return detail === undefined ? null : {detail};
+  const sample = problems.slice(0, 5).join('; ');
+  return `${problems.length} problem(s): ${sample}${problems.length > 5 ? '; …' : ''}`;
+};
 
 const htmlFiles = walk(dir, f => f.endsWith('.html'));
 const htmlCache = new Map();
-const readHtml = file => {
-  if (!htmlCache.has(file)) htmlCache.set(file, fs.readFileSync(file, 'utf8'));
-  return htmlCache.get(file);
-};
 const domCache = new Map();
-const loadDom = file => {
-  if (!domCache.has(file)) domCache.set(file, cheerio.load(readHtml(file)));
-  return domCache.get(file);
-};
+const readHtml = file => htmlCache.getOrInsertComputed(file, f => fs.readFileSync(f, 'utf8'));
+const loadDom = file => domCache.getOrInsertComputed(file, f => cheerio.load(readHtml(f)));
+const disallow = text => summarise(htmlFiles.filter(f => readHtml(f).includes(text)).map(rel));
 
 const checks = {
-  'no-undefined-attributes': () => {
-    const bad = htmlFiles.filter(f => readHtml(f).includes('="undefined"')).map(rel);
-    return bad.length ? summarise(bad) : null;
-  },
+  'no-undefined-attributes': () => disallow('="undefined"'),
+  'no-sequoia-widgets': () => disallow('<sequoia-'),
 
   'no-system-tag-pages': () => {
     const bad = SYSTEM_TAG_PAGES.filter(name => fs.existsSync(path.join(dir, 'tags', name)));
@@ -78,7 +66,7 @@ const checks = {
 
   'json-feeds-valid': () => {
     const problems = [];
-    const feeds = walk(path.join(dir, 'follow'), f => path.basename(f) === 'feed.json');
+    const feeds = filesIn(path.join(dir, 'follow'), f => path.basename(f) === 'feed.json');
     if (!feeds.length) return 'no JSON feeds found';
     for (const file of feeds) {
       let feed;
@@ -105,7 +93,7 @@ const checks = {
         }
       });
     }
-    return problems.length ? summarise(problems) : null;
+    return summarise(problems);
   },
 
   'xml-feeds-valid': () => {
@@ -114,7 +102,7 @@ const checks = {
       path.join(dir, 'feed.xml'),
       path.join(dir, 'bookmarks/feed.xml'),
       path.join(dir, 'sitemap.xml'),
-      ...walk(path.join(dir, 'follow'), f => /feed\.(atom|rss)$/.test(f))
+      ...filesIn(path.join(dir, 'follow'), f => /feed\.(atom|rss)$/.test(f))
     ];
     const parser = new XMLParser({ ignoreAttributes: false });
     for (const file of files) {
@@ -139,22 +127,20 @@ const checks = {
       if (doc.rss && !String(text0(doc.rss.channel?.title) ?? '').trim()) {
         problems.push(`${rel(file)}: empty channel title`);
       }
-      if (/(href|xml:base)="undefined|(href|xml:base)="[^"]*undefined/.test(text) ||
+      if (/(href|xml:base)="[^"]*undefined/.test(text) ||
           /<link>[^<]*undefined/.test(text)) {
         problems.push(`${rel(file)}: link contains undefined`);
       }
     }
-    return problems.length ? summarise(problems) : null;
+    return summarise(problems);
   },
 
   'redirect-stubs': () => {
     const problems = [];
     let count = 0;
-    const sources = walk(path.join(ROOT, 'src'), f => f.endsWith('.md'));
+    const sources = filesIn(path.join(ROOT, 'src'), f => f.endsWith('.md'));
     for (const source of sources) {
-      const data = frontMatter(source);
-      if (!data?.redirectFrom) continue;
-      const paths = [].concat(data.redirectFrom).filter(Boolean);
+      const paths = [].concat(frontMatter(source)?.redirectFrom).filter(Boolean);
       for (const from of paths) {
         count++;
         const target = from.endsWith('.html')
@@ -165,11 +151,11 @@ const checks = {
         }
       }
     }
-    return problems.length ? summarise(problems) : { detail: String(count) };
+    return summarise(problems, String(count));
   },
 
   'note-urls-utc': () => {
-    const notes = walk(path.join(ROOT, 'src', 'notes'), file => file.endsWith('.md'));
+    const notes = filesIn(path.join(ROOT, 'src', 'notes'), file => file.endsWith('.md'));
     if (!notes.length) return 'no individual notes found';
     const problems = [];
     for (const file of notes) {
@@ -178,7 +164,7 @@ const checks = {
       const slug = utc.toISOString().slice(0, 16).replace(/\D/g, '');
       if (!fs.existsSync(path.join(dir, 'notes', slug, 'index.html'))) problems.push(slug);
     }
-    return problems.length ? summarise(problems) : { detail: notes.length };
+    return summarise(problems, notes.length);
   },
 
   'privacy-contact-links': () => {
@@ -205,7 +191,7 @@ const checks = {
       const postPath = identity('post', title).sequoiaPath;
       if (!fs.existsSync(path.join(dir, postPath, 'index.html'))) missing.push(postPath);
     }
-    return missing.length ? summarise(missing) : null;
+    return summarise(missing);
   },
 
   // A Slug never contains `/` (docs/adr/0001), so a deeper page is a redirect stub or a bug.
@@ -214,13 +200,10 @@ const checks = {
       .map(rel)
       .filter(file => /^(blog|bookmarks)\/[^/]+\/[^/]+\/index\.html$/.test(file))
       .filter(file => !readHtml(path.join(dir, file)).includes('http-equiv="refresh"'));
-    return bad.length ? summarise(bad) : null;
+    return summarise(bad);
   },
 
-  'no-base-href': () => {
-    const bad = htmlFiles.filter(f => readHtml(f).includes('<base href=')).map(rel);
-    return bad.length ? summarise(bad) : null;
-  },
+  'no-base-href': () => disallow('<base href='),
 
   'picture-img-dimensions': () => {
     const problems = [];
@@ -258,7 +241,7 @@ const checks = {
         if (!fs.existsSync(path.join(dir, 'tags', name, 'index.html'))) problems.add(`/tags/${name}`);
       });
     }
-    return problems.size ? summarise([...problems]) : null;
+    return summarise([...problems]);
   },
 
   'asset-content-versions': () => {
@@ -278,7 +261,7 @@ const checks = {
         if (version !== `v=${hash}`) problems.push(`incorrect content version for ${url}`);
       }
     }
-    return problems.length ? summarise(problems) : null;
+    return summarise(problems);
   },
 
   'homepage-fonts': () => {
@@ -300,7 +283,7 @@ const checks = {
         problems.add(`${rel(file)}: ${match[1]}`);
       }
     }
-    return problems.size ? summarise([...problems]) : null;
+    return summarise([...problems]);
   }
 };
 

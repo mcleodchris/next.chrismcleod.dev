@@ -21,10 +21,12 @@ export function noteLinks({posts, allNotes, allBookmarks}, origin, hobby, citati
     pages.set(url, {label: 'My painting log', title: 'Paintslam ' + year, url});
   }
 
-  function match(note, hrefs) {
+  function match(note, anchors) {
     const shared = new Set();
-    for (const href of hrefs) {
-      const target = URL.parse(href, new URL(note.url, origin));
+    const base = new URL(note.url, origin);
+    for (const anchor of anchors) {
+      const {href} = anchor.attribs;
+      const target = URL.parse(href, base);
       if (!target) continue;
       if (target.origin === origin) {
         const page = pages.get(target.pathname.replace(/\/?$/, '/'));
@@ -49,20 +51,14 @@ export function noteLinks({posts, allNotes, allBookmarks}, origin, hobby, citati
   const byPage = new Map();
   for (const note of allNotes) {
     const $ = load(note.templateContent, null, false);
-    const related = match(
-      note,
-      $('a[href]')
-        .map((_, a) => $(a).attr('href'))
-        .get()
-    );
+    const related = match(note, $('a[href]'));
     if (!related) continue;
     byNote.set(note.url, related);
-    if (!byPage.has(related.url)) byPage.set(related.url, []);
     // Quote just the note, preserving its paragraph breaks without re-embedding
     // links back to the current page or copying another h-entry into the post.
     $('br').replaceWith('\n');
     const text = $.root().text().trim();
-    byPage.get(related.url).push({date: note.date, url: note.url, text});
+    byPage.getOrInsert(related.url, []).push({date: note.date, url: note.url, text});
   }
   for (const notes of byPage.values()) notes.sort((a, b) => a.date - b.date);
   return {byNote, byPage};

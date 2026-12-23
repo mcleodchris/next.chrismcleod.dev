@@ -1,25 +1,16 @@
 /** Tags added by directory data to group content, rather than to describe a topic. */
-const SYSTEM_TAGS = ['posts', 'bookmark', 'notes', 'all'];
+export const SYSTEM_TAGS = ['posts', 'bookmark', 'notes', 'all'];
+export const topicTags = tags =>
+  [].concat(tags ?? []).filter(tag => !SYSTEM_TAGS.includes(tag));
 
-const getAllPosts = collection => collection.getFilteredByGlob('./src/posts/*.md').reverse();
-const getAllBookmarks = collection => collection.getFilteredByGlob('./src/bookmarks/*.md').reverse();
-const getAllNotes = collection => collection.getFilteredByGlob('./src/notes/*.md').reverse();
-
-/** Every topic tag used by any item, alphabetically: one tag page each. */
-const contentTags = collection => {
-  const tags = new Set();
-  collection.getAll().forEach(item => {
-    [].concat(item.data.tags ?? []).forEach(tag => tags.add(tag));
+export default function collections(config) {
+  const newestFirst = folder => collection =>
+    collection.getFilteredByGlob(`./src/${folder}/*.md`).reverse();
+  config.addCollection('posts', newestFirst('posts'));
+  config.addCollection('allBookmarks', newestFirst('bookmarks'));
+  config.addCollection('allNotes', newestFirst('notes'));
+  config.addCollection('contentTags', collection => {
+    const tags = collection.getAll().flatMap(item => topicTags(item.data.tags));
+    return [...new Set(tags)].sort((a, b) => a.localeCompare(b));
   });
-  SYSTEM_TAGS.forEach(tag => tags.delete(tag));
-  return [...tags].sort((a, b) => a.localeCompare(b));
-};
-
-export { SYSTEM_TAGS };
-
-export default eleventyConfig => {
-  eleventyConfig.addCollection('posts', getAllPosts);
-  eleventyConfig.addCollection('allBookmarks', getAllBookmarks);
-  eleventyConfig.addCollection('allNotes', getAllNotes);
-  eleventyConfig.addCollection('contentTags', contentTags);
-};
+}

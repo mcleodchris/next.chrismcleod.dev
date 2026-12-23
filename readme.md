@@ -24,7 +24,7 @@ Cheerio's selector dependencies still request `css-what` 6.x. A scoped npm overr
 
 The sync commands read `MAGE_API_TOKEN` and optionally `MAGE_URL` from the environment or a `.env` file. See `.env-sample`. A build never needs the network or any secret.
 
-Both `npm start` and `npm run build` use the layouts in [src/_layouts/](src/_layouts/). The development server writes to `.cache/serve/` so it can stay open during a production build. Only `dist/` includes analytics and live Sequoia widgets. Both commands generate missing or changed covers in their output directories and leave the source posts and tracked JPEGs untouched.
+Both `npm start` and `npm run build` use the layouts in [src/_layouts/](src/_layouts/). The development server writes to `.cache/serve/` so it can stay open during a production build. Only `dist/` includes analytics. Both commands generate missing or changed covers in their output directories and leave the source posts and tracked JPEGs untouched.
 
 ## Content
 
@@ -88,15 +88,15 @@ Eleventy reads the site from `src/`. Each page declares its own URL and layout i
 
 The homepage embeds the compiled stylesheet to avoid a render-blocking request. Other pages link to the same CSS as a cacheable file.
 
-[design.css](src/assets/css/design.css) imports global font definitions and [component styles](src/assets/css/components/). PostCSS inlines imports and applies vendor prefixes. esbuild minifies the CSS and bundles JavaScript.
+[design.css](src/assets/css/design.css) imports [component styles](src/assets/css/components/). The [CSS build](config/assets/css.js) adds the font faces from [fonts.json](src/assets/css/fonts.json). PostCSS inlines imports and applies vendor prefixes. esbuild minifies the CSS and bundles JavaScript.
 
 ### Fonts
 
-The reading settings offer Atkinson Hyperlegible Next, system serif, system sans-serif and Mono (iA Writer Duo and Quattro). The head script preloads the variable Atkinson file in `src/assets/fonts/atkinson/` only when that font is selected. The full fonts are retained for extended characters. Most pages only need the smaller Latin faces in `src/assets/fonts/latin/`. When updating the font sources, run `uv run helpers/subset-fonts.py` and commit those WOFF2 files and `src/assets/css/global/latin.css`. Normal builds use the committed files and need no Python environment. Font licences are in `src/assets/fonts/OFL-*.txt`.
+The reading settings offer Atkinson Hyperlegible Next, system serif, system sans-serif and Mono (iA Writer Duo and Quattro). The head script preloads the variable Atkinson file in `src/assets/fonts/atkinson/` only when that font is selected. The full fonts are retained for extended characters. Most pages only need the smaller Latin faces in `src/assets/fonts/latin/`. When updating the font sources, run `uv run helpers/subset-fonts.py` and commit those WOFF2 files and `src/assets/css/fonts.json`. Normal builds use the committed files and need no Python environment. Font licences are in `src/assets/fonts/OFL-*.txt`.
 
 ### Loading assets
 
-Eleventy appends a hash of each compiled CSS and JavaScript file to its URL. Unrelated edits leave the URLs unchanged. The search page renders the Pagefind UI without autofocus so the engine and index load on interaction. Posts import Sequoia modules as the reader approaches each component, or immediately for the relevant sign-in callback.
+Eleventy appends a hash of each compiled CSS and JavaScript file to its URL. Unrelated edits leave the URLs unchanged. The search page renders the Pagefind UI without autofocus so the engine and index load on interaction.
 
 ## Snapshots in `data/`
 
@@ -141,10 +141,6 @@ The Bunny pull zone has settings that are not in this repository:
   - `X-Frame-Options: DENY`
   - `Referrer-Policy: strict-origin-when-cross-origin`
   - `Permissions-Policy: autoplay=(), camera=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), publickey-credentials-get=()`
-
-## Vendored code
-
-`src/assets/scripts/sequoia-comments.js` and `sequoia-subscribe.js` are web components from the [Sequoia](https://tangled.org/stevedylan.dev/sequoia) project, copied from `sequoia-cli` 0.5.7 (`node_modules/sequoia-cli/dist/components/`). When updating them, reapply the CSS custom properties for button styles and the deferred subscription and recommendation checks. Only visitors with a stored DID need an immediate status check. For everyone else, the first click checks for an existing Sequoia session before submitting an action.
 
 ## Credits
 

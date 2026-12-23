@@ -1,55 +1,19 @@
 ---
 permalink: /robots.txt
-eleventyExcludeFromCollections: true
-excludeFromSitemap: true
 ---
 User-agent: *
 Disallow: /404.html
 
 # Dark Visitors robots.txt
 
+{% for bot in ['anthropic-ai', 'Bytespider', 'CCBot', 'FacebookBot', 'Google-Extended', 'GPTBot', 'omgili'] -%}
 # AI Data Scraper
-# https://darkvisitors.com/agents/anthropic-ai
+# https://darkvisitors.com/agents/{{ bot | lower }}
 
-User-agent: anthropic-ai
+User-agent: {{ bot }}
 Disallow: /
 
-# AI Data Scraper
-# https://darkvisitors.com/agents/bytespider
-
-User-agent: Bytespider
-Disallow: /
-
-# AI Data Scraper
-# https://darkvisitors.com/agents/ccbot
-
-User-agent: CCBot
-Disallow: /
-
-# AI Data Scraper
-# https://darkvisitors.com/agents/facebookbot
-
-User-agent: FacebookBot
-Disallow: /
-
-# AI Data Scraper
-# https://darkvisitors.com/agents/google-extended
-
-User-agent: Google-Extended
-Disallow: /
-
-# AI Data Scraper
-# https://darkvisitors.com/agents/gptbot
-
-User-agent: GPTBot
-Disallow: /
-
-# AI Data Scraper
-# https://darkvisitors.com/agents/omgili
-
-User-agent: omgili
-Disallow: /
-
+{% endfor -%}
 # Imagesift
 User-agent: ImagesiftBot
 Disallow: /

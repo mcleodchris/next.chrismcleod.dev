@@ -5,7 +5,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import {walk} from './walk.js';
 import sharp from 'sharp';
 import {
   CANDIDATE_WIDTHS,
@@ -15,24 +15,17 @@ import {
   variantUrl
 } from '../config/images/manifest.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CDN_IMAGE = /https:\/\/assets\.chrismcleod\.dev\/[^"')\s]+\.(?:png|jpe?g|gif|webp|avif)/gi;
 
 /** Every CDN image URL written in a .md or .njk file under src/, normalised. */
 export const scanContentUrls = () => {
   const urls = new Set();
-  const walk = folder => {
-    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-      const full = path.join(folder, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (/\.(md|njk)$/.test(entry.name)) {
-        for (const [url] of fs.readFileSync(full, 'utf8').matchAll(CDN_IMAGE)) {
-          urls.add(normaliseUrl(url));
-        }
-      }
+  const src = path.join(import.meta.dirname, '../src');
+  for (const file of walk(src, f => /\.(md|njk)$/.test(f))) {
+    for (const [url] of fs.readFileSync(file, 'utf8').matchAll(CDN_IMAGE)) {
+      urls.add(normaliseUrl(url));
     }
-  };
-  walk(path.join(ROOT, 'src'));
+  }
   return [...urls].sort();
 };
 
@@ -80,10 +73,8 @@ export const mageEntry = record => {
     all.push(...items.map(item => ({ ...item, format })));
   }
   if (!all.length) return undefined;
-  const widest = items => items.reduce((a, b) => (b.width > a.width ? b : a));
-  const reference = widest(all.filter(item => item.format === 'jpeg').length
-    ? all.filter(item => item.format === 'jpeg')
-    : all);
+  const jpegs = all.filter(item => item.format === 'jpeg');
+  const reference = (jpegs.length ? jpegs : all).reduce((a, b) => b.width > a.width ? b : a);
   const entry = { width: reference.width, height: reference.height, variants, source: 'mage' };
   // mage's URLs sometimes contain `//resized`; the CDN treats that as `/resized`.
   const odd = all
@@ -95,23 +86,16 @@ export const mageEntry = record => {
 
 /** Maps each basename shared by more than one distinct URL to those URLs. */
 export const collidingBasenames = urls => {
-  const groups = new Map();
-  for (const url of new Set(urls)) {
-    const name = basenameOf(url);
-    groups.set(name, [...(groups.get(name) ?? []), url]);
-  }
+  const groups = Map.groupBy(new Set(urls), basenameOf);
   return new Map([...groups].filter(([, members]) => members.length > 1));
 };
 
 /** Runs `task` over `items` with at most `limit` in flight. */
 export const mapLimit = async (items, limit, task) => {
   const results = new Array(items.length);
-  let next = 0;
+  const queue = items.entries();
   const worker = async () => {
-    while (next < items.length) {
-      const index = next++;
-      results[index] = await task(items[index], index);
-    }
+    for (const [i, item] of queue) results[i] = await task(item, i);
   };
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
   return results;

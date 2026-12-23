@@ -1,0 +1,75 @@
+{
+  "latinRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+FEFF,U+FFFD",
+  "faces": [
+    {
+      "family": "Duo",
+      "style": "normal",
+      "weight": 700,
+      "src": "duo/iAWriterDuoS-Bold.woff2",
+      "subset": "latin/text-700-normal.woff2"
+    },
+    {
+      "family": "Duo",
+      "style": "italic",
+      "weight": 700,
+      "src": "duo/iAWriterDuoS-BoldItalic.woff2",
+      "subset": "latin/text-700-italic.woff2"
+    },
+    {
+      "family": "Duo",
+      "style": "italic",
+      "weight": 400,
+      "src": "duo/iAWriterDuoS-Italic.woff2",
+      "subset": "latin/text-400-italic.woff2"
+    },
+    {
+      "family": "Duo",
+      "style": "normal",
+      "weight": 400,
+      "src": "duo/iAWriterDuoS-Regular.woff2",
+      "subset": "latin/text-400-normal.woff2"
+    },
+    {
+      "family": "Quattro",
+      "style": "normal",
+      "weight": 700,
+      "src": "quattro/iAWriterQuattroS-Bold.woff2",
+      "subset": "latin/display-700-normal.woff2"
+    },
+    {
+      "family": "Quattro",
+      "style": "italic",
+      "weight": 700,
+      "src": "quattro/iAWriterQuattroS-BoldItalic.woff2",
+      "subset": "latin/display-700-italic.woff2"
+    },
+    {
+      "family": "Quattro",
+      "style": "italic",
+      "weight": 400,
+      "src": "quattro/iAWriterQuattroS-Italic.woff2",
+      "subset": "latin/display-400-italic.woff2"
+    },
+    {
+      "family": "Quattro",
+      "style": "normal",
+      "weight": 400,
+      "src": "quattro/iAWriterQuattroS-Regular.woff2",
+      "subset": "latin/display-400-normal.woff2"
+    },
+    {
+      "family": "CascadiaCode",
+      "style": "normal",
+      "weight": 400,
+      "src": "cascadia/CascadiaCode.woff2",
+      "subset": "latin/mono-400-normal.woff2"
+    },
+    {
+      "family": "CascadiaCode",
+      "style": "italic",
+      "weight": 400,
+      "src": "cascadia/CascadiaCodeItalic.woff2",
+      "subset": "latin/mono-400-italic.woff2"
+    }
+  ]
+}

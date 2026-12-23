@@ -104,7 +104,7 @@ The same Eleventy collections supply HTML, [post metadata](http://127.0.0.1:4317
 
 ## Run and review
 
-`npm start` serves the site at [localhost:3000](http://localhost:3000/) and rebuilds it as you edit. `npm run build` writes the production site to `dist/`, including analytics and Sequoia discussions and subscriptions. Run `npm run check` to verify that output.
+`npm start` serves the site at [localhost:3000](http://localhost:3000/) and rebuilds it as you edit. `npm run build` writes the production site to `dist/`, including analytics. Run `npm run check` to verify that output.
 
 For the unpublished comparison pages, use `npm run design` on port 4317. The alternate entry point adds the four recovered drafts, their source screenshot and the branding proofs. It sets `noindex` throughout. To build and check that preview separately, run `npm run design:build` and `npm run design:check`. Keep `.cache/design/` and `.cache/serve/` local.
 

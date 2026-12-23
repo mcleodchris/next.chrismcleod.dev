@@ -18,8 +18,6 @@ export default function assets(config) {
     pathsStyle: css('with-paths'),
     script: js('design'),
     follow: js('follow'),
-    bookmarks: js('filter-bookmarks'),
-    'sequoia-subscribe': js('sequoia-subscribe'),
-    'sequoia-comments': js('sequoia-comments')
+    bookmarks: js('filter-bookmarks')
   });
 }

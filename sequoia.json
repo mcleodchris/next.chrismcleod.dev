@@ -17,8 +17,5 @@
     "enabled": true,
     "maxAgeDays": 30
   },
-  "ui": {
-    "components": "./src/assets/scripts"
-  },
   "imagesDir": "./src/assets/images/social-preview"
 }

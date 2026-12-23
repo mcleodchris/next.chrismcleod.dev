@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
 
 // Sequoia 0.5.7 can save the post hash and exit successfully even if a
@@ -44,7 +43,7 @@ export function checkSequoiaPublish(output) {
   return planned;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   const count = checkSequoiaPublish(readFileSync(process.argv[2], 'utf8'));
   console.log(`Verified ${count} Sequoia document and cover uploads.`);
 }

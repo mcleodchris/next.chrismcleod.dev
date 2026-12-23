@@ -47,11 +47,9 @@ export default function configureSite(config, {preview = false} = {}) {
   return {
     markdownTemplateEngine: 'njk',
     htmlTemplateEngine: 'njk',
-    dataTemplateEngine: 'njk',
     dir: {
       output: preview ? '.cache/design' : 'dist',
       input: 'src',
-      includes: '_includes',
       layouts: '_layouts'
     }
   };

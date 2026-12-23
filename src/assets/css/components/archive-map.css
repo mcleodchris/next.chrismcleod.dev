@@ -99,20 +99,21 @@
   border-radius: 2px;
   background: var(--empty);
 }
-.plot i[data-level='1'] {
-  background: var(--level1);
+/* The archive, its legend and the painting calendar share this scale. */
+:is(.map, .paintmap) [data-level='1'] {
+  background-color: #c6dd62;
 }
-.plot i[data-level='2'] {
-  background: var(--level2);
+:is(.map, .paintmap) [data-level='2'] {
+  background-color: #9cc648;
 }
-.plot i[data-level='3'] {
-  background: var(--level3);
+:is(.map, .paintmap) [data-level='3'] {
+  background-color: #53b386;
 }
-.plot i[data-level='4'] {
-  background: var(--level4);
+:is(.map, .paintmap) [data-level='4'] {
+  background-color: #19948a;
 }
-.plot i[data-level='5'] {
-  background: var(--level5);
+:is(.map, .paintmap) [data-level='5'] {
+  background-color: light-dark(#00656b, #138193);
 }
 .plot a:is(:hover, :focus-visible) {
   outline: 2px solid var(--ink);

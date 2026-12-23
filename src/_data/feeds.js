@@ -8,6 +8,8 @@ import meta from './meta.js';
 export default [
   {
     key: 'blog',
+    home: '/',
+    description: 'Longer pieces on software, the web and life in general.',
     name: 'Blog Posts',
     label: 'main blog feed',
     collection: 'posts',
@@ -15,15 +17,13 @@ export default [
     legacy: {
       url: '/feed.xml',
       limit: 24,
-      id: `${meta.url}/`,
-      title: meta.blog.name,
-      subtitle: meta.blog.description,
-      entryLink: 'permalink',
-      footer: false
+      title: meta.blog.name
     }
   },
   {
     key: 'bookmarks',
+    home: '/bookmarks/0/',
+    description: 'Interesting things I’ve found on other people’s sites.',
     name: 'Bookmarks',
     label: 'bookmarks feed',
     collection: 'allBookmarks',
@@ -31,12 +31,18 @@ export default [
     legacy: {
       url: '/bookmarks/feed.xml',
       limit: 24,
-      id: `${meta.url}/`,
       title: "Chris McLeod's bookmarks",
       subtitle: 'Links saved by Chris McLeod',
-      entryLink: 'bookmarkOf',
-      footer: true
+      linkToBookmark: true
     }
   },
-  { key: 'notes', name: 'Notes', label: 'notes feed', collection: 'allNotes', limit: 50 }
+  {
+    key: 'notes',
+    home: '/notes/',
+    description: 'Short updates and things I’m thinking about.',
+    name: 'Notes',
+    label: 'notes feed',
+    collection: 'allNotes',
+    limit: 50
+  }
 ];

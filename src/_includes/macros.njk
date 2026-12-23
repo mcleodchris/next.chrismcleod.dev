@@ -28,11 +28,11 @@
   {% endif %}
 {% endmacro %}
 
-{% macro rows(posts, current='', excerpt=false) %}
+{% macro rows(posts, listing=true, excerpt=false) %}
 <ol class="rows" role="list">
   {% for post in posts %}
-  <li{% if not current %} class="h-entry"{% endif %}>
-    <a {% if not current %}class="u-url" {% endif %}href="{{ post.url }}"{% if current == post.url %} aria-current="page"{% endif %}>
+  <li{% if listing %} class="h-entry"{% endif %}>
+    <a {% if listing %}class="u-url" {% endif %}href="{{ post.url }}">
       {{ stamp(post.date) }}
       <span><span class="p-name">{{ post.data.title | default("Note") | escape }}</span>
         {% if excerpt %}<span class="p-summary">{{ post.templateContent | opening(180) | escape }}</span>{% endif %}
@@ -103,7 +103,7 @@
         {% endfor %}
       </nav>
     </div>
-    <div class="legend"><span>One square per month</span><span>Fewer <i></i><i></i><i></i><i></i><i></i> More</span></div>
+    <div class="legend"><span>One square per month</span><span>Fewer {% for level in [1,2,3,4,5] %}<i data-level="{{ level }}"></i>{% endfor %} More</span></div>
     <div class="map-controls" hidden>
       <span class="map-range"></span>
       {% for direction in ['Earlier', 'Later'] %}

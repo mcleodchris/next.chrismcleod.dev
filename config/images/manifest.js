@@ -20,13 +20,7 @@ export const CANDIDATE_WIDTHS = [320, 570, 650, 820, 960, 1200];
 
 const MANIFEST_PATH = new URL('../../data/images.json', import.meta.url);
 
-export const isCdnImage = url => {
-  try {
-    return new URL(url).hostname.toLowerCase() === 'assets.chrismcleod.dev';
-  } catch {
-    return false;
-  }
-};
+export const isCdnImage = url => URL.parse(url)?.hostname.toLowerCase() === 'assets.chrismcleod.dev';
 
 /** Lower-cases the host and collapses repeated slashes; keeps path case and query, drops the hash. */
 export const normaliseUrl = url => {
@@ -37,10 +31,7 @@ export const normaliseUrl = url => {
 };
 
 /** The file name without folder or extension. */
-export const basenameOf = url => {
-  const { pathname } = new URL(url);
-  return path.posix.basename(pathname, path.posix.extname(pathname));
-};
+export const basenameOf = url => path.posix.parse(new URL(url).pathname).name;
 
 export const variantUrl = (originalUrl, width, format, entry) =>
   `${entry?.resizedBase ?? RESIZED_BASE}/${basenameOf(originalUrl)}-${width}.${format}`;

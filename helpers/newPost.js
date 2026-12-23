@@ -1,20 +1,5 @@
 #!/usr/bin/env node
 
-import { ask, createContentFile, generateFrontmatter, getDateString, parseTags } from './shared-utils.js';
-import { identity } from '../config/identity/index.js';
+import {promptForTitleAndTags, writeContent} from './shared-utils.js';
 
-async function main() {
-  const title = await ask({
-    message: 'Enter the post title:',
-    validate: input => input.trim() ? true : 'Title cannot be empty.'
-  });
-
-  const tags = await ask({
-    message: 'Enter comma-separated tags (optional):'
-  });
-
-  const filename = identity('post', title).fileName(getDateString());
-  createContentFile('posts', filename, generateFrontmatter({ title, tags: parseTags(tags) }));
-}
-
-main();
+writeContent('post', await promptForTitleAndTags('post'));

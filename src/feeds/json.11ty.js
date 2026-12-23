@@ -1,45 +1,54 @@
-import { absoluteUrl } from '@11ty/eleventy-plugin-rss';
+import {absoluteUrl} from '@11ty/eleventy-plugin-rss';
+import {SYSTEM_TAGS} from '../../config/collections/index.js';
+import {makeTootText, makeBlueskyText} from '../../config/filters/posse.js';
+
+// 'bookmark' has always been kept in feed tags.
+const excludedTags = new Set([
+  ...SYSTEM_TAGS,
+  'bookmarks',
+  'feed',
+  'personal',
+  'site-meta'
+]);
+excludedTags.delete('bookmark');
 
 /** The JSON Feed (https://jsonfeed.org/version/1.1) for each entry in `feeds`. */
 export default class JsonFeed {
   data() {
     return {
-      pagination: { data: 'feeds', size: 1, alias: 'feed' },
-      permalink: data => `/follow/${data.feed.key}/feed.json`,
-      eleventyExcludeFromCollections: true,
-      excludeFromSitemap: true
+      pagination: {data: 'feeds', size: 1, alias: 'feed'},
+      permalink: data => `/follow/${data.feed.key}/feed.json`
     };
   }
 
-  render({ feed, meta, collections, page, designPreview }) {
-    const items = collections[feed.collection].slice(0, feed.limit).map(post => {
-      const tags = this.filterTagsFromFeeds(post.data.tags);
-      const isBookmark = post.data.layout === 'bookmark';
+  render({feed, meta, collections, page, designPreview}) {
+    const entries = collections[feed.collection].slice(0, feed.limit);
+    const items = entries.map(({data, url, date, templateContent}) => {
+      const {layout, title, bookmarkOf} = data;
+      const tags = data.tags.filter(tag => !excludedTags.has(tag));
+      const permalink = url?.replace('/index.html', '/') ?? '';
       const posse = {
-        externalLink: isBookmark,
-        layout: post.data.layout,
-        type: post.data.type,
-        title: post.data.title,
-        author: post.data.author,
-        bookmark: post.data.bookmarkOf,
-        content: post.templateContent,
-        permalink: this.stripIndex(post.url)
+        layout,
+        title,
+        bookmark: bookmarkOf,
+        content: templateContent,
+        permalink
       };
       return {
-        id: post.url ?? '',
-        title: post.data.title ?? '',
-        url: absoluteUrl(this.stripIndex(post.url), meta.url),
-        content_html: post.templateContent,
-        summary: post.data.excerpt ?? '',
-        image: post.data.image ? this.url(post.data.image) : '',
-        ...(isBookmark && { external_url: this.url(post.data.bookmarkOf ?? '') }),
+        id: url ?? '',
+        title: title ?? '',
+        url: absoluteUrl(permalink, meta.url),
+        content_html: templateContent,
+        summary: data.excerpt ?? '',
+        image: data.image ? this.url(data.image) : '',
+        ...(layout === 'bookmark' && {external_url: this.url(bookmarkOf ?? '')}),
         _posse: {
-          masto_text: this.makeTootText(posse),
-          bsky_text: this.makeBlueskyText(posse),
+          masto_text: makeTootText(posse),
+          bsky_text: makeBlueskyText(posse),
           tags,
-          opengraph: this.socialImageUrl(this.previewCard(feed.key === 'blog' && post.data.title))
+          opengraph: this.coverUrl(feed.key === 'blog' && title)
         },
-        date_published: this.toIsoString(post.date),
+        date_published: date.toISOString(),
         tags
       };
     });
@@ -53,7 +62,13 @@ export default class JsonFeed {
         description: meta.siteDescription,
         home_page_url: meta.url,
         feed_url: absoluteUrl(page.url, meta.url),
-        authors: [{ name: meta.author, url: meta.url, avatar: designPreview ? undefined : meta.indieweb.avatar }],
+        authors: [
+          {
+            name: meta.author,
+            url: meta.url,
+            avatar: designPreview ? undefined : meta.indieweb.avatar
+          }
+        ],
         items
       },
       null,

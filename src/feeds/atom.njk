@@ -1,18 +1,48 @@
+---js
+{
+  pagination: {
+    data: 'feeds', size: 1, alias: 'feed',
+    before: feeds => feeds.flatMap(({legacy, ...feed}) =>
+      legacy ? [feed, {...feed, legacy}] : [feed]
+    )
+  },
+  permalink: ({feed}) => feed.legacy?.url ?? `/follow/${feed.key}/feed.atom`
+}
 ---
-pagination:
-  data: feeds
-  size: 1
-  alias: feed
-permalink: /follow/{{ feed.key }}/feed.atom
-eleventyExcludeFromCollections: true
-excludeFromSitemap: true
----
+{%- set legacy = feed.legacy -%}
 {%- set selfUrl = page.url | absoluteUrl(meta.url) -%}
-{%- set feedTitle = meta.blog.name + ' — ' + feed.name + ' — Atom Feed' -%}
-{%- set feedSubtitle = meta.blog.description -%}
-{%- set feedId = selfUrl -%}
-{%- set homeUrl = meta.url -%}
-{%- set items = collections[feed.collection].slice(0, feed.limit) -%}
-{%- set entryLink = 'permalink' -%}
-{%- set footer = false -%}
-{% include "feeds/atom-body.njk" %}
+{%- set homeUrl = meta.url + '/' if legacy else meta.url -%}
+{%- set items = collections[feed.collection].slice(0, legacy.limit or feed.limit) -%}
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:base="{{ homeUrl }}">
+  <title>{{ legacy.title or (meta.blog.name + ' — ' + feed.name + ' — Atom Feed') }}</title>
+  <subtitle>{{ legacy.subtitle or meta.blog.description }}</subtitle>
+  <link href="{{ selfUrl }}" rel="self" />
+  <link href="{{ homeUrl }}" />
+  <updated>{{ items | getNewestCollectionItemDate | dateToRfc3339 }}</updated>
+  <id>{{ homeUrl if legacy else selfUrl }}</id>
+  <author>
+    <name>{{ meta.author }}</name>
+    <email>{{ meta.authorEmail }}</email>
+  </author>
+  {%- for post in items %}
+  {%- set absolutePostUrl = post.url | absoluteUrl(meta.url) %}
+  <entry>
+    <title>{{ post.data.title }}</title>
+    <link href="{% if legacy.linkToBookmark %}{{ post.data.bookmarkOf | url }}{% else %}{{ absolutePostUrl }}{% endif %}"/>
+    <updated>{{ post.date | dateToRfc3339 }}</updated>
+    <id>{{ absolutePostUrl }}</id>
+    <content xml:lang="{{ meta.lang }}" type="html">
+      {%- if legacy.linkToBookmark -%}
+      {%- if post.templateContent -%}
+        {{ post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) }}
+        &lt;hr&gt;
+      {% endif -%}
+        &lt;p&gt;{{ post.data.feedFooter | md | htmlToAbsoluteUrls(absolutePostUrl) }}&lt;/p&gt;
+      {%- else -%}
+      {{ post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) }}
+      {%- endif -%}
+    </content>
+  </entry>
+  {%- endfor %}
+</feed>

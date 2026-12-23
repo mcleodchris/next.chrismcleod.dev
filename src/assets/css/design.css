@@ -1,6 +1,3 @@
-@import './global/fonts.css';
-@import './global/latin.css';
-@import './components/sequoia.css';
 @import './components/lightbox.css';
 @import './components/archive-map.css';
 
@@ -37,6 +34,25 @@
   --mono: Duo, var(--system-mono);
   --code: CascadiaCode, var(--mono);
   --outset: min(1.2rem, 3vw);
+  --paper: light-dark(#fbfcfd, #19191a);
+  --ink: light-dark(#132820, #f5f4ef);
+  --body: light-dark(#303a32, #e0dfdb);
+  --muted: light-dark(#555f55, #bababc);
+  --rule: light-dark(#cbd1c5, #414144);
+  --wash: light-dark(#f1f3ea, #242426);
+  --accent: light-dark(#00686f, #80d9d9);
+  --active: light-dark(#546600, #c6dd62);
+  --green: light-dark(#547400, #c1e964);
+  /* The lighter lime is for large titles only. */
+  --title-green: light-dark(#709b00, var(--green));
+  --cyan: light-dark(#006d90, #58d7ff);
+  --orange: light-dark(#ac4302, #ffa258);
+  --sky: light-dark(#e0f5fa, #1c2c34);
+  --peach: light-dark(#ffefd1, #36271e);
+  --meadow: light-dark(#f0f7d9, #2a311d);
+  --highlight: #cef367;
+  --on-highlight: #1a3005;
+  --empty: light-dark(#e3e7dc, #363639);
 }
 :root[data-type='serif'] {
   --text:
@@ -62,33 +78,6 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-}
-:root {
-  --paper: light-dark(#fbfcfd, #19191a);
-  --ink: light-dark(#132820, #f5f4ef);
-  --body: light-dark(#303a32, #e0dfdb);
-  --muted: light-dark(#555f55, #bababc);
-  --rule: light-dark(#cbd1c5, #414144);
-  --wash: light-dark(#f1f3ea, #242426);
-  --accent: light-dark(#00686f, #80d9d9);
-  --active: light-dark(#546600, #c6dd62);
-  --green: light-dark(#547400, #c1e964);
-  /* The lighter lime is for large titles only. */
-  --title-green: light-dark(#709b00, var(--green));
-  --cyan: light-dark(#006d90, #58d7ff);
-  --orange: light-dark(#ac4302, #ffa258);
-  --sky: light-dark(#e0f5fa, #1c2c34);
-  --peach: light-dark(#ffefd1, #36271e);
-  --meadow: light-dark(#f0f7d9, #2a311d);
-  --mark: light-dark(#dbf59b, #3b4c17);
-  --highlight: #cef367;
-  --on-highlight: #1a3005;
-  --empty: light-dark(#e3e7dc, #363639);
-  --level1: #c6dd62;
-  --level2: #9cc648;
-  --level3: #53b386;
-  --level4: #19948a;
-  --level5: light-dark(#00656b, #138193);
 }
 * {
   box-sizing: border-box;
@@ -119,14 +108,14 @@ main {
   margin: 0;
 }
 [role='list'],
-.pagination {
+.history ol {
   padding: 0;
   list-style: none;
 }
 h1,
 h2,
 h3 {
-  font: 600 1.08em/1.13 var(--display);
+  font: 600 1.95rem/1.13 var(--display);
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -145,10 +134,6 @@ h2 {
   color: var(--cyan);
   font-size: 1.55rem;
   line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-h3 {
-  font-size: 1.95rem;
 }
 a {
   color: var(--accent);
@@ -199,9 +184,13 @@ input {
 /* The small landscape is the middle of the original Pixel Meadow wordmark. */
 .mast,
 .tools,
+.tools a,
+.reader button,
+.reader fieldset label,
 .dateline,
 .map-links,
 .line,
+.recent h2,
 .colophon,
 .colophon nav,
 .archive-head,
@@ -229,6 +218,9 @@ input {
   display: block;
   width: 100%;
   height: auto;
+}
+.tools {
+  anchor-name: --tools;
 }
 .tools,
 .archive-head nav {
@@ -277,11 +269,10 @@ input {
   text-decoration: underline;
 }
 .tools a {
-  display: flex;
-  align-items: center;
   min-height: 2.5rem;
 }
-.subscribe {
+.subscribe,
+.reader button {
   gap: 0.4em;
 }
 .subscribe svg {
@@ -325,19 +316,21 @@ input {
 }
 .colophon nav {
   flex-wrap: wrap;
-  gap: 0.5rem 1.4rem;
+  gap: 0.65rem 1rem;
+}
+.colophon {
+  justify-content: space-between;
+  font-size: 0.8rem;
 }
 .index-foot span {
   margin-right: auto;
 }
-.tools {
-  anchor-name: --tools;
+.reader button,
+.reader select,
+.reader fieldset label {
+  min-height: 2.75rem;
 }
 .reader button {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  min-height: 2.75rem;
   padding: 0;
   border: none;
   letter-spacing: inherit;
@@ -376,7 +369,6 @@ input {
 .reader select {
   display: block;
   width: 100%;
-  min-height: 2.75rem;
   margin-top: 0.35rem;
   border-color: var(--muted);
   font-weight: 400;
@@ -395,10 +387,7 @@ input {
   padding: 0;
 }
 .reader fieldset label {
-  display: flex;
-  align-items: center;
   gap: 0.35em;
-  min-height: 2.75rem;
   font-weight: 400;
   cursor: pointer;
 }
@@ -409,13 +398,6 @@ input {
   padding: 0;
   accent-color: var(--accent);
 }
-.colophon {
-  justify-content: space-between;
-  font-size: 0.8rem;
-}
-.colophon nav {
-  gap: 0.65rem 1rem;
-}
 .front {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
@@ -423,7 +405,6 @@ input {
   row-gap: 3.25rem;
 }
 .dateline,
-.eyebrow,
 time,
 .counts,
 .map-range,
@@ -481,7 +462,8 @@ a[rel='bookmark'] time {
   scroll-margin-top: 2rem;
   align-self: start;
 }
-.shelf section + section {
+.shelf section + section,
+.paths section + section {
   margin-top: 3.5rem;
 }
 .shelf p {
@@ -492,10 +474,10 @@ a[rel='bookmark'] time {
 .map-links a {
   font: 600 0.97rem/1.5 var(--text);
   letter-spacing: -0.015em;
-  text-decoration: none;
   color: var(--accent);
 }
 .more {
+  text-decoration: none;
   display: inline-flex;
   gap: 0.5em;
   align-items: center;
@@ -520,8 +502,6 @@ h2 a span {
   text-decoration: underline;
 }
 .recent h2 {
-  display: flex;
-  align-items: center;
   gap: 0.75rem;
   min-height: 4rem;
   font-size: clamp(1.3rem, 2.05vw, 1.55rem);
@@ -589,7 +569,6 @@ h2 a span {
 .legend i {
   width: 0.7rem;
   height: 0.7rem;
-  background: var(--level1);
   border-radius: 1px;
 }
 .legend i:first-child {
@@ -597,16 +576,6 @@ h2 a span {
 }
 .legend i:last-child {
   margin-right: 0.35rem;
-  background: var(--level5);
-}
-.legend i:nth-child(2) {
-  background: var(--level2);
-}
-.legend i:nth-child(3) {
-  background: var(--level3);
-}
-.legend i:nth-child(4) {
-  background: var(--level4);
 }
 
 /* The archive has three linked lists. Without script the same lists stay open. */
@@ -685,13 +654,6 @@ h2 a span {
   font: 560 1.28rem/1.25 var(--display);
   letter-spacing: -0.015em;
 }
-.rows a[aria-current] {
-  background: var(--mark);
-}
-.rows a[aria-current] .p-name::after {
-  content: ' (here)';
-  font: 0.85rem var(--mono);
-}
 .index-foot {
   margin-top: 3rem;
 }
@@ -710,9 +672,6 @@ h2 + .eyebrow,
 .paths {
   max-width: 48rem;
 }
-.paths section + section {
-  margin-top: 3.5rem;
-}
 .paths section:target h2 {
   text-decoration: underline;
   text-decoration-color: var(--leaf);
@@ -725,11 +684,13 @@ h2 + .eyebrow,
   gap: 1.25rem;
   margin: 2rem 0;
 }
-.pagination a {
+.pagination a,
+.path-top a {
   text-decoration: underline;
   color: var(--accent);
 }
-.pagination a[aria-current] {
+.pagination a[aria-current],
+.path-links a[aria-current] {
   color: var(--ink);
   font-weight: 700;
   text-decoration: none;
@@ -759,11 +720,11 @@ h2 + .eyebrow,
 }
 .tags,
 .post footer {
-  display: flex;
   gap: 0.6rem 1rem;
   flex-wrap: wrap;
 }
 .tags {
+  display: flex;
   margin-bottom: 2.1rem;
 }
 .tags .p-category::before {
@@ -798,13 +759,11 @@ h2 + .eyebrow,
 .prose h2 {
   font-size: 1.65rem;
 }
-.prose h3,
-.prose h4 {
+.prose :is(h3, h4) {
   font-size: 1.32rem;
   color: var(--orange);
 }
-.prose ul,
-.prose ol {
+.prose :is(ul, ol) {
   padding-inline-start: 1.4em;
 }
 .prose ul {
@@ -1005,9 +964,7 @@ th {
   margin-bottom: 1.65rem;
 }
 .path-top a {
-  color: var(--accent);
   font-weight: 600;
-  text-decoration: underline;
 }
 .path-links {
   margin-top: 1.1rem;
@@ -1016,7 +973,8 @@ th {
   margin: 0;
   text-decoration: underline;
 }
-.path-links summary {
+.path-links summary,
+.also summary {
   cursor: pointer;
   color: var(--accent);
   text-decoration: underline;
@@ -1039,11 +997,6 @@ th {
 .path-links li a {
   display: block;
   line-height: 1.35;
-}
-.path-links a[aria-current] {
-  color: var(--ink);
-  font-weight: 700;
-  text-decoration: none;
 }
 .path-links a[aria-current]::after {
   content: ' (here)';
@@ -1367,10 +1320,6 @@ th {
 }
 .history p {
   font: 1.16rem/1.55 var(--text);
-}
-.history ol {
-  padding: 0;
-  list-style: none;
 }
 .history li {
   padding: 0.75rem 0;
