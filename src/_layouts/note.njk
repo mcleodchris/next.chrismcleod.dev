@@ -7,7 +7,7 @@ permalink: "/notes/{{ date | noteSlug }}/index.html"
 {% from "macros.njk" import stamp, noteLink %}
 {% from "partials/note-copies.njk" import noteCopies %}
 <article class="post h-entry" data-pagefind-body>
-  <h1>Note</h1>
+  <h1 data-pagefind-meta="title[aria-label]" aria-label="{{ title | escape }}">Note</h1>
   <div class="dateline">
     <a href="{{ page.url }}" class="u-url">{{ stamp(page.date,'D MMMM YYYY [at] h:mma') }}</a>
     <span class="p-author h-card"><a class="p-name u-url" href="/">{{ meta.author }}</a></span>
