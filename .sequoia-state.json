@@ -3421,6 +3421,16 @@
       "atUri": "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3n5kuzwes6s2g",
       "lastPublished": "2026-12-26T10:17:34.506Z",
       "slug": "looking-for-a-designer"
+    },
+    "src/posts/2026-12-26-rolling-back-to-2005.md": {
+      "contentHash": "0dd7fe454aa4849c5e9d6694253489c485094987dd9fde15689cab25ec8beb81",
+      "atUri": "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3n5l5siheus2g",
+      "lastPublished": "2026-12-26T12:54:29.069Z",
+      "slug": "rolling-back-to-2005",
+      "bskyPostRef": {
+        "uri": "at://did:plc:fcewtyqycu5qlt26tnbnan6h/app.bsky.feed.post/3n5l5silnls2g",
+        "cid": "bafyreift4kwmfs7kusycj3ztlduhhg2r64bgx5hbjjzuyaroqrfvbpdfim"
+      }
     }
   },
   "publication": {
