@@ -549,6 +549,8 @@ test('deployment requires a seeded site, the saved revision and public verificat
   assert.match(verify.run, /node helpers\/check-deployment.js\s+node helpers\/publish-site.js --ready/);
   assert.deepEqual(mage.env, {MAGE_API_TOKEN: '${{ secrets.MAGE_API_TOKEN }}'});
   assert.match(mage.run, /for endpoint in notes\/webhook blog\/webhook/);
+  assert.match(mage.run, /--retry 3\b[\s\S]*--output "\$response"/);
   assert.match(mage.run, /--json '\{"mode":"publish"\}' "https:\/\/mage\.chrismcleod\.dev\/\$endpoint"/);
+  assert.match(mage.run, /\|\|\s+! jq -e .* "\$response"/);
   assert.equal(mage.if, upload.if + " && steps.verify.outcome == 'success' && steps.verify.outputs.ready == 'true'");
 });
