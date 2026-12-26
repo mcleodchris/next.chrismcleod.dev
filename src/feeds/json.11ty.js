@@ -50,7 +50,7 @@ export default class JsonFeed {
           masto_text: makeTootText(posse),
           bsky_text: makeBlueskyText(posse),
           tags,
-          opengraph: this.coverUrl(feed.key === 'blog' && title)
+          ...(feed.key === 'blog' && {opengraph: this.coverUrl(title)})
         },
         date_published: date.toISOString(),
         tags

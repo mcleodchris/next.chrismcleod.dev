@@ -283,6 +283,11 @@ for (const [i, post] of posts.entries()) {
   assert.equal(doc('article.h-entry header a.u-url[rel=bookmark]').attr('href'), path);
   assert.equal(doc('article.h-entry h1.p-name').text(), post.title);
   assert.equal(doc('article.h-entry > .e-content').length, 1);
+  assert.deepEqual(
+    hrefs(doc('article.h-entry > a[hidden][href^="https://brid.gy/publish/"]')),
+    ['https://brid.gy/publish/mastodon'],
+    path
+  );
   // Blank lines in a Markdown include can add stray paragraphs to the gallery grid.
   for (const item of doc('.prose .gallery > *')) {
     assert.equal(item.name, 'figure', path);
@@ -466,10 +471,11 @@ assert.equal(subscriptions('.feed-controls').length, feeds.length);
 for (const key of ['blog', 'bookmarks', 'notes']) {
   const json = JSON.parse(read('/follow/' + key + '/feed.json'));
   for (const item of json.items) {
-    assert.equal(
-      new URL(item._posse.opengraph).href,
-      key === 'blog' ? cardUrls.get(new URL(item.url).href) : fallback
-    );
+    if (key === 'blog') {
+      assert.equal(new URL(item._posse.opengraph).href, cardUrls.get(new URL(item.url).href));
+    } else {
+      assert.equal(item._posse.opengraph, undefined, item.url);
+    }
   }
   const section = subscriptions('.feeds #' + key);
   const rss = `${feedOrigin}/follow/${key}/feed.rss`;

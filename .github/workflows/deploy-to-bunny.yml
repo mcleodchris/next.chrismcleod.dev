@@ -131,15 +131,26 @@ jobs:
         run: |
           node helpers/check-deployment.js
           node helpers/publish-site.js --ready
-      # Mage also retries pending deliveries on deployments with no new notes.
-      - name: Cross-post notes via Mage
+      # Retry both feeds even on unchanged deployments or when one webhook fails.
+      - name: Cross-post notes and blog posts via Mage
         if: steps.release.outputs.ready == 'true' && steps.verify.outcome == 'success' && steps.verify.outputs.ready == 'true'
         env:
           MAGE_API_TOKEN: ${{ secrets.MAGE_API_TOKEN }}
         run: |
-          set -o pipefail
-          curl --fail-with-body --silent --show-error \
-            --connect-timeout 10 --max-time 180 --retry 3 --retry-max-time 600 \
-            -H "Authorization: Bearer ${MAGE_API_TOKEN:?}" \
-            --json '{"mode":"publish"}' https://mage.chrismcleod.dev/notes/webhook |
-            jq -e 'select(.mode == "publish" and .initialized == true and (.actions | type == "array"))'
+          # curl can discard failed attempts in an output file, but not in a pipe.
+          responses=$(mktemp -d)
+          trap 'rm -rf "$responses"' EXIT
+          failed=0
+          for endpoint in notes/webhook blog/webhook; do
+            response="$responses/${endpoint%/*}.json"
+            if ! curl --fail-with-body --silent --show-error \
+              --connect-timeout 10 --max-time 180 --retry 3 --retry-max-time 600 \
+              --output "$response" \
+              -H "Authorization: Bearer ${MAGE_API_TOKEN:?}" \
+              --json '{"mode":"publish"}' "https://mage.chrismcleod.dev/$endpoint" ||
+              ! jq -e 'select(.mode == "publish" and .initialized == true and (.actions | type == "array"))' "$response"; then
+              echo "::error::Mage $endpoint failed"
+              failed=1
+            fi
+          done
+          exit "$failed"

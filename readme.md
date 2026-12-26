@@ -132,13 +132,19 @@ The search page renders the Pagefind UI without autofocus so the engine and inde
 
 The first cover refresh can update the entire Post archive at existing addresses. Review the dry run in a disposable checkout before deployment. Use `npm run sequoia:preview` so the preview uses the same [AT Protocol text conversion](docs/publishing.md#post-text-on-at-protocol) as deployment. Keep Sequoia pinned at 0.5.7 while the [log checks](helpers/check-sequoia-publish.js) depend on that version.
 
+### Cross-posting blog posts
+
+**Deploy Mage first.** Before enabling the website change, follow [Mage’s first-run instructions](https://github.com/mcleodchris/mage.chrismcleod.dev/blob/develop/README.md#safe-first-run) for `/blog/webhook`. Preview with `dry-run`, call `initialize` once and check that another dry run shows no deliveries. This records existing Posts without sharing them. Leave the Notes baseline alone.
+
+After public verification passes for the current `develop` revision, CI calls both Mage webhooks in `publish` mode using `MAGE_API_TOKEN`. Mage reads [the blog feed](https://chrismcleod.dev/follow/blog/feed.json) and sends new Post URLs to Mastodon through Bridgy. Sequoia continues to handle Bluesky for Posts.
+
+Both webhooks run even on unchanged deployments and Paintslam updates. If one fails, CI tries the other and reports the failure. The site is already live. Check the deployment log and let the next deployment retry outstanding deliveries.
+
 ### Cross-posting notes
 
-After public verification passes for the current `develop` revision, including unchanged deployments and Paintslam updates, the workflow calls Mage’s `/notes/webhook` in `publish` mode. It reuses the `MAGE_API_TOKEN` secret from the sync steps. Mage reads the public notes feed and tracks delivery to Mastodon and Bluesky separately.
+Mage’s `/notes/webhook` reads the public notes feed and tracks delivery to Mastodon and Bluesky separately.
 
 The **next deployment** fetches the resulting links once from Mage’s authenticated `GET /notes/syndication`. The expected JSON array has one row per confirmed copy with `url` (the canonical note URL), `destination` (`mastodon` or `bluesky`) and `syndicationUrl` (the public social post URL). Only links to the matching account are accepted. A missing endpoint or invalid response leaves the snapshot intact. The sync merges copies by note path and network, so an omitted row does not remove an existing link. To retire a link, remove it from Mage and the committed snapshot.
-
-If this step fails, the website is already live. Check the deployment log and let the next deployment retry outstanding deliveries. To preview pending deliveries, use [Mage’s dry run](https://github.com/mcleodchris/mage.chrismcleod.dev/blob/develop/README.md#safe-first-run). Keep the original baseline so historical notes stay excluded.
 
 ## Configuration outside this repository
 
