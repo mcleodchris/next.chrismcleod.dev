@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr35zsk2p"
 ogImage: the-ipad-mini-is-the-ipod-mini-all-over-again-preview.jpeg
+ogImageVersion: cb9b3d124bf77eed
 ---
 
 Things said about the iPod Mini:

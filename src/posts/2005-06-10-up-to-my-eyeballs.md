@@ -7,6 +7,9 @@ tags:
   - work
   - design
   - personal
+ogImage: up-to-my-eyeballs-preview.jpeg
+ogImageVersion: 7732136ace8d8550
+atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3n5kuzw3xxk2g"
 ---
 
 The reaction to last months redesign has been mostly positive - to which I thank you all. It is amazing the opportunities that having a “nice website” can bring. Since the launch, I’ve had a number of offers thrown my way, which I am obviously very happy about. These have included (but not limited to)

@@ -9,6 +9,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqutr5k2p"
 ogImage: apple-airpods-the-right-way-to-pop-them-out-of-the-case-preview.jpeg
+ogImageVersion: 15b07758bbefe2a5
 ---
 
 {% youtube "S3RNqcc0xWw", "" %}

@@ -6,6 +6,7 @@ tags:
   - miscellaneous
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqqb2ss2p"
 ogImage: goodnight-sweet-prince-preview.jpeg
+ogImageVersion: cbf2df62d3a529e2
 ---
 
 ![alt temporarily text not available](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/img_0836.jpg)

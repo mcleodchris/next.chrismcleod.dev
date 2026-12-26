@@ -8,6 +8,7 @@ tags:
   - miniatures
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqp7hmk2p"
 ogImage: whatever-this-miniature-is-i-want-it-and-more-like-it-preview.jpeg
+ogImageVersion: f924cb192c105b04
 ---
 
 I don't know what this is, beyond a "[Spindle Drone](https://www.warhammer-community.com/2018/10/31/31st-oct-the-hunt-for-the-blackstone-fortress-3-the-fortressgw-homepage-post-1/)" from the upcoming [Warhammer Quest: Blackstone Fortress game](https://www.warhammer-community.com/2018/10/29/29th-oct-the-hunt-for-the-blackstone-fortress-1-the-precipicegw-homepage-post-1/), but it sure has got me interested and excited to find out more! In 25 years, I can't recall ever before seeing or reading about anything like it in the _Warhammer 40,000_ lore.

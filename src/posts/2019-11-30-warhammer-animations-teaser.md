@@ -7,6 +7,7 @@ tags:
   - media
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqlapxc2p"
 ogImage: warhammer-animations-teaser-preview.jpeg
+ogImageVersion: 8f2de5b10c0f5480
 ---
 
 {% youtube "OT1ye8LabGs", "Warhammer Animations Teaser" %}

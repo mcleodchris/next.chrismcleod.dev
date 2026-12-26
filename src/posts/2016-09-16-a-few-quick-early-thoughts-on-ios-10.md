@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqvclr22p"
 ogImage: a-few-quick-early-thoughts-on-ios-10-preview.jpeg
+ogImageVersion: 07a76cd5ede11a42
 ---
 
 ### Lock Screen

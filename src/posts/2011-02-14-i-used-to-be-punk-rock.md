@@ -7,6 +7,7 @@ tags:
   - image
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr4eszc2p"
 ogImage: i-used-to-be-punk-rock-preview.jpeg
+ogImageVersion: 256e9ec3137495c6
 ---
 
 ![I Used to Punk Rock (and Other Lies) book cover](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/2012/08/tumblr_m8xnwwhu8l1qz6f9yo1_r1_500.jpg)

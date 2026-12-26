@@ -7,6 +7,7 @@ tags:
   - browsers
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyra5q5s2p"
 ogImage: mozilla-on-the-up-preview.jpeg
+ogImageVersion: 7ec91eb078d56e52
 ---
 
 Microsoft’s Internet Explorer is the dominant web browser out there. There’s no denying it. However, it would appear that its grip on the top spot is slowly – but surely – loosening.

@@ -10,6 +10,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqo46pk2p"
 ogImage: why-isnt-the-internet-more-fun-and-weird-preview.jpeg
+ogImageVersion: 059482179d438a79
 ---
 
 [Why isn't the internet more fun and weird?](https://jarredsumner.com/codeblog/) by [Jarred Sumner](https://jarredsumner.com/)

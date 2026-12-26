@@ -7,6 +7,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqwctyc2p"
 ogImage: crochet-loki-is-the-cutest-preview.jpeg
+ogImageVersion: 18a627bcce40364c
 ---
 
 ![Crochet Loki](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/2015/03/img_2239.jpg)

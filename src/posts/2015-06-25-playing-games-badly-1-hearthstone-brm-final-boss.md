@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqvmpy22p"
 ogImage: playing-games-badly-1-hearthstone-brm-final-boss-preview.jpeg
+ogImageVersion: fab63ef62c1b3726
 ---
 
 In which I play the final boss fight of Hearthstone's Black Rock Mountain expansion. Badly.

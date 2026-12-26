@@ -9,6 +9,7 @@ tags:
   - nostalgia
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr74ufk2p"
 ogImage: more-than-meets-the-eye-preview.jpeg
+ogImageVersion: b5ea9b146047f094
 ---
 
 I’ve been fascinated by the Transformers – the “Robots in Disguise” – since I was a young’un. There’s just something about giant robots that transform into everyday vehicles and objects that is plain _cool_!

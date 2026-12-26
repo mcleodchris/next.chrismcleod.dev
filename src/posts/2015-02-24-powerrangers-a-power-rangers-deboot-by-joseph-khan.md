@@ -10,6 +10,7 @@ archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqwhle22p"
 ogImage: power-rangers-a-power-rangers-deboot-by-joseph-khan-preview.jpeg
 redirectFrom: ['/blog/power/rangers-a-power-rangers-deboot-by-joseph-khan/']
+ogImageVersion: 47e390dda276b26c
 ---
 
 {% youtube "vw5vcUPyL90", "" %}

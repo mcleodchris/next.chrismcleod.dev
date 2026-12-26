@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqyegmk2p"
 ogImage: reading-list-links-13th-november-preview.jpeg
+ogImageVersion: 9d7ac9385b3627ab
 ---
 
 _The Reading List is a round-up of interesting blog posts and articles I’ve recently read, curated and posted every couple of days._

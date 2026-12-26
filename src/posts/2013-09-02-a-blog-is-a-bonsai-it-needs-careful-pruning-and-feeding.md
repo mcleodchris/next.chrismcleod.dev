@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr24re22p"
 ogImage: a-blog-is-a-bonsai-it-needs-careful-pruning-and-feeding-preview.jpeg
+ogImageVersion: 8ef31786ac9f467f
 ---
 
 I've spent some time this weekend making doing some much-needed housekeeping here, in order to keep it tidy and in a healthy state.

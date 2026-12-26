@@ -6,6 +6,7 @@ tags:
   - web-design
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr7l6fs2p"
 ogImage: better-web-badges-preview.jpeg
+ogImageVersion: 260e0cf87d13b501
 ---
 
 [Malarkey](http://www.stuffandnonsense.co.uk/archives/wearing_badges_is_not_enough.html) has just posted a fine summery of the pitfall of the various "badges" that currently litter a lot of "standards compliant" websites. You know the ones - they point to the various validators.

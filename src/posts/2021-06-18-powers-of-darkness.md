@@ -6,6 +6,7 @@ tags:
 redirectFrom: ['/2021/06/18/powers-of-darkness/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqj7f522p"
 ogImage: powers-of-darkness-preview.jpeg
+ogImageVersion: b67bfb4470f2a5dc
 ---
 
 ![Powers of Darkness front cover](https://assets.chrismcleod.dev/chrismcleod.dev/images/img_0513.jpg)

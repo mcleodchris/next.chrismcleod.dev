@@ -8,6 +8,7 @@ tags:
   - star-wars
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr6oz222p"
 ogImage: the-circle-is-complete-preview.jpeg
+ogImageVersion: fc5ae6a62b37dc8f
 ---
 
 Last night I finally went to see _Star Wars, Episode III: Revenge of the Sith_. The place was packed, but I managed to grab one of the few remaining seats with a decent view. It was also hot – the guy in the Wookie costume, 3 rows back must’ve been sweating his arse off. Despite the warnings that Episode 3 wasn’t suitable for younger viewers, there were a lot of young kids in the audience.

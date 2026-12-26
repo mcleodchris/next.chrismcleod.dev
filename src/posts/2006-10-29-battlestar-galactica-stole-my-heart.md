@@ -7,6 +7,7 @@ tags:
   - tv
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr57ijs2p"
 ogImage: battlestar-galactica-stole-my-heart-preview.jpeg
+ogImageVersion: c4e21dfcdc22ac5c
 ---
 
 Seriously.

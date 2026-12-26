@@ -8,6 +8,7 @@ tags:
   - rant
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqwxmzk2p"
 ogImage: good-job-microsoft-preview.jpeg
+ogImageVersion: 8c6be36f3f2d60c4
 ---
 
 ![Silverlight Upgrade Warning](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/2015/01/silverlight-upgrade-warning.png)

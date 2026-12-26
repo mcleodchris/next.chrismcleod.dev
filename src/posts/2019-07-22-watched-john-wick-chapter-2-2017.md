@@ -7,6 +7,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqm7t322p"
 ogImage: 📺-watched-john-wick-chapter-2-2017-preview.jpeg
+ogImageVersion: 0edf45a878a20aaa
 ---
 
 ![John Wick: Chapter 2 movie poster](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/2019/07/JohnWick_Chapter2_Poster.jpg)

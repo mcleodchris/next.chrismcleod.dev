@@ -6,6 +6,7 @@ tags:
   - typography
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqwg6gk2p"
 ogImage: sans-bullshit-sans-preview.jpeg
+ogImageVersion: acb7de7943bdda11
 ---
 
 ![sans bullshit sans type sample](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/2015/02/sansbullshitsans.png)

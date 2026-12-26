@@ -4,6 +4,7 @@ date: 2018-08-23
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqreohk2p"
 ogImage: copyright-filter-filters-warning-about-copyright-filters-preview.jpeg
+ogImageVersion: 74ac52e16217a5ee
 ---
 
 An automated copyright filter wrongly had Google de-index a blog post written by an EU parlimentarian, which warned against the use of automated copyright filters and the impending Article 13 copyright directive.

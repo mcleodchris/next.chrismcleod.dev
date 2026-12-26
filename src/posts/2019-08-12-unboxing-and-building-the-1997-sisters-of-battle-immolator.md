@@ -82,6 +82,7 @@ gallery:
     caption: ''
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqlxfk22p"
 ogImage: unboxing-and-building-the-1997-sisters-of-battle-immolator-preview.jpeg
+ogImageVersion: 724d484101724880
 ---
 
 _Editor's Note: All images have been moved to a single gallery at the end of the post_

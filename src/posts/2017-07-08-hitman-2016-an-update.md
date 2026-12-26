@@ -7,6 +7,7 @@ tags:
   - hitman
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqtqsyc2p"
 ogImage: hitman-2016-an-update-preview.jpeg
+ogImageVersion: 55b6a6b93d63b1d8
 ---
 
 I'm having a \_lot\_ of fun in Hitman. I'd go so far to say it's surpassed \_Hitman 2\_ as my favourite entry in the series.

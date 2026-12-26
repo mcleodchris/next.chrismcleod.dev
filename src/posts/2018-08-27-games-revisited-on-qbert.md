@@ -4,6 +4,7 @@ date: 2018-08-27
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqqp7ws2p"
 ogImage: games-revisited-on-qbert-preview.jpeg
+ogImageVersion: 5dc2cd88313fd4c8
 ---
 
 [Games Revisited on Q\*Bert](https://gamesrevisited.com/2018/08/27/qbert-gottlieb-1982-arcade/):

@@ -10,6 +10,7 @@ image: https://assets.chrismcleod.dev/chrismcleod.dev/images/microsoft-certified
 redirectFrom: ['/2021/06/13/microsoft-certified-power-platform-fundamentals/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqjbjik2p"
 ogImage: microsoft-certified-power-platform-fundamentals-preview.jpeg
+ogImageVersion: 2d337ca6922e21ea
 ---
 
 ![Microsoft Power Platform Fundamentals achievement badge](https://assets.chrismcleod.dev/chrismcleod.dev/images/microsoft-certified-power-platform-fundamentals.png)

@@ -29,6 +29,7 @@ gallery:
     caption: ''
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqmbrl22p"
 ogImage: unboxing-the-lost-and-the-damned-by-guy-haley-preview.jpeg
+ogImageVersion: 574e7b2efecf9aeb
 ---
 
 {% include "components/gallery.njk" %}

@@ -7,6 +7,7 @@ tags:
   - blogging
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr6ucxk2p"
 ogImage: weblog-quirks-1-the-recent-entries-list-preview.jpeg
+ogImageVersion: 71ca0d7489e5c196
 ---
 
 I’ve been browsing more than a few blogs recently, to get some ideas for some projects. One thing that I noticed, which I’ve never picked up on before, is the “Recent Entries” list. More specifically, its inclusion on a site home page.

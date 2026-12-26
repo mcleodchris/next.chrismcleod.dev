@@ -6,6 +6,7 @@ tags:
   - miscellaneous
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqew2m22p"
 ogImage: miscellaneous-miscellany-preview.jpeg
+ogImageVersion: aeddb2068a93a22b
 ---
 There's a lot going on, and my brain is a noisy place at the moment, so I thought I've got a lot of small updates in one post today, rather than a more focussed single-topic post.
 

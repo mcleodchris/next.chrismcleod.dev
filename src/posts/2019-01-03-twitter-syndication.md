@@ -9,6 +9,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqovees2p"
 ogImage: twitter-syndication-preview.jpeg
+ogImageVersion: a3d28b09b293dfb4
 ---
 
 I'm still geting used to the ins-and-outs of writing and syndicating content. So far it seems that:

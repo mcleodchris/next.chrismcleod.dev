@@ -7,6 +7,7 @@ tags:
   - how-to
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqubwtk2p"
 ogImage: configure-caddy-to-remove-www-from-your-domain-preview.jpeg
+ogImageVersion: d0ecea87f5208b08
 ---
 
 For various reasons I prefer to remove the www part from my personal-use domains. Setting up [Caddy](https://caddyserver.com/) to serve the site from just `domain.com` is as simple as:

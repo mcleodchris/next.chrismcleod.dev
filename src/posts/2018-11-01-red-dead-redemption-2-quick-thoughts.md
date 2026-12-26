@@ -7,6 +7,7 @@ tags:
   - red-dead-redemption
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqpazgc2p"
 ogImage: red-dead-redemption-2-quick-thoughts-preview.jpeg
+ogImageVersion: 158899a17de0c601
 ---
 
 A few summary thoughts, now I've managed to play Red Dead Redemption 2 for a few hours

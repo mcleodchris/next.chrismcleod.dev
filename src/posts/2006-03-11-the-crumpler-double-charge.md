@@ -7,6 +7,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr5kg5c2p"
 ogImage: the-crumpler-double-charge-preview.jpeg
+ogImageVersion: 2e9c8347ae5307fd
 ---
 
 That’s right, an ode to a bag…

@@ -6,6 +6,7 @@ tags:
   - pc-building
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyrarxmk2p"
 ogImage: worlds-greatest-pc-mod-pt-2-preview.jpeg
+ogImageVersion: 798d9b3d706db925
 ---
 
 [Bit-Tech](http://www.bit-tech.net/ "Bit-Tech") have just posted [the second article following the Orac3 Mod.](http://bit-tech.net/article/116/ "Part 2 of the Orac3 Mod article")

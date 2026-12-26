@@ -9,6 +9,7 @@ tags:
 redirectFrom: ['/2023/05/11/a-hello-world-for-bluesky-the-at-protocol/', '/blog/a-hello-world-for-bluesky/the-at-protocol/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqgxs4k2p"
 ogImage: a-hello-world-for-bluesky-the-at-protocol-preview.jpeg
+ogImageVersion: 2b52d5f67c43eca0
 ---
 
 ## Preamble

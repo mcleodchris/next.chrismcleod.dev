@@ -9,6 +9,7 @@ tags:
   - armies-on-parade
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqroyk22p"
 ogImage: warhammer-40000-primaris-space-marine-lieutenant-conversion-preview.jpeg
+ogImageVersion: 4b51e45b807d5f7c
 ---
 
 ![alt temporarily text not available](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/img_0811.jpg)

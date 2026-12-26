@@ -7,6 +7,7 @@ tags:
 redirectFrom: ['/2021/07/16/summer-heat/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqiypbc2p"
 ogImage: summer-heat-preview.jpeg
+ogImageVersion: 0d37b1de8cfdb435
 ---
 
 Sortly after this screenshot was taken, my office hit 31.5°C, which is about the time I decided it was time to stop for the day.

@@ -10,6 +10,7 @@ image: https://assets.chrismcleod.dev/chrismcleod.dev/images/microsoft-certified
 redirectFrom: ['/2021/06/26/microsoft-certified-azure-ai-fundamentals/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqj34g22p"
 ogImage: microsoft-certified-azure-ai-fundamentals-preview.jpeg
+ogImageVersion: b8f092ea0a525578
 ---
 
 ![Microsoft Azure AI Fundamentals achievement badge](https://assets.chrismcleod.dev/chrismcleod.dev/images/microsoft-certified-azure-ai-fundamentals1-1.png)

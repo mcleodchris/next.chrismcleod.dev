@@ -11,6 +11,7 @@ redirectFrom:
   ['/2021/07/29/microsoft-certified-security-compliance-and-identity-fundamentals/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqix4ic2p"
 ogImage: microsoft-certified-security-compliance-and-identity-fundamentals-preview.jpeg
+ogImageVersion: c62463b69011eb57
 ---
 
 ![Microsoft Certified: Security, Compliance, and Identity Fundamentals award badge](https://assets.chrismcleod.dev/chrismcleod.dev/2021/08/microsoft-certified-security-compliance-and-identity-fundamentals.png)

@@ -7,6 +7,7 @@ tags:
   - vs-code
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqep6us2p"
 ogImage: creating-a-remote-dev-machine-with-raspberry-pi-and-vs-code-preview.jpeg
+ogImageVersion: 9b5758c3b124d41a
 ---
 I recently came into possession of a Raspberry Pi 5B, and was trying to figure out what to do with it. I came across this article by Jim Bennett on [setting up a headless Raspberry Pi 4 as a headless development machine](https://www.raspberrypi.com/news/coding-on-raspberry-pi-remotely-with-visual-studio-code/), and it got the cogs turning.
 

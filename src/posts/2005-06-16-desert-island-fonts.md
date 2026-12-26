@@ -6,6 +6,9 @@ recoveredFrom: june-2005.jpg
 tags:
   - design
   - fonts
+ogImage: desert-island-fonts-preview.jpeg
+ogImageVersion: 46dc8cef4e6ee1a8
+atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3n5kuzvgdlc2g"
 ---
 
 Inspired by Andy’s entry, in which Jon, Josh and Greg list the fonts they would hold onto if they only had disk space for six, here are my choices. I’ve been paying a lot more attention to my typography recently, so this was a timely thought on which to ponder... I’m no expert, and can’t go into the detail that the others do, but I offer my opinion nonetheless.

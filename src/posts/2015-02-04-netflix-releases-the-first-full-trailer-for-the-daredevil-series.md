@@ -8,6 +8,7 @@ tags:
   - marvel
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqww4722p"
 ogImage: netflix-releases-the-first-full-trailer-for-the-daredevil-series-preview.jpeg
+ogImageVersion: aab430eccf6deae1
 ---
 
 {% youtube "VK1mrTQd8D0", "" %}

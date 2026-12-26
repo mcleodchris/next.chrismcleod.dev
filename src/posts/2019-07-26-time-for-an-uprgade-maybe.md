@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqm4hnk2p"
 ogImage: time-for-an-upgrade-maybe-preview.jpeg
+ogImageVersion: 0e6d22787c01eeb8
 ---
 
 It's been 4 years since I built my current PC. While it runs perfectly adequately, I'm starting to get the itch to build or upgrade again.

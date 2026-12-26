@@ -9,6 +9,7 @@ tags:
   - wordpress
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqotvis2p"
 ogImage: k-theme-status-update-2019-01-09-preview.jpeg
+ogImageVersion: dd0c8c4a70c71e1d
 ---
 
 I've been [chipping away at K](/blog/the-road-to-open-sourcing-k-for-wordpress/) as time allows over the last week. It's still a long way from where I'd like it to be, but it's getting there...

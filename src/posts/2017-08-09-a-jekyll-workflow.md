@@ -8,6 +8,7 @@ tags:
   - how-to
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqtkhuc2p"
 ogImage: a-jekyll-workflow-preview.jpeg
+ogImageVersion: bc821b71dfd47452
 ---
 
 ### 1\. Sublime Text (Portable) + Plugins

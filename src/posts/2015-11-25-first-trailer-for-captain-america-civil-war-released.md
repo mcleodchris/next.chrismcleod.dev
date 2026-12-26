@@ -7,6 +7,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqvg5zc2p"
 ogImage: first-trailer-for-captain-america-civil-war-released-preview.jpeg
+ogImageVersion: 4998e90ed98f30de
 ---
 
 It looks fantastic:

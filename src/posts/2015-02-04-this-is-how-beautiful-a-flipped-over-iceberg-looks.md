@@ -7,6 +7,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqwugic2p"
 ogImage: this-is-how-beautiful-a-flipped-over-iceberg-looks-preview.jpeg
+ogImageVersion: edab12dade7ea83d
 ---
 
 ![flipped over iceberg](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/2015/02/alex_cornell_antarctica-3.jpg)

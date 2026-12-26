@@ -7,6 +7,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr4bqf22p"
 ogImage: a-little-more-for-you-to-read-preview.jpeg
+ogImageVersion: 4ea96a1a6f30ca4b
 ---
 
 Yesterday morning I imported the best bits (plus a few other entries) from two of my old blogs

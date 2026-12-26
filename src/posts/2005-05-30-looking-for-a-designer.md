@@ -5,6 +5,9 @@ tags:
   - design
   - job
 archived: true
+ogImage: looking-for-a-designer-preview.jpeg
+ogImageVersion: 8964af03c2d2527c
+atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3n5kuzwes6s2g"
 ---
 
 My employer is looking to mount a major campaign to revamp their web presence. This would include a public website, client extranet and internal intranet.

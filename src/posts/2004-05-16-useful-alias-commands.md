@@ -8,6 +8,7 @@ tags:
   - bash
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr7y3ik2p"
 ogImage: useful-alias-commands-preview.jpeg
+ogImageVersion: 400885e9f8239887
 ---
 
 If – like me – you do a lot of “tinkering” with your Gentoo installation, you’ll invariably end up typing a lot of commands over and over again.

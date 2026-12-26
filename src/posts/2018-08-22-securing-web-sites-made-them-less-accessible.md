@@ -10,6 +10,7 @@ tags:
   - accessibility
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqrledc2p"
 ogImage: securing-web-sites-made-them-less-accessible-preview.jpeg
+ogImageVersion: 2e836b12d2929a35
 ---
 
 Eric Meyer: [Securing Web Sites Made Them Less Accessible](https://meyerweb.com/eric/thoughts/2018/08/07/securing-sites-made-them-less-accessible/)

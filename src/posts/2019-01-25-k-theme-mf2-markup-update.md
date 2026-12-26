@@ -9,6 +9,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqoeo722p"
 ogImage: k-theme-mf2-markup-update-preview.jpeg
+ogImageVersion: daa7e0ac0fd77e14
 ---
 
 (Skip to the end for the TL;DR summary)

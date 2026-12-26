@@ -7,6 +7,7 @@ tags:
   - link
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqrners2p"
 ogImage: facebook-fueled-anti-refugee-attacks-in-germany-new-research-suggests-preview.jpeg
+ogImageVersion: 325ba60a1b3c65f6
 ---
 
 **Edit, 24-Aug-2018**: The veracity of this study has been called into serious question. [There's a really good, in-depth article about the many issues with the study, on Techdirt](https://www.techdirt.com/articles/20180823/00122840491/dubious-studies-easy-headlines-no-new-report-does-not-clearly-show-facebook-leads-to-hate-crimes.shtml). Rather than just delete this post, as it already gets a bit of traffic I thought it more helpful to add the (better researched) counter to it front and centre.

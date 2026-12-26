@@ -8,6 +8,7 @@ tags:
   - podcasts
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqu6v6k2p"
 ogImage: favourite-warhammer-40k-podcasts-preview.jpeg
+ogImageVersion: 50480cc6bb810a68
 ---
 
 I've listened to a lot of 40K podcasts over the last couple of years. Over that time I've slowly winnowed my subscriptions down to just a handful.

@@ -8,6 +8,7 @@ tags:
   - blogging
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr7giyk2p"
 ogImage: tinker-tinker-tinker-preview.jpeg
+ogImageVersion: 8905a1aece6a0d53
 ---
 
 Sometimes you just can’t ignore the temptation to tweak and tinker with your work, especially when it’s a personal site…

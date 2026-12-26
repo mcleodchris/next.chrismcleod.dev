@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr37lmc2p"
 ogImage: the-last-broadcast-from-bbc-ceefax-preview.jpeg
+ogImageVersion: 1ea7363c51ff3d4b
 ---
 
 > Dear Viewer,

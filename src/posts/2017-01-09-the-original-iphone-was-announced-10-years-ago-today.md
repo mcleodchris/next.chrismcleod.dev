@@ -10,6 +10,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyquy5rk2p"
 ogImage: the-original-iphone-was-announced-10-years-ago-today-preview.jpeg
+ogImageVersion: 0bb2f8ac6086644b
 ---
 
 {% youtube "vN4U5FqrOdQ", "Steve Jobs iPhone 2007 Presentation (HD)" %}

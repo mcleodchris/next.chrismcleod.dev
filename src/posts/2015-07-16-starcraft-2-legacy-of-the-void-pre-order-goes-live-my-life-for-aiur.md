@@ -7,6 +7,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqvjbms2p"
 ogImage: starcraft-2-legacy-of-the-void-pre-order-goes-live-my-life-for-aiur!-preview.jpeg
+ogImageVersion: f3184bc28c6fa54e
 ---
 
 ![LotV-Screenshot-04](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/2015/07/lotv-screenshot-04.jpg)

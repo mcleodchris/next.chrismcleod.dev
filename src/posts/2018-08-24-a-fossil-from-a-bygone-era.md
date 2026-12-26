@@ -4,6 +4,7 @@ date: 2018-08-24
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqr64is2p"
 ogImage: a-fossil-from-a-bygone-era-preview.jpeg
+ogImageVersion: 77240c870fb6f93d
 ---
 
 ![alt temporarily text not available](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/img_0815.jpg)

@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqvxjok2p"
 ogImage: insane-gamer-beats-mega-man-x-and-mega-man-x-2-simultaneously-preview.jpeg
+ogImageVersion: f5078ab1032600c5
 ---
 
 And with only one input controller as well! Both games are setup next to each other, and are taking input simultaneously from the same controller.

@@ -37,6 +37,7 @@ gallery:
     caption: 'I can’t wait to dive in to this book!'
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqnfzq22p"
 ogImage: unboxing-the-solar-war-by-john-french-preview.jpeg
+ogImageVersion: 3094088f518c2c0c
 ---
 
 {% include "components/gallery.njk" %}

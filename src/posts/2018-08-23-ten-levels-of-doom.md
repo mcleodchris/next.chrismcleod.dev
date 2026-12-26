@@ -4,6 +4,7 @@ date: 2018-08-23
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqr7ock2p"
 ogImage: ten-levels-of-doom-preview.jpeg
+ogImageVersion: e3a0f7f6903c9598
 ---
 
 [Ten Levels of Doom](https://bellacaledonia.org.uk/2018/08/20/eight-levels-of-doom/). No, not the video game.

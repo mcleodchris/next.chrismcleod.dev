@@ -6,6 +6,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyrbtpp22p"
 ogImage: im-really-angry-with-you-preview.jpeg
+ogImageVersion: e2bd749bbb5f4c84
 ---
 
 Heard the new Metallica single, “St Anger”, last night. Loads of people had told me that it was crap, prior to me hearing, but I actually quite like it. It's different, for Metallica.

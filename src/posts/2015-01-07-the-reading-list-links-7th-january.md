@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqxczbs2p"
 ogImage: the-reading-list-links-7th-january-preview.jpeg
+ogImageVersion: 83d85eb1c2b29513
 ---
 
 _The Reading List is a round-up of interesting blog posts and articles I’ve recently read, curated and posted every couple of days._

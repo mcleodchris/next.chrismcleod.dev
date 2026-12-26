@@ -9,6 +9,7 @@ tags:
 gradient: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqgnb7c2p"
 ogImage: i-rebuilt-my-blog-and-didnt-write-about-it-preview.jpeg
+ogImageVersion: f10de0ad91d25ce6
 ---
 
 Until now.

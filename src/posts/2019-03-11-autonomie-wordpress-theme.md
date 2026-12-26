@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqno2ks2p"
 ogImage: autonomie-wordpress-theme-preview.jpeg
+ogImageVersion: 731155d2b2964203
 ---
 
 [Autonomie WordPress Theme](https://github.com/pfefferle/Autonomie)

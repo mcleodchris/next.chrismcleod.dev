@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr3wuq22p"
 ogImage: block-ads-and-other-web-nasties-with-a-hosts-file-preview.jpeg
+ogImageVersion: 24aa95f031ee08e2
 ---
 
 ![Screen Shot of my Hosts File](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/2012/01/screen-shot-2012-01-15-at-21-49-39.png)

@@ -7,6 +7,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr2v5ms2p"
 ogImage: ignore-the-code-crappy-computers-preview.jpeg
+ogImageVersion: 0b8e637eb9e0c226
 ---
 
 [Crappy Computers](http://ignorethecode.net/blog/2012/11/04/crappy_computers/ "ignore the code: Crappy Computers")

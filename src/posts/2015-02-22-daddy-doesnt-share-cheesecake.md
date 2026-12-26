@@ -7,6 +7,7 @@ tags:
   - miscellaneous
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqwkmz22p"
 ogImage: daddy-doesnt-share-cheesecake-preview.jpeg
+ogImageVersion: 3d8f56c7b5abbe38
 ---
 
 > **Twin 1:** What are you eating?

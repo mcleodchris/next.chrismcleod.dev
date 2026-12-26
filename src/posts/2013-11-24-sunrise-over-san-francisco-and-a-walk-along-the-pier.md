@@ -42,6 +42,7 @@ gallery:
     caption: ''
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqznstk2p"
 ogImage: sunrise-over-san-francisco-and-a-walk-along-the-pier-preview.jpeg
+ogImageVersion: ce2b8f51675128e1
 ---
 
 {% include "components/gallery.njk" %}

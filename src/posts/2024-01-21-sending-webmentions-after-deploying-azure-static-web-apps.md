@@ -8,6 +8,7 @@ tags:
   - azure
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqfxxks2p"
 ogImage: sending-webmentions-after-deploying-to-azure-static-web-apps-preview.jpeg
+ogImageVersion: 5e78336ff6498266
 ---
 
 I recently switched this site from Netlify to [Azure Static Web Apps](https://azure.microsoft.com/en-gb/products/app-service/static/) (SWA). For the most part it just worked - setup the site in the Azure portal, switch the DNS… done. You probably didn't notice.

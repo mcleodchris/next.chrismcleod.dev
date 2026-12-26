@@ -8,6 +8,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr2a5qs2p"
 ogImage: its-2013-why-cant-i-have-the-media-i-want-in-the-format-i-want-for-a-fair-price-preview.jpeg
+ogImageVersion: 97851bd0a81d7b01
 ---
 
 Tonight I was hoping to watch _Dredd_, and _The Amazing Spider-Man_, as I've got a free Friday night, and for some reason, none of my other choices appealed to me... Explaining more would be a tangent, so lets continue with the story.

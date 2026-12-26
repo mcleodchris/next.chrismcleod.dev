@@ -9,6 +9,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr2x7zs2p"
 ogImage: review-angel-exterminatus-graham-mcneill-preview.jpeg
+ogImageVersion: 55373db38b280bc7
 ---
 
 ![angel-exterminatus](https://assets.chrismcleod.dev/chrismcleod.dev/assets/images/angel-exterminatus.jpg)

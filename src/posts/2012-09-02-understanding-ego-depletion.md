@@ -6,6 +6,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr3cr6c2p"
 ogImage: understanding-ego-depletion-preview.jpeg
+ogImageVersion: 8d9d31e96e225fa0
 ---
 
 [Understanding Ego Depletion](http://danariely.com/2012/08/15/understanding-ego-depletion/).

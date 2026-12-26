@@ -9,6 +9,7 @@ tags:
 redirectFrom: ['/2022/12/22/updating-apps-updating-skills/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqhql3k2p"
 ogImage: updating-apps;-updating-skills-preview.jpeg
+ogImageVersion: a9c7f82b533d2c38
 ---
 
 ![A screenshot of some Laravel user authentication boilerplate code](https://assets.chrismcleod.dev/chrismcleod.dev/2022/12/image.png)

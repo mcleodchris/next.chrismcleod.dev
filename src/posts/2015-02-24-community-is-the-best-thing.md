@@ -7,6 +7,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqwj46k2p"
 ogImage: community-is-the-best-thing-preview.jpeg
+ogImageVersion: 14dcc886eb52cd86
 ---
 
 {% youtube "skYis9qPgVE", "" %}

@@ -9,6 +9,7 @@ tags:
 redirectFrom: ['/2022/12/02/micro-blog-adds-tentative-support-for-moving-from-mastodon/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqhvjc22p"
 ogImage: microblog-adds-tentative-support-for-moving-from-mastodon-preview.jpeg
+ogImageVersion: d4bfa1abb59aff42
 ---
 
 _Bookmarked [https://www.manton.org/2022/12/02/moving-from-mastodon.html](https://www.manton.org/2022/12/02/moving-from-mastodon.html)._

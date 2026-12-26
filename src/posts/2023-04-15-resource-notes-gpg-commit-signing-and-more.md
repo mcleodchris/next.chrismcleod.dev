@@ -8,6 +8,7 @@ tags:
 redirectFrom: ['/2023/04/15/resource-notes-gpg-commit-signing-and-more/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqh3hck2p"
 ogImage: resource-notes-gpg-commit-signing-and-more-preview.jpeg
+ogImageVersion: 8dae052a9c464a2d
 ---
 
 Below are a few resources I need to explore later around using GPG, YubiKeys, Git commit signing, amongst other things:

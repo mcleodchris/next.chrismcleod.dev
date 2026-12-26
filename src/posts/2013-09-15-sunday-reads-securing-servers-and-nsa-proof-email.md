@@ -10,6 +10,7 @@ tags:
 archived: true
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqzsxus2p"
 ogImage: sunday-reads-securing-servers-and-nsa-proof-email-preview.jpeg
+ogImageVersion: 43cba1a2d6273098
 ---
 
 For someone who's primarily a developer/support person, I spend a lot of time setting up and configuring - [or fixing](http://chrismcleod.me/2013/09/04/developers-and-ring-rust/) - servers. I guess this came from an eagerness to learn and I got tarred with the "Linux/Server" Guy brushes at some point!

@@ -9,6 +9,7 @@ tags:
   - blogging
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyr7jqj22p"
 ogImage: do-you-remember-the-first-time-preview.jpeg
+ogImageVersion: bf66b58faca856e9
 ---
 
 **\[Editors Note\]** This was the first post on my Pixel Meadow blog, but obviously _not_ my first ever blog entry.

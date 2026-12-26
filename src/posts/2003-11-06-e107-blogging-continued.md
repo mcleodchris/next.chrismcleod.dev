@@ -8,6 +8,7 @@ tags:
   - blogging
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyrag5os2p"
 ogImage: e107-blogging-continued-preview.jpeg
+ogImageVersion: 626667c01b1cb0f8
 ---
 
 Bit of a long one tonight...

@@ -7,6 +7,7 @@ tags:
   - web-standards
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyrab7ic2p"
 ogImage: ie-weirdness-preview.jpeg
+ogImageVersion: 9db9c02297af6657
 ---
 
 Internet Explorer is not known for it's strict adherence to [web standards](https://web.archive.org/web/20041111031319/http://webstandards.org/ "Web Standards"). However, recently it's been acting even stranger than normal.

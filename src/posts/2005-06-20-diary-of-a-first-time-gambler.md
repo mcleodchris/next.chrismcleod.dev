@@ -7,6 +7,9 @@ tags:
   - personal
   - humour
   - gambling
+ogImage: diary-of-a-first-time-gambler-preview.jpeg
+ogImageVersion: 3612b21879438d16
+atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3n5kuzv4zq22g"
 ---
 
 Maybe it was the torrent of spam, or maybe it was the free **Online Gambler** magazine that’s been included in a number of my regular monthly reads. Either way, I’ve been sucked into the virtual-seedy world of online gambling. **Blackjack, to be precise.** What follows is a true account of an innocent man’s decent into the business of **chips, hustlers and dealers**...

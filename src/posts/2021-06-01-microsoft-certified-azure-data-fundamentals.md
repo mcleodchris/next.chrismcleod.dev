@@ -10,6 +10,7 @@ image: https://assets.chrismcleod.dev/chrismcleod.dev/images/microsoft-certified
 redirectFrom: ['/2021/06/01/microsoft-certified-azure-data-fundamentals/']
 atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3mpyyqjdnu22p"
 ogImage: microsoft-certified-azure-data-fundamentals-preview.jpeg
+ogImageVersion: b66a7b74d6c8d913
 ---
 
 ![Microsoft Azure Data Fundamentals achievement badge](https://assets.chrismcleod.dev/chrismcleod.dev/images/microsoft-certified-azure-data-fundamentals.png)
