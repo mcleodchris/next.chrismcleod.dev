@@ -250,12 +250,20 @@ const checks = {
     const fallback = site.page('/')('meta[property="og:image"]').attr('content');
     for (const file of htmlFiles) {
       const $ = loadDom(file);
+      const individual = $('article.post.h-entry').length > 0;
+      if (individual && /^(notes|bookmarks)\//.test(rel(file))) {
+        if ($('meta[property^="og:image"], meta[name^="twitter:image"]').length ||
+            $('meta[name="twitter:card"]').attr('content') !== 'summary') {
+          problems.add(`${rel(file)}: expected a summary without a preview image`);
+        }
+        continue;
+      }
       if (!$('meta[property="og:title"]').length) continue;
       const image = $('meta[property="og:image"]').attr('content');
       const url = URL.parse(image);
       if (url?.origin !== meta.url || !/\.[a-f0-9]{12}\.jpe?g$/.test(image) ||
           $('meta[name="twitter:image"]').attr('content') !== image ||
-          (!$('article.post.h-entry').length && image !== fallback) ||
+          (!individual && image !== fallback) ||
           !fs.existsSync(path.join(dir, decodeURIComponent(url.pathname)))) {
         problems.add(`${rel(file)}: ${image}`);
       }

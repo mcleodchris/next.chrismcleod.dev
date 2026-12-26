@@ -20,6 +20,9 @@
 <meta property="og:url" content="{{ meta.url }}{{ page.url | escape }}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ (title or meta.siteName) | escape }}">
+{% if layout in ['note', 'bookmark'] %}
+<meta name="twitter:card" content="summary">
+{% else %}
 {% set socialImage = cardTitle | coverUrl %}
 <meta property="og:image" content="{{ socialImage }}">
 {% set cardAlt %}{% if cardTitle %}{{ title | escape }} — Chris McLeod, {{ page.date | formatDate('D MMMM YYYY') }}{% else %}{{ meta.meta_data.opengraph_default_alt | escape }}{% endif %}{% endset %}
@@ -29,11 +32,12 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:image" content="{{ socialImage }}">
 <meta name="twitter:image:alt" content="{{ cardAlt | safe }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
 <meta property="og:description" content="{{ pageDescription | escape }}">
 <meta property="og:site_name" content="{{ meta.siteName }}">
 <meta property="og:locale" content="{{ meta.locale }}">
 <meta property="article:author" content="{{ meta.author }}">
-<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:dnt" content="on">
 {% if meta.meta_data.fediverseCreator %}
 <meta name="fediverse:creator" content="{{ meta.meta_data.fediverseCreator }}" />

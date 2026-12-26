@@ -28,6 +28,8 @@ Atkinson Hyperlegible Next is the default, including when JavaScript is disabled
 
 The site card shows the whole archive. On a post, the twelve squares run from January to December of its year. Earlier months use the archive colours. The larger orange square marks the publication month. Later months stay empty, so publishing a new post leaves older cards alone.
 
+Individual Notes and Bookmarks omit preview images from their social metadata and JSON Feed entries. Their archive pages keep the site card.
+
 [The shared template](../helpers/og-template.js) sets the titles in Atkinson Hyperlegible Next, with iA Writer Duo for the date and address and Noto Emoji for pictographs. The build uses font outlines, so it needs no system font installation. The build hashes the final 1200 × 630 JPEG bytes. HTML, JSON Feed and the branding preview share one lookup for the resulting filenames. The development server keeps this lookup in memory between builds.
 
 `npm run design:build` writes to `.cache/design/`. Only the deployment’s `npm run og` updates the source JPEGs and the `ogImageVersion` in each affected post. This field tracks changes to the SVG artwork independently of differences between JPEG encoders. The [source filename](adr/0002-preview-image-name-records-the-slug.md) stays stable when the artwork changes. Sequoia can then replace the cover on the existing standard.site document. The first run updates the whole archive. Subsequent runs update only changes.
