@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {
   mkdirSync,
   readFileSync,
@@ -14,6 +15,16 @@ import sharp from 'sharp';
 import {readFrontMatter} from './front-matter.js';
 import {generateImages} from './generate-og-images.js';
 import {fitTitle, renderOgTemplate} from './og-template.js';
+
+function cardFile(dir, cards, title = '') {
+  const {path} = cards.get(title);
+  const file = join(dir, path);
+  const hash = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 12);
+  assert.equal(path, title
+    ? `/assets/images/social-preview/example-preview.${hash}.jpeg`
+    : `/assets/images/opengraph-default.${hash}.jpg`);
+  return file;
+}
 
 test('long words, punctuation and emoji fit without cutting off the title', () => {
   for (const title of [
@@ -53,8 +64,11 @@ test('the first deployment replaces unversioned JPEGs in place without a force f
 
   // A local production build can precede CI's first publishing step.
   const dist = join(root, 'dist');
-  const output = join(dist, 'assets/images/social-preview/example-preview.jpeg');
-  await generateImages({root, previewDir: dist});
+  const cards = await generateImages({root, previewDir: dist});
+  const output = cardFile(dist, cards, 'Example');
+  const fallback = cardFile(dist, cards);
+  assert.ok(!existsSync(join(dist, 'assets/images/opengraph-default.jpg')));
+  assert.ok(!existsSync(join(dist, 'assets/images/social-preview/example-preview.jpeg')));
   assert.equal((await sharp(output).metadata()).format, 'jpeg');
   assert.equal(readFileSync(file, 'utf8'), source);
   assert.equal(readFileSync(post, 'utf8'), 'old cover');
@@ -62,18 +76,26 @@ test('the first deployment replaces unversioned JPEGs in place without a force f
 
   await generateImages({root});
   assert.deepEqual(readFileSync(output), readFileSync(post));
+  assert.deepEqual(readFileSync(fallback), readFileSync(site));
   for (const image of [post, site]) {
     assert.equal((await sharp(image).metadata()).format, 'jpeg');
   }
   const updated = readFileSync(file, 'utf8');
   const clean = join(root, 'clean');
-  await generateImages({root, previewDir: clean});
-  assert.deepEqual(
-    readFileSync(join(clean, 'assets/images/social-preview/example-preview.jpeg')),
-    readFileSync(post)
-  );
+  const reused = await generateImages({root, previewDir: clean});
+  assert.deepEqual(reused, cards);
+  assert.deepEqual(readFileSync(cardFile(clean, reused, 'Example')), readFileSync(post));
   assert.equal(updated.replace(/\nogImageVersion: [a-f0-9]{16}/, ''), source);
   await generateImages({root});
+  assert.equal(readFileSync(file, 'utf8'), updated);
+
+  // A re-encoded JPEG can differ even if the SVG fingerprint is unchanged.
+  const replacement = await sharp(post).jpeg({quality: 60}).toBuffer();
+  writeFileSync(post, replacement);
+  const reencoded = await generateImages({root, previewDir: clean, previous: reused});
+  const changed = cardFile(clean, reencoded, 'Example');
+  assert.notEqual(reused.get('Example').path, reencoded.get('Example').path);
+  assert.deepEqual(readFileSync(changed), replacement);
   assert.equal(readFileSync(file, 'utf8'), updated);
 });
 
@@ -89,13 +111,16 @@ test('preview is read-only and the publishing step versions the same cover once'
   writeFileSync(file, source);
   const md = () => readFileSync(file, 'utf8');
   const image = 'assets/images/social-preview/example-preview.jpeg';
-  const local = join(previewDir, image);
   const live = join(root, 'src', image);
-  await generateImages({root, previewDir});
+  const cards = await generateImages({root, previewDir});
+  const local = cardFile(previewDir, cards, 'Example');
   assert.equal(md(), source);
   assert.ok(!existsSync(live));
   const {format, width, height} = await sharp(local).metadata();
   assert.deepEqual([format, width, height], ['jpeg', 1200, 630]);
+  const watched = await generateImages({root, previewDir, previous: cards});
+  assert.equal(watched.get('Example'), cards.get('Example'));
+  assert.ok(!existsSync(join(root, '.cache')));
   await generateImages({root});
   assert.deepEqual(readFileSync(local), readFileSync(live));
   const first = md();
@@ -111,4 +136,13 @@ test('preview is read-only and the publishing step versions the same cover once'
   assert.equal(revised.ogImage, data.ogImage);
   assert.notEqual(revised.ogImageVersion, data.ogImageVersion);
   assert.equal(revised.redirectFrom, undefined);
+  const edited = await generateImages({root, previewDir, previous: watched});
+  assert.notEqual(cardFile(previewDir, edited, 'Example.'), local);
+  assert.equal(edited.get('').path, cards.get('').path);
+  assert.ok(!edited.has('Example'));
+  writeFileSync(file, first);
+  await generateImages({root, force: true});
+  const restored = await generateImages({root, previewDir, previous: edited});
+  assert.equal(cardFile(previewDir, restored, 'Example'), local);
+  assert.equal(md(), first);
 });

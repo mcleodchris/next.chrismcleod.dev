@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {test} from 'node:test';
 import {load} from 'js-yaml';
 import config from '../sequoia.json' with {type: 'json'};
 import {checkDryRun, confirmPublication} from './check-sequoia-publish.js';
-import {cliEnvironment, currentRelease, publishSite} from './publish-site.js';
+import {cliEnvironment, currentRelease, previewPublication, publishSite} from './publish-site.js';
+import {readFrontMatter} from './front-matter.js';
 import {inspectPublication, stateFile, checkRemote} from './sequoia-state.js';
 
 const pds = 'https://pds.example';
@@ -148,11 +149,11 @@ test('the CLI uses UTC and a PDS-verified handle only on the real write', async 
   assert.equal(actual.ATP_IDENTIFIER, account.handle);
   assert.equal(actual.ATP_APP_PASSWORD, env.ATP_APP_PASSWORD);
   assert.equal(actual.TZ, 'UTC');
-  const instant = execFileSync(process.execPath, ['-p', "new Date('2024-05-19T13:33').toISOString()"], {
+  const instant = execFileSync(process.execPath, ['-p', "new Date('2024-06-15T09:00').toISOString()"], {
     env: actual,
     encoding: 'utf8'
   });
-  assert.equal(instant.trim(), '2024-05-19T13:33:00.000Z');
+  assert.equal(instant.trim(), '2024-06-15T09:00:00.000Z');
   for (const invalid of [{did: 'did:plc:other'}, {handleIsCorrect: false}, {handle: ''}]) {
     await assert.rejects(
       checkRemote(plan, plan, pds, remoteApi([existing], {...account, ...invalid})),
@@ -238,7 +239,7 @@ test('verify intent, actual records and social references before saving', t => {
 });
 
 // The only remote is another directory under this test's temporary root.
-function deployment(t) {
+function deployment(t, embed = false) {
   const {dir, root, write, state} = fixture(t);
   const directory = join(dir, 'backup');
   const remote = join(dir, 'origin.git');
@@ -246,6 +247,12 @@ function deployment(t) {
   write('data/hobby.json', '{}');
   write('src/assets/images/social-preview/first.jpeg', 'fixture');
   write('src/assets/images/opengraph-default.jpg', 'fixture');
+  if (embed) {
+    write(second, source('Second') + '{% include "components/gallery.njk" %}\n');
+    write('dist/blog/second/index.html', `<article class="h-entry"><div class="e-content">
+      <p>Post body</p><div class="gallery"><figure><img alt="Example ---- atUri: text"></figure></div>
+      </div></article>`);
+  }
   git('init', '--bare', remote);
   git('init', '-b', 'develop');
   git('config', 'user.email', 'test@example.com');
@@ -256,15 +263,18 @@ function deployment(t) {
   git('commit', '-m', 'Source');
   git('push', 'origin', 'develop');
   const events = [];
-  function cli(_, preview, handle) {
-    const updated = inspectPublication(root).changes.length;
+  function cli(work, preview, handle) {
+    const updated = inspectPublication(work, {prepared: true}).changes.length;
     if (preview) return updated ? dry : unchanged;
     assert.equal(handle, account.handle);
     events.push('create', 'share');
-    const markdown = source('Second', newUri);
-    write(second, markdown);
+    const markdown = readFileSync(join(work, second), 'utf8').replace(
+      /\n---\n/,
+      `\natUri: "${newUri}"\n---\n`
+    );
+    writeFileSync(join(work, second), markdown);
     state.posts[second] = {atUri: newUri, contentHash: hash(markdown), bskyPostRef: social};
-    write(stateFile, JSON.stringify(state));
+    writeFileSync(join(work, stateFile), JSON.stringify(state));
     return success;
   }
   const advance = () => {
@@ -291,8 +301,79 @@ test('an upload retry after saving state does not repeat the remote writes', asy
   assert.equal(backup(stateFile).posts[second].atUri, newUri);
   assert.ok(backup('frontmatter.json')[second].includes(newUri));
   assert.ok(!backup('frontmatter.json')[second].includes('Post body'));
+  assert.equal(existsSync(join(options.directory, 'diagnostics.json')), false);
   assert.equal(await publishSite(options), true);
   assert.deepEqual(events, ['create', 'share']);
+});
+
+test('a new gallery gets its URI once, with no generated text in Git or recovery data', async t => {
+  const {options, git, events} = deployment(t, true);
+  const {root, directory} = options;
+  const read = () => readFileSync(join(root, second), 'utf8');
+  const before = read();
+  assert.deepEqual(
+    previewPublication(root).map(p => p.file),
+    [second]
+  );
+  let staged;
+  await publishSite({
+    ...options,
+    cli(work, preview, handle) {
+      assert.notEqual(work, root);
+      const input = readFileSync(join(work, second), 'utf8');
+      if (preview) staged = input;
+      assert.equal(input, staged);
+      assert.equal(read(), before);
+      assert.match(readFrontMatter(input)[config.textContentField], /Example ---- atUri: text/);
+      assert.doesNotMatch(input.split('\n')[1], /---|atUri:/);
+      return options.cli(work, preview, handle);
+    }
+  });
+  assert.equal(read(), before.replace('\n---\n', `\natUri: "${newUri}"\n---\n`));
+  assert.equal(git('show', 'HEAD:' + second), read().trim());
+  for (const file of [stateFile, 'summary.json', 'frontmatter.json']) {
+    assert.doesNotMatch(
+      readFileSync(join(directory, file), 'utf8'),
+      /sequoiaText|Post body|Example ----/
+    );
+  }
+  assert.deepEqual(inspectPublication(root).changes, []);
+  assert.deepEqual(previewPublication(root), []);
+  assert.deepEqual(events, ['create', 'share']);
+
+  // A change to the rendered text alone updates the existing document.
+  const page = join(root, 'dist/blog/second/index.html');
+  writeFileSync(page, readFileSync(page, 'utf8').replace('Example ---- atUri: text', 'New caption'));
+  const updates = previewPublication(root);
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].atUri, newUri);
+  assert.equal(updates[0].share, false);
+});
+
+test('a failed gallery publication preserves recovery identities without changing sources', async t => {
+  const {options} = deployment(t, true);
+  const {root, directory} = options;
+  const read = () => readFileSync(join(root, second), 'utf8');
+  const before = read();
+  let stage;
+  await assert.rejects(
+    publishSite({
+      ...options,
+      cli(work, preview, handle) {
+        stage = work;
+        const log = options.cli(work, preview, handle);
+        if (!preview) throw new Error('interrupted after create');
+        return log;
+      }
+    }),
+    /interrupted after create/
+  );
+  assert.equal(existsSync(stage), false);
+  assert.equal(read(), before);
+  const recovered = JSON.parse(readFileSync(join(directory, 'frontmatter.json')))[second];
+  assert.ok(recovered.includes(newUri));
+  assert.doesNotMatch(recovered, /sequoiaText|Post body|Example ----/);
+  assert.throws(() => currentRelease(root), /Unresolved/);
 });
 
 test('an interruption between external create and local write stops every retry', async t => {
@@ -315,17 +396,99 @@ test('an interruption between external create and local write stops every retry'
   assert.deepEqual(events, ['create']);
 });
 
-test('a cover failure preserves the pending record even if Sequoia saved the hash', async t => {
-  const {options, events} = deployment(t);
+test('a failed upload with exit 0 identifies the Post and preserves the pending record', async t => {
+  const {options, events} = deployment(t, true);
+  const {root, directory} = options;
+  const file = join(root, second);
+  const before = readFileSync(file, 'utf8').replace(
+    'title: Second',
+    'title: Second\nogImage: second.jpeg'
+  );
+  writeFileSync(file, before);
+  const errors = [];
+  t.mock.method(console, 'error', line => errors.push(line));
   await assert.rejects(
     publishSite({
       ...options,
-      cli: (...args) => options.cli(...args).replace('Uploaded image blob', 'Cover image not found')
+      cli(work, preview, handle) {
+        const log = options.cli(work, preview, handle);
+        if (preview) return log;
+        return {
+          status: 0,
+          stdout: log.replace('Uploaded image blob: bafkreiabc', 'Uploading cover image: second.jpeg'),
+          stderr:
+            'Error uploading image /private/tmp/second.jpeg: Authorization: Bearer secret\nPost body'
+        };
+      }
     }),
     /reported an error/
   );
+  const issue = {reason: 'Cover upload failed', file: second, cover: 'second.jpeg'};
+  assert.deepEqual(JSON.parse(readFileSync(join(directory, 'diagnostics.json'))), {
+    phase: 'publish',
+    exitCode: 0,
+    issues: [issue]
+  });
+  assert.deepEqual(errors, ['[Sequoia publish] ' + JSON.stringify(issue)]);
+  assert.equal(readFileSync(file, 'utf8'), before);
+  assert.equal(JSON.parse(readFileSync(join(root, stateFile))).posts[second], undefined);
+  assert.equal(JSON.parse(readFileSync(join(directory, stateFile))).posts[second].atUri, newUri);
   await assert.rejects(publishSite(options), /Unresolved/);
   assert.deepEqual(events, ['create', 'share']);
+});
+
+test('dry-run errors on unchanged Posts are diagnosed before reserving a batch', async t => {
+  const {options} = deployment(t);
+  const errors = [];
+  t.mock.method(console, 'error', line => errors.push(line));
+  await assert.rejects(
+    publishSite({
+      ...options,
+      cli: () => ({
+        status: 0,
+        stdout: unchanged,
+        stderr: 'Error parsing first.md: YAMLException\nsequoiaText: secret\n---\nPost body'
+      })
+    }),
+    /reported an error/
+  );
+  const report = JSON.parse(readFileSync(join(options.directory, 'diagnostics.json')));
+  assert.deepEqual(report, {
+    phase: 'dry-run',
+    exitCode: 0,
+    issues: [{reason: 'Post parsing failed', file: first}]
+  });
+  assert.doesNotMatch(errors.join(''), /secret|Post body|sequoiaText/);
+  assert.equal(currentRelease(options.root), true);
+});
+
+test('nonzero exits retain file diagnostics without echoing either CLI stream', async t => {
+  const {options} = deployment(t);
+  const errors = [];
+  t.mock.method(console, 'error', line => errors.push(line));
+  await assert.rejects(
+    publishSite({
+      ...options,
+      cli: (_, preview) =>
+        preview
+          ? dry
+          : {
+              status: 1,
+              stdout: '◇  Error publishing "second.md"\n■  secret error response',
+              stderr: 'Authorization: Bearer secret\nhttps://pds.invalid/?token=secret'
+            }
+    }),
+    /did not complete/
+  );
+  const report = JSON.parse(readFileSync(join(options.directory, 'diagnostics.json')));
+  assert.deepEqual(report, {
+    phase: 'publish',
+    exitCode: 1,
+    issues: [{reason: 'Post publication failed', file: second}]
+  });
+  assert.match(errors.join(''), /second\.md/);
+  assert.doesNotMatch(errors.join(''), /secret|Authorization|pds.invalid/);
+  assert.throws(() => currentRelease(options.root), /Unresolved/);
 });
 
 test('a rejected state push cannot clear the pending record', async t => {
@@ -362,15 +525,28 @@ test('an incomplete PDS lookup blocks a create before the pending branch is need
   assert.deepEqual(events, []);
 });
 
-test('deployment checks the saved revision before upload and only then calls Mage', () => {
+test('deployment requires a seeded site, the saved revision and public verification before Mage', () => {
   const {steps} = load(readFileSync('.github/workflows/deploy-to-bunny.yml', 'utf8')).jobs
     .build_and_deploy_job;
+  const target = steps.find(step => step.id === 'target');
+  assert.ok(steps.indexOf(target) < steps.findIndex(step => step.id === 'publication'));
+  assert.match(target.run, /bunny-sites\.js --preflight/);
+  assert.ok(steps.slice(0, steps.indexOf(target)).some(step => step.run?.includes('@bunny.net/cli@0.25.1')));
   const release = steps.find(step => step.id === 'release');
   assert.match(release.run, /npm run build\s+npm run check\s+node helpers\/publish-site.js --ready/);
   assert.equal(release.if, "steps.publication.outputs.ready == 'true'");
-  const [upload, mage] = steps.slice(steps.indexOf(release) + 1);
-  assert.ok(upload.uses.includes('bunnycdn'));
-  assert.match(mage.run, /notes\/webhook/);
+  const [upload, verify, mage] = steps.slice(steps.indexOf(release) + 1);
+  assert.equal(upload.id, 'deploy');
+  assert.match(upload.run, /bunny-sites\.js --deploy/);
   assert.equal(upload.if, "steps.release.outputs.ready == 'true'");
-  assert.equal(mage.if, upload.if);
+  assert.equal(upload.env.EXPECTED_CURRENT, '${{ steps.target.outputs.current }}');
+  assert.equal(upload.env.EXPECTED_STORAGE_ID, '${{ steps.target.outputs.storage_id }}');
+  assert.deepEqual(steps.filter(step => step.env?.BUNNYNET_API_KEY), [target, upload]);
+  assert.doesNotMatch(JSON.stringify(steps), /bunnycdn-storage-deploy|STORAGE_PASSWORD/);
+  assert.equal(verify.id, 'verify');
+  assert.equal(verify.if, upload.if + " && steps.deploy.outcome == 'success'");
+  assert.deepEqual(verify.env, {BUNNY_DEPLOY_ID: '${{ steps.deploy.outputs.deploy_id }}'});
+  assert.match(verify.run, /node helpers\/check-deployment.js\s+node helpers\/publish-site.js --ready/);
+  assert.match(mage.run, /notes\/webhook/);
+  assert.equal(mage.if, upload.if + " && steps.verify.outcome == 'success' && steps.verify.outputs.ready == 'true'");
 });

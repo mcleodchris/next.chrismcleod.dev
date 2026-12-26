@@ -6,7 +6,9 @@ Personal website of [Chris McLeod](https://chrismcleod.dev), built with [Elevent
 
 Use Node.js 26 and install dependencies with `npm ci`. Both CI workflows and nvm read `.nvmrc`. The matching `.tool-versions` entry selects Node for this project in mise.
 
-Cheerio's selector dependencies still request `css-what` 6.x. A scoped npm override selects 8.1.0. Remove it once `npm ls css-what` resolves to 8.1.0 or later without the override, then run the tests and check both builds.
+Cheerio still requests older versions of `css-what` through its selectors and `parse5` through its HTML parser and adapters. Scoped npm overrides select `css-what` 8.1.0 and [`parse5` 8.1.1](https://github.com/advisories/GHSA-wp8c-jm64-5g84). Retire each override once `npm ls css-what parse5` shows patched versions throughout that dependency tree without it. Run the tests, check both builds and compare the feeds and Sequoia preview.
+
+The workflows pin each GitHub Action to its release commit. When upgrading, update the commit and adjacent version comment together. The actions run on Node.js 24 and the site build uses Node.js 26.
 
 | Command | What it does |
 | --- | --- |
@@ -20,11 +22,12 @@ Cheerio's selector dependencies still request `css-what` 6.x. A scoped npm overr
 | `npm run images:sync` | Refresh the image manifest, `data/images.json` |
 | `node helpers/sync-note-syndication.js` | Refresh the public links to cross-posted notes in `data/note-syndication.json` |
 | `npm run og` | Render changed covers and record their versions for Sequoia (`npm run og -- --force` renders all) |
+| `npm run sequoia:preview` | After a production build, preview AT Protocol writes and Bluesky shares offline |
 | `npm run new:post`, `new:note`, `new:bookmark`, `new:like` | Create a content file |
 
 The sync commands read `MAGE_API_TOKEN` and optionally `MAGE_URL` from the environment or a `.env` file. See `.env-sample`. A build never needs the network or any secret.
 
-Both `npm start` and `npm run build` use the layouts in [src/_layouts/](src/_layouts/). The development server writes to `.cache/serve/` so it can stay open during a production build. Only `dist/` includes analytics. Both commands generate missing or changed covers in their output directories and leave the source posts and tracked JPEGs untouched.
+Both `npm start` and `npm run build` use the layouts in [src/_layouts/](src/_layouts/). The development server writes to `.cache/serve/` so it can stay open during a production build. Both commands generate missing or changed covers in their output directories and leave the source posts and tracked JPEGs untouched.
 
 ## Content
 
@@ -64,7 +67,9 @@ Readers can click an image in the text or a gallery to enlarge it, then click a 
 
 If the build warns `[images] N images have no manifest entry; run npm run images:sync`, those images are shown as a plain `<img>` of the original until the manifest is synced.
 
-Some old images share a file name with another image in a different folder. The CDN keeps resized copies in one flat folder, so such images cannot have their own copies; they are always shown as their original. `images:sync` lists them.
+The manifest contains only original CDN URLs referenced by the site's public Markdown, templates and data. The scan skips Likes and the design preview. A direct link to a resized file, such as the feed avatar, does not add its original. Removing the last source reference drops the entry on the next sync. This leaves the file on the CDN and any previous Git history intact.
+
+The CDN keeps resized copies in one flat folder. When two originals share a filename stem, the site displays the originals to avoid showing the wrong image. The sync checks the full Mage inventory in memory for these collisions, including uploads the site never references. Only referenced URLs appear in the manifest and collision report.
 
 Keep images in Posts in Markdown. Gallery templates can use `{{ src | picture(alt, className, sizes) }}`. During a sync, an inconclusive probe preserves existing image metadata and leaves new images eligible for the next run. Use `npm run images:sync -- --reprobe` to refresh previously probed images.
 
@@ -100,7 +105,9 @@ The reading settings offer Atkinson Hyperlegible Next, system serif, system sans
 
 ### Loading assets
 
-Eleventy appends a hash of each compiled CSS and JavaScript file to its URL. Unrelated edits leave the URLs unchanged. The search page renders the Pagefind UI without autofocus so the engine and index load on interaction.
+Eleventy uses the first 12 hexadecimal characters of the SHA-256 digest of each finished stylesheet, script and social preview JPEG in its public filename. A change to one file leaves the other URLs intact. Use `assetUrl` for CSS and JavaScript and `coverUrl` for the absolute social image URL. Only the hashed files ship. The stable JPEG names in `src/` are for Sequoia and rename detection.
+
+The search page renders the Pagefind UI without autofocus so the engine and index load on interaction.
 
 ## Snapshots in `data/`
 
@@ -112,19 +119,22 @@ Eleventy appends a hash of each compiled CSS and JavaScript file to its URL. Unr
 
 [Deployment](.github/workflows/deploy-to-bunny.yml) runs on `develop` for pushes, manual runs and Paintslam’s `function_trigger` dispatch.
 
-1. Sync the committed snapshots. A failed Paintslam sync stops a dispatch-triggered run. Other sync failures produce warnings.
+**Before enabling the replacement workflow**, follow the [Bunny Sites cutover and rollback instructions](docs/bunny-sites.md). Import the existing zone and verify a known-good deployment first. CI cannot do the initial migration.
+
+1. Check the Bunny site, pull zone, HTTPS hostname and current deployment. Sync the committed snapshots. A failed Paintslam sync stops a dispatch-triggered run. Other sync failures produce warnings.
 2. Generate the covers, build the site and run `npm run check`.
 3. Validate Posts against Sequoia state, review the CLI dry run and check the publication account, remote documents and any proposed shares. A batch with writes reserves the `sequoia-pending` branch before publishing. Sequoia alone runs in UTC to preserve historical record timestamps.
 4. After checking each write, cover upload and social reference, atomically push verified state, Posts, covers and snapshots to `develop` with `[skip ci]` and release the pending branch.
-5. Rebuild and check the saved revision. Only the current branch tip can proceed to the Bunny upload and Mage Note delivery.
+5. Rebuild and check the saved revision. Confirm the branch tip and recheck the Bunny target before deploying `dist/` as a versioned release.
+6. [Verify the public site](helpers/check-deployment.js) against that build, including its deployment header, feeds, assets, redirects and error pages. Check the branch tip again before calling Mage. A failed check can leave the new website live.
 
 **After an interruption**, check `develop` and `sequoia-pending` before retrying. If the state commit succeeded and no pending branch remains, start a fresh run from the current tip. If the branch remains, reconcile the planned writes against the PDS and Bluesky before releasing it. See [publication setup and recovery](docs/publishing.md) for commands, artifacts and permissions.
 
-The first cover refresh can update the entire Post archive at existing addresses. Review the dry run in a disposable checkout before deployment. Keep Sequoia pinned at 0.5.7 while the [log checks](helpers/check-sequoia-publish.js) depend on that version.
+The first cover refresh can update the entire Post archive at existing addresses. Review the dry run in a disposable checkout before deployment. Use `npm run sequoia:preview` so the preview uses the same [AT Protocol text conversion](docs/publishing.md#post-text-on-at-protocol) as deployment. Keep Sequoia pinned at 0.5.7 while the [log checks](helpers/check-sequoia-publish.js) depend on that version.
 
 ### Cross-posting notes
 
-After each successful Bunny upload from `develop`, including Paintslam updates, the workflow calls Mage’s `/notes/webhook` in `publish` mode. It reuses the `MAGE_API_TOKEN` secret from the sync steps. Mage reads the public notes feed and tracks delivery to Mastodon and Bluesky separately.
+After public verification passes for the current `develop` revision, including unchanged deployments and Paintslam updates, the workflow calls Mage’s `/notes/webhook` in `publish` mode. It reuses the `MAGE_API_TOKEN` secret from the sync steps. Mage reads the public notes feed and tracks delivery to Mastodon and Bluesky separately.
 
 The **next deployment** fetches the resulting links once from Mage’s authenticated `GET /notes/syndication`. The expected JSON array has one row per confirmed copy with `url` (the canonical note URL), `destination` (`mastodon` or `bluesky`) and `syndicationUrl` (the public social post URL). Only links to the matching account are accepted. A missing endpoint or invalid response leaves the snapshot intact. The sync merges copies by note path and network, so an omitted row does not remove an existing link. To retire a link, remove it from Mage and the committed snapshot.
 

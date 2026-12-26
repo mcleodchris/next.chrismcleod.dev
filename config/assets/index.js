@@ -9,7 +9,8 @@ export default function assets(config, {preview} = {}) {
   config.addWatchTarget('./src/assets/**');
   config.addPassthroughCopy('src/assets/fonts/');
   config.addPassthroughCopy('src/assets/images/icn-external.svg');
-  config.addPassthroughCopy({'src/assets/images/pixel-meadow': 'pixel-meadow'});
+  // The historical screenshot alongside the artwork is preview-only.
+  config.addPassthroughCopy({'src/assets/images/pixel-meadow/*.{svg,png}': 'pixel-meadow'});
 
   registerAssets(config, {
     style: css('design'),

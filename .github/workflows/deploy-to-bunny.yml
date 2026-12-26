@@ -26,18 +26,18 @@ jobs:
     runs-on: ubuntu-latest
     name: Build and Deploy Job
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
           lfs: false
       - name: Tailscale
-        uses: tailscale/github-action@v3
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:cicd
           use-cache: true
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -45,6 +45,18 @@ jobs:
         run: npm ci
       - name: Test
         run: npm test
+      - name: Install Bunny CLI
+        run: >-
+          npm install --prefix "$RUNNER_TEMP/bunny-cli" --ignore-scripts
+          --no-audit --no-fund --no-save --package-lock=false @bunny.net/cli@0.25.1
+      # Cutover and the first known-good deployment are manual. Fail before
+      # publishing any Posts if the expected site isn't ready for updates.
+      - name: Check Bunny Sites target and rollback version
+        id: target
+        env:
+          BUNNYNET_API_KEY: ${{ secrets.ACCESS_KEY }}
+          BUNNY_PULL_ZONE_ID: ${{ secrets.ZONE_ID }}
+        run: node helpers/bunny-sites.js --preflight
       # A repository_dispatch run exists to pick up a Paintslam change, so a
       # failed sync must not deploy the stale snapshot; other runs build from
       # the committed snapshot with a warning.
@@ -86,7 +98,7 @@ jobs:
       # See docs/publishing.md if the pending ref survives a failed run.
       - name: Save publication recovery files
         if: always() && steps.publication.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sequoia-recovery-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/sequoia-recovery/
@@ -100,24 +112,28 @@ jobs:
           npm run build
           npm run check
           node helpers/publish-site.js --ready
-      - name: Deploy to BunnyCDN
+      - name: Deploy the saved build to Bunny Sites
+        id: deploy
         if: steps.release.outputs.ready == 'true'
-        uses: ayeressian/bunnycdn-storage-deploy@v2.3.0
-        with:
-          source: "dist"
-          destination: ""
-          storageZoneName: "${{ secrets.STORAGE_NAME }}"
-          storagePassword: "${{ secrets.STORAGE_PASSWORD }}"
-          storageEndpoint: "uk.storage.bunnycdn.com"
-          accessKey: "${{ secrets.ACCESS_KEY }}"
-          pullZoneId: "${{ secrets.ZONE_ID }}"
-          upload: "true"
-          remove: "true"
-          purgePullZone: "true"
-          purgePullZoneDelay: "45"
+        timeout-minutes: 30
+        env:
+          BUNNYNET_API_KEY: ${{ secrets.ACCESS_KEY }}
+          BUNNY_PULL_ZONE_ID: ${{ secrets.ZONE_ID }}
+          EXPECTED_STORAGE_ID: ${{ steps.target.outputs.storage_id }}
+          EXPECTED_CURRENT: ${{ steps.target.outputs.current }}
+        run: node helpers/bunny-sites.js --deploy
+      - name: Verify the public deployment and recheck develop
+        id: verify
+        if: steps.release.outputs.ready == 'true' && steps.deploy.outcome == 'success'
+        timeout-minutes: 5
+        env:
+          BUNNY_DEPLOY_ID: ${{ steps.deploy.outputs.deploy_id }}
+        run: |
+          node helpers/check-deployment.js
+          node helpers/publish-site.js --ready
       # Mage also retries pending deliveries on deployments with no new notes.
       - name: Cross-post notes via Mage
-        if: steps.release.outputs.ready == 'true'
+        if: steps.release.outputs.ready == 'true' && steps.verify.outcome == 'success' && steps.verify.outputs.ready == 'true'
         env:
           MAGE_API_TOKEN: ${{ secrets.MAGE_API_TOKEN }}
         run: |

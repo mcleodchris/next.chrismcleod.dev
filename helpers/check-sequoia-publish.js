@@ -1,15 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { stripVTControlCharacters } from 'node:util';
 
+// Use the same confirmations for the release checks and the recovery report.
+export const uploadedBlob = /^Uploaded image blob: b[a-z2-7]+$/;
+export const documentWrite = /^(Created|Updated): (at:\/\/[^/]+\/site\.standard\.document\/\S+)$/;
+
+// Remove Clack's one-character status symbol and indentation, including in CI.
+export function normaliseLog(output) {
+  return stripVTControlCharacters(output).replace(/\r\n?/g, '\n').replace(/^.[ \t]{2,}/gm, '');
+}
+
 // Sequoia 0.5.7 can skip files or save a post hash after an error and exit 0.
 // Always inspect both stdout and stderr, including for an apparent no-op.
 function checkedLog(output) {
-  // Remove Clack's one-character status symbol and indentation, including in CI.
-  const log = stripVTControlCharacters(output).replace(/^.[ \t]{2,}/gm, '');
+  const log = normaliseLog(output);
   const failure =
     /^(?:Error parsing |Error uploading image |Error publishing |Errors: [1-9]|Cover image |Failed to create Bluesky post|Auto-sync failed)/m;
   if (failure.test(log)) {
-    throw new Error('Sequoia reported an error. Check the publish log before committing state.');
+    throw new Error('Sequoia reported an error. See the recovery instructions in docs/publishing.md.');
   }
 
   const planned = Number(log.match(/^(\d+) posts to publish:$/m)?.[1]);
@@ -37,7 +45,7 @@ export function checkDryRun(output, changes, siteUrl) {
       Boolean(post.atUri) !== (sign === '~') ||
       Boolean(post.bskyPostRef) !== (social === 'exists')
     ) {
-      throw new Error(`Unexpected Sequoia action for ${url}`);
+      throw new Error(post ? 'Unexpected Sequoia action for ' + post.file : 'Unexpected Sequoia URL.');
     }
     expected.delete(url);
     plan.push({ ...post, share: social === 'will post' });
@@ -54,11 +62,11 @@ export function checkSequoiaPublish(output) {
   let created = 0;
   let updated = 0;
   for (const line of log.split(/\r?\n/)) {
-    if (/^Uploaded image blob: b[a-z2-7]+$/.test(line)) {
+    if (uploadedBlob.test(line)) {
       if (uploaded) throw new Error('Unmatched Sequoia cover upload.');
       uploaded = true;
-    } else if (/^(Created|Updated): at:\/\/[^/]+\/site\.standard\.document\/\S+$/.test(line)) {
-      if (!uploaded) throw new Error(`Missing cover upload for ${line}`);
+    } else if (documentWrite.test(line)) {
+      if (!uploaded) throw new Error('Missing cover upload confirmation.');
       uploaded = false;
       if (line.startsWith('Created:')) created++;
       else updated++;

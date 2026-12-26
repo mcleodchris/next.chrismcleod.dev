@@ -21,13 +21,16 @@ import {
 const CDN_IMAGE =
   /https:\/\/assets\.chrismcleod\.dev\/[^"')\s]+\.(?:png|jpe?g|gif|webp|avif)/gi;
 
-/** Every CDN image URL written in a .md or .njk file under src/, normalised. */
-export const scanContentUrls = () => {
+/** Original CDN URLs in public content, templates and page data. */
+export const scanContentUrls = (src = path.join(import.meta.dirname, '../src')) => {
   const urls = new Set();
-  const src = path.join(import.meta.dirname, '../src');
-  for (const file of walk(src, f => /\.(md|njk)$/.test(f))) {
+  for (const file of walk(src, f => /\.(md|njk|js|json)$/.test(f))) {
+    const [folder, subfolder] = path.relative(src, file).split(path.sep);
+    if (folder === 'likes' || (folder === 'pages' && subfolder === 'preview')) continue;
     for (const [url] of fs.readFileSync(file, 'utf8').matchAll(CDN_IMAGE)) {
-      urls.add(normaliseUrl(url));
+      // A direct link to a resized file (e.g. the feed avatar) needs no
+      // responsive markup and does not imply its original should be listed.
+      if (!url.includes('/resized/')) urls.add(normaliseUrl(url));
     }
   }
   return [...urls].sort();

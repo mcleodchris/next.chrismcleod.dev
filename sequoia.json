@@ -13,6 +13,7 @@
     "coverImage": "ogImage"
   },
   "publishContent": true,
+  "textContentField": "sequoiaText",
   "bluesky": {
     "enabled": true,
     "maxAgeDays": 30

@@ -3,6 +3,10 @@ title: Up To My Eyeballs
 date: 2005-06-10
 archived: true
 recoveredFrom: june-2005.jpg
+tags:
+  - work
+  - design
+  - personal
 ---
 
 The reaction to last months redesign has been mostly positive - to which I thank you all. It is amazing the opportunities that having a “nice website” can bring. Since the launch, I’ve had a number of offers thrown my way, which I am obviously very happy about. These have included (but not limited to)

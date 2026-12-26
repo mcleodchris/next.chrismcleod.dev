@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkSequoiaPublish } from './check-sequoia-publish.js';
+import { checkDryRun, checkSequoiaPublish } from './check-sequoia-publish.js';
 
 const publish = `│  2 posts to publish:
 │    ~ Older post (content changed) [bsky: exists]
@@ -63,4 +63,19 @@ test('rejects incomplete logs, mismatched totals and unconfirmed Bluesky referen
     publish.replace('Bluesky post already exists, skipping', '')
   ])
     assert.throws(() => checkSequoiaPublish(log));
+});
+
+test('validation errors never echo unexpected URLs or document records', () => {
+  const dry = [
+    '1 posts to publish:',
+    '+ New (new post) [bsky: will post]',
+    'https://other.invalid/?token=secret',
+    'Dry run complete. No changes made.'
+  ].join('\n');
+  assert.throws(
+    () => checkDryRun(dry, [{path: '/blog/new'}], 'https://example.invalid'),
+    {message: 'Unexpected Sequoia URL.'}
+  );
+  const missing = '1 posts to publish:\nUpdated: at://unknown/site.standard.document/secret';
+  assert.throws(() => checkSequoiaPublish(missing), {message: 'Missing cover upload confirmation.'});
 });

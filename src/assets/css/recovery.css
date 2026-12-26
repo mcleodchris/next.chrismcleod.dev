@@ -1,4 +1,4 @@
-/* The 2005 homepage and its recovered text. */
+/* The June 2005 homepage preview. */
 .history {
   display: grid;
   grid-template-columns: 1fr minmax(0, 600px);
@@ -32,17 +32,6 @@
 }
 .history small {
   white-space: nowrap;
-}
-.facsimile {
-  display: flex;
-  align-items: center;
-  gap: 1.35rem;
-  margin-bottom: 2rem;
-  font-weight: 500;
-}
-.facsimile img {
-  width: 4.4rem;
-  height: auto;
 }
 @media (max-width: 65rem) {
   .history {
@@ -78,63 +67,12 @@
 .scan > span:target {
   background: #98b200;
 }
-.history .more {
-  margin-top: 0;
-}
 .history h2 {
   font-size: 1.25rem;
 }
 .history .jump {
   font-size: 0.82rem;
   color: var(--muted);
-}
-.transcript {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 4rem;
-}
-.transcript header {
-  margin-bottom: 2.5rem;
-}
-.transcript h1 {
-  margin-block: 1rem;
-}
-.transcript aside {
-  align-self: start;
-  padding-top: 1rem;
-}
-.transcript aside p {
-  color: var(--muted);
-  margin-block: 0.75rem 1.5rem;
-}
-.fragment {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  outline: 1px solid var(--rule);
-}
-.fragment:focus-visible {
-  outline: 3px solid var(--accent);
-}
-.fragment img {
-  position: absolute;
-  top: 0;
-  width: 100%;
-  height: auto;
-}
-@media (max-width: 55rem) {
-  .transcript {
-    display: block;
-  }
-  .transcript aside {
-    margin-top: 2rem;
-  }
-}
-@media (min-width: 56rem) and (min-height: 50rem) {
-  .transcript aside {
-    position: sticky;
-    top: 1.5rem;
-  }
 }
 .history ol {
   list-style: none;

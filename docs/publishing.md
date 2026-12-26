@@ -9,19 +9,52 @@ obtains the verified login handle from the PDS for the publication DID in
 Keep Sequoia pinned to 0.5.7 until its dry run, logging
 and state semantics have been checked against the [tests](../helpers/publish-site.test.js).
 
+## Post text on AT Protocol
+
+The [publisher](../helpers/sequoia-content.js) uses the site's Markdown parser
+and the built article to prepare plain text for Posts with any of these features.
+
+- Footnotes get numbered markers such as `[1]` and matching notes at the end.
+  Repeated references share a number.
+- Fenced code blocks retain the original code, including indentation, blank
+  lines and template expressions. Standalone Nunjucks raw wrappers are omitted.
+- Reference-style links include the label and destination together, such as
+  `Subscribe (https://example.org/feed.xml)`. Relative links resolve against
+  the article's canonical URL.
+- YouTube players become titles and direct links. An untitled video uses the
+  Post title.
+- Galleries link to the canonical blog page and list each caption or, if
+  absent, the image description.
+
+Other Posts keep Sequoia's usual Markdown conversion. If the publisher reports
+missing or mismatched elements, rebuild the site and check the article against
+its Markdown before retrying.
+
+The publisher supplies that text in a temporary `sequoiaText` field, which
+Sequoia reads into `site.standard.document.textContent`. Both the dry run and
+publication use the same temporary files. Their hashes are saved in
+`.sequoia-state.json`, so changing the generated text schedules an update even
+when the Markdown is unchanged. The generated field stays out of the Post
+sources and recovery files. A newly created Post still receives its verified
+`atUri` in the source front matter.
+
 ## Before a rollout
 
 Review large cover refreshes separately. In a disposable checkout, run
 `npm ci`, `npm run og`, `npm run build`, `npm run check` and
-`TZ=UTC ATP_IDENTIFIER=dry-run.invalid ATP_APP_PASSWORD=unused npx sequoia publish --dry-run --verbose`.
-The CLI requires credentials even for its offline dry run. These placeholder values
-are sufficient. Run both CLI invocations in UTC to preserve timestamps recorded
-without offsets. The site build continues to run in Europe/London.
+`npm run sequoia:preview`. The preview runs offline with placeholder credentials.
+Running `sequoia publish` directly would bypass the prepared text and produce
+different hashes. Rebuild before previewing edits so the article HTML is current.
+The publisher runs Sequoia in UTC to preserve timestamps recorded without
+offsets. The site build continues to run in Europe/London.
 Generating covers can rewrite the whole
 archive. A cover-only update should produce no creates or new Bluesky shares.
 Check the proposed paths against [the identity rules](../config/identity/index.js).
 
-Local and PR checks work offline. In deployment, [the publisher](../helpers/publish-site.js)
+Local and PR checks work offline. Deployment first requires a [configured Bunny
+Site](bunny-sites.md) with an existing rollback version. A missing site, mismatched
+pull zone or missing HTTPS hostname stops the run before any Sequoia writes.
+Once the build passes, [the publisher](../helpers/publish-site.js)
 verifies file identities and the CLI dry run. An unambiguous rename retains the
 original record URI, content hash and Bluesky reference. Before a batch of writes,
 it checks every page of the PDS document collection. If a Bluesky share is
@@ -33,9 +66,45 @@ After Sequoia runs, the publisher checks document writes, cover uploads, hashes
 and social references. A single atomic push saves the verified state, Posts,
 covers and snapshots on `develop` with `[skip ci]` and removes the pending branch.
 A competing push leaves the pending branch intact. The workflow rebuilds, runs
-the checks again and verifies the branch tip before uploading to Bunny.
+the checks again and verifies the branch tip before uploading to Bunny. Public
+verification and a second tip check guard Mage delivery. If the upload or
+verification fails, inspect [Bunny deployment history](bunny-sites.md#recovery)
+as well as Git. A website rollback leaves previously saved Post state intact.
 
 ## Recover a failed run
+
+### Find the affected Posts
+
+When Sequoia exits unsuccessfully or its output fails verification, look for
+`[Sequoia dry-run]` or `[Sequoia publish]` in the Actions log. The existing
+`sequoia-recovery-<run>-<attempt>` artifact also includes `diagnostics.json`
+with the phase, CLI exit code and issues. A dry run can fail before the plan
+and state backups exist.
+
+Each issue gives a fixed reason and, when identifiable, the source file and
+cover filename. For example, a failed upload can produce this report even
+when Sequoia saved the Post hash and returned success.
+
+```json
+{
+  "phase": "publish",
+  "exitCode": 0,
+  "issues": [
+    {
+      "reason": "Cover upload failed",
+      "file": "src/posts/2024-05-19-soaring.md",
+      "cover": "soaring-preview.jpeg"
+    }
+  ]
+}
+```
+
+The report omits raw CLI output, server messages and ambiguous filenames.
+Use it to prioritise checks. A missing cover confirmation can accompany a
+successful document write, and a Bluesky error can occur after the share
+has already been sent. Verify the entire pending plan before retrying.
+
+### Reconcile the publication
 
 Wait until the publisher has stopped. Inspect the remote before retrying.
 

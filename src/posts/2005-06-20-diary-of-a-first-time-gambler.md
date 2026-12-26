@@ -3,6 +3,10 @@ title: Diary of a First-Time Gambler
 date: 2005-06-20
 archived: true
 recoveredFrom: june-2005.jpg
+tags:
+  - personal
+  - humour
+  - gambling
 ---
 
 Maybe it was the torrent of spam, or maybe it was the free **Online Gambler** magazine that’s been included in a number of my regular monthly reads. Either way, I’ve been sucked into the virtual-seedy world of online gambling. **Blackjack, to be precise.** What follows is a true account of an innocent man’s decent into the business of **chips, hustlers and dealers**...

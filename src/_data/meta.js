@@ -11,7 +11,6 @@ export default {
   themeColor: '#fbfcfd',
   themeBgColor: '#fbfcfd',
   meta_data: {
-    opengraph_default: '/assets/images/opengraph-default.jpg', // fallback/default meta image
     opengraph_default_alt:
       'Chris McLeod’s blog. A map of monthly writing activity since 2002.',
     mastodonProfile: 'https://social.lol/@chrisplusplus',

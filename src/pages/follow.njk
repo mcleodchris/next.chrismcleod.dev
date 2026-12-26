@@ -10,8 +10,8 @@ permalink: /follow/index.html
   <article class="post">
     <h1>{{ title | escape }}</h1>
     <p class="lead-in">I publish three feeds. Add whichever you like to your reader, or <a href="/follow/feeds.opml" download>import all three with OPML</a>.</p>
-    <nav class="jump-ideas" aria-label="Related writing">
-      <a href="#making-the-rounds">On RSS <span aria-hidden="true">↓</span></a>
+    <nav class="jump-ideas" aria-label="On this page">
+      <a href="#follow-me-elsewhere">Elsewhere <span aria-hidden="true">↓</span></a>
       <a href="#social-media">On social media <span aria-hidden="true">↓</span></a>
     </nav>
     <div class="feeds">
@@ -32,7 +32,7 @@ permalink: /follow/index.html
       {% endfor %}
     </div>
     <section class="quiet">
-      <h2>Elsewhere</h2>
+      <h2 id="follow-me-elsewhere">Elsewhere</h2>
       <p><a rel="me" href="{{ meta.meta_data.mastodonProfile }}">Mastodon</a> · <a rel="me" href="{{ meta.meta_data.blueskyProfile }}">Bluesky</a> · <a rel="me" href="{{ meta.meta_data.githubProfile }}">GitHub</a> · <a href="https://www.buymeacoffee.com/mrkapowski">Buy me a coffee</a></p>
       <p>I’ve written about <a href="/paths/#atproto">hosting my own Bluesky data</a>, too.</p>
     </section>

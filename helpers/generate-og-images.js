@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 
 import { renderOgTemplate, renderSiteCard } from './og-template.js';
+import { hashedFilename } from '../config/assets/filename.js';
 import { siteDate, toDate } from '../config/utils/index.js';
 import { calendar } from '../config/filters/archive.js';
 import { formerUrl, identity } from '../config/identity/index.js';
@@ -30,22 +31,35 @@ const ROOT = path.join(import.meta.dirname, '..');
 // hashes the Markdown, so a changed cover needs a change in the file, too.
 const versionOf = svg => createHash('sha256').update(svg).digest('hex').slice(0, 16);
 
-async function writeCard(svg, file) {
+async function renderCard(svg, file) {
   const image = await sharp(Buffer.from(svg)).jpeg({ quality: 91, chromaSubsampling: '4:4:4' }).toBuffer();
   if (image.length >= 1_000_000) throw new Error('Cover too large for Sequoia: ' + file);
-  fs.writeFileSync(file, image);
+  return image;
 }
 
-// Only the explicit og command may update source files. Each Eleventy output
-// directory has its own disposable version index outside the published site.
-export async function generateImages({ root = ROOT, previewDir, force = false } = {}) {
+// Only the explicit og command may update source files. The site and preview
+// use the same JPEGs under content-hashed public names.
+export async function generateImages({ root = ROOT, previewDir, previous, force = false } = {}) {
   const POSTS_DIR = path.join(root, 'src/posts');
-  const imagesDir = path.join(previewDir || path.join(root, 'src'), 'assets/images');
+  const imagesDir = path.join(root, 'src/assets/images');
   const OUTPUT_DIR = path.join(imagesDir, 'social-preview');
-  const cacheFile = previewDir && path.join(root, '.cache', `card-versions-${versionOf(path.resolve(previewDir))}.json`);
-  if (cacheFile) fs.mkdirSync(path.dirname(cacheFile), { recursive: true });
-  const cache = cacheFile && fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, 'utf8')) : {};
-  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  const cards = new Map();
+  fs.mkdirSync(previewDir ? path.join(previewDir, 'assets/images/social-preview') : OUTPUT_DIR, {recursive: true});
+
+  async function publicCard(title, name, svg, version, committed) {
+    const cached = previous?.get(title);
+    const available = cached && fs.existsSync(path.join(previewDir, cached.path));
+    if (!force && !committed && available && cached.version === version) {
+      cards.set(title, cached);
+      return;
+    }
+    const bytes = committed ? fs.readFileSync(committed) : await renderCard(svg, name);
+    const publicPath = '/assets/images/' + hashedFilename(name, bytes);
+    if (!available || cached.path !== publicPath || force) {
+      fs.writeFileSync(path.join(previewDir, publicPath), bytes);
+    }
+    cards.set(title, {version, path: publicPath});
+  }
 
   const posts = fs
     .readdirSync(POSTS_DIR)
@@ -63,7 +77,9 @@ export async function generateImages({ root = ROOT, previewDir, force = false } 
 
   const { columns, first } = calendar(posts);
   const siteCard = renderSiteCard(columns);
-  await writeCard(siteCard, path.join(imagesDir, 'opengraph-default.jpg'));
+  const siteName = 'opengraph-default.jpg';
+  if (previewDir) await publicCard('', siteName, siteCard, versionOf(siteCard));
+  else fs.writeFileSync(path.join(imagesDir, siteName), await renderCard(siteCard, siteName));
 
   // Each post's ogImage as this run leaves it, and the images renamed posts stopped using:
   // a retired image is deleted after every post is processed, if no post refers to it then.
@@ -83,24 +99,19 @@ export async function generateImages({ root = ROOT, previewDir, force = false } 
     const months = columns[siteDate(date).year - first].cells;
     const svg = renderOgTemplate({ title: data.title, date, months });
     const version = versionOf(svg);
-    const previous = previewDir ? cache[jpegFilename] : data.ogImageVersion;
-
-    const committed = path.join(root, 'src/assets/images/social-preview', jpegFilename);
-    if (!force && previous === version && (previewDir || !isRenamed) && fs.existsSync(jpegPath)) {
-      skipped++;
-    } else if (previewDir && !force && data.ogImage === jpegFilename &&
-               data.ogImageVersion === version && fs.existsSync(committed)) {
-      fs.copyFileSync(committed, jpegPath);
-      skipped++;
-    } else {
-      await writeCard(svg, jpegPath);
-      generated++;
-    }
+    const current = data.ogImage === jpegFilename && data.ogImageVersion === version;
+    const reuse = !force && current && fs.existsSync(jpegPath);
     if (previewDir) {
-      cache[jpegFilename] = version;
+      await publicCard(data.title, 'social-preview/' + jpegFilename, svg, version, reuse && jpegPath);
       continue;
     }
-    if (data.ogImage === jpegFilename && previous === version) continue;
+    if (reuse) {
+      skipped++;
+    } else {
+      fs.writeFileSync(jpegPath, await renderCard(svg, jpegPath));
+      generated++;
+    }
+    if (current) continue;
 
     // A post with its own permalink does not move when its title changes.
     const former = isRenamed && !data.permalink ? formerUrl('post', data.title, data.ogImage) : undefined;
@@ -129,12 +140,7 @@ export async function generateImages({ root = ROOT, previewDir, force = false } 
     }
   }
 
-  if (previewDir) {
-    cache['opengraph-default.jpg'] = versionOf(siteCard);
-    fs.writeFileSync(cacheFile, JSON.stringify(cache));
-    console.log(`[cards] ${generated} rendered, ${skipped} reused, plus the site card.`);
-    return cache;
-  }
+  if (previewDir) return cards;
 
   const stillUsed = new Set(finalImages.values());
   for (const image of retiredImages) {

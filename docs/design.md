@@ -28,13 +28,13 @@ Atkinson Hyperlegible Next is the default, including when JavaScript is disabled
 
 The site card shows the whole archive. On a post, the twelve squares run from January to December of its year. Earlier months use the archive colours. The larger orange square marks the publication month. Later months stay empty, so publishing a new post leaves older cards alone.
 
-[The shared template](../helpers/og-template.js) sets the titles in Atkinson Hyperlegible Next, with iA Writer Duo for the date and address and Noto Emoji for pictographs. The build uses font outlines, so it needs no system font installation. The resulting 1200 × 630 JPEGs have the same names in HTML, JSON Feed and Sequoia.
+[The shared template](../helpers/og-template.js) sets the titles in Atkinson Hyperlegible Next, with iA Writer Duo for the date and address and Noto Emoji for pictographs. The build uses font outlines, so it needs no system font installation. The build hashes the final 1200 × 630 JPEG bytes. HTML, JSON Feed and the branding preview share one lookup for the resulting filenames. The development server keeps this lookup in memory between builds.
 
-`npm run design:build` writes only preview images and a cache under `.cache/`. The deployment's `npm run og` updates the source JPEGs and the `ogImageVersion` in each affected post. Sequoia can then replace the cover on the existing standard.site document. The first run updates the whole archive. Subsequent runs update only changes.
+`npm run design:build` writes to `.cache/design/`. Only the deployment’s `npm run og` updates the source JPEGs and the `ogImageVersion` in each affected post. This field tracks changes to the SVG artwork independently of differences between JPEG encoders. The [source filename](adr/0002-preview-image-name-records-the-slug.md) stays stable when the artwork changes. Sequoia can then replace the cover on the existing standard.site document. The first run updates the whole archive. Subsequent runs update only changes.
 
 ## Three ways in
 
-- **Remember roughly when?** Each column on the homepage represents a year, January at the top. Colour runs from one post to five or more in a month. Blank squares mean no surviving post in this collection. Follow a year into the browser sketched in [Archive Digging](../src/posts/2004-12-07-archive-digging.md). Try [August 2018](http://127.0.0.1:4317/blog/#month-2018-08) with 54 posts. Every populated month is an HTML fragment. The script limits the view to a selection. Without it all 565 titles are available to the browser's Find command.
+- **Remember roughly when?** Each column on the homepage represents a year, January at the top. Colour runs from one post to five or more in a month. Blank squares mean no surviving post in this collection. Follow a year into the browser sketched in [Archive Digging](../src/posts/2004-12-07-archive-digging.md). Try [August 2018](http://127.0.0.1:4317/blog/#month-2018-08) with 54 posts. Every populated month is an HTML fragment. The script limits the view to a selection. Without it all titles are available to the browser's Find command.
 - **Remember the subject?** [Topics](http://127.0.0.1:4317/topics/) counts posts separately from other kinds of writing. [Search](http://127.0.0.1:4317/search/) covers posts, notes and bookmarks. Dates, tags, older and newer neighbours, and links back from other posts keep discovery available on individual pages.
 - **Just browsing?** Short [reading paths](http://127.0.0.1:4317/paths/) connect writing across years, including Linux wireless in 2004 and 2026. Start with [working from home](http://127.0.0.1:4317/paths/#working-from-home). In 2005 the first tip was to get up early. By 2024 the time before work sometimes went on flying a dragon round Pandaria. These are hand-picked sequences. Elsewhere the build finds posts that actually linked to the one being read.
 
@@ -54,7 +54,7 @@ For a new certification, add the `certifications` tag to the post. It automatica
 
 ## Follow and Bookmarks
 
-[Follow](http://127.0.0.1:4317/follow/) uses the existing feed definitions. The copy buttons use the canonical RSS addresses even in the local preview. The [RSS](http://127.0.0.1:4317/follow/#making-the-rounds) and [social media](http://127.0.0.1:4317/follow/#social-media) paths also link to their wider topic archives. [Sharing links](http://127.0.0.1:4317/bookmarks/0/#sharing-links) lives alongside the searchable bookmark list. All bookmarks and reading paths remain available with JavaScript disabled.
+[Follow](http://127.0.0.1:4317/follow/) uses the existing feed definitions. The copy buttons use the canonical RSS addresses even in the local preview. The page links to [Elsewhere](http://127.0.0.1:4317/follow/#follow-me-elsewhere) and the [social media reading path](http://127.0.0.1:4317/follow/#social-media). [Sharing links](http://127.0.0.1:4317/bookmarks/0/#sharing-links) lives alongside the searchable bookmark list. All bookmarks and reading paths remain available with JavaScript disabled.
 
 ### Where those links led
 
@@ -100,19 +100,19 @@ The optional opening phrases in [paintslam.js](../config/filters/paintslam.js) a
 
 ## The archive as a source
 
-The [June 2005 screenshot](../recovery/pixel-meadow/june-2005.jpg) has a linked contents list, five addressable positions and [four recovered drafts](../recovery/pixel-meadow/README.md). Those drafts are separate from the published archive. Keep the source and the transcriptions together.
+The [June 2005 screenshot](../src/assets/images/pixel-meadow/june-2005.jpg) shows five posts. The four recovered posts live alongside the fifth in [`src/posts/`](../src/posts/) and appear in the regular May and June archives. The design preview links each title to its blog page and each “Original” link to its position in the screenshot.
 
 The same Eleventy collections supply HTML, [post metadata](http://127.0.0.1:4317/archive/posts.json), [bookmarks](http://127.0.0.1:4317/bookmarks/data.json) and the existing Atom, RSS and JSON feeds. [OPML](http://127.0.0.1:4317/follow/feeds.opml) imports one feed per stream. The downloads use canonical production URLs. A single author h-card sits inside each listing's h-feed, following [your parser investigation](../src/posts/2019-01-25-k-theme-mf2-markup-update.md). A complete post has its own h-entry, author, date, categories, URL and content.
 
 ## Run and review
 
-`npm start` serves the site at [localhost:3000](http://localhost:3000/) and rebuilds it as you edit. `npm run build` writes the production site to `dist/`, including analytics. Run `npm run check` to verify that output.
+`npm start` serves the site at [localhost:3000](http://localhost:3000/) and rebuilds it as you edit. `npm run build` writes the production site to `dist/`. Run `npm run check` to verify that output.
 
-For the unpublished comparison pages, use `npm run design` on port 4317. The alternate entry point adds the four recovered drafts, their source screenshot and the branding proofs. It sets `noindex` throughout. To build and check that preview separately, run `npm run design:build` and `npm run design:check`. Keep `.cache/design/` and `.cache/serve/` local.
+For the unpublished comparison pages, use `npm run design` on port 4317. The alternate entry point adds the historical homepage, its screenshot and the branding proofs. It sets `noindex` throughout. To build and check that preview separately, run `npm run design:build` and `npm run design:check`. Keep `.cache/design/` and `.cache/serve/` local.
 
-All three commands share the same templates, PostCSS and esbuild pipeline. The homepage embeds the compiled CSS. Other pages link to that same stylesheet. The head script reads the saved font preference before loading styles and only preloads Atkinson when selected. The build checks therefore expect zero unconditional font preloads. Paintslam adds its own CSS. Each compiled stylesheet and script URL carries a hash of the file, so editing the diary styles leaves the other URLs intact. The search page waits for interaction before loading the index. Notes use the same UTC permalinks as the published site.
+All three commands share the same templates, PostCSS and esbuild pipeline. The homepage embeds the compiled CSS. Other pages link to that same stylesheet. The head script reads the saved font preference before loading styles and only preloads Atkinson when selected. The build checks therefore expect zero unconditional font preloads. Paintslam adds its own CSS. Each compiled stylesheet and script has a content hash in its filename, so editing the diary styles leaves the other URLs intact. The search page waits for interaction before loading the index. Notes use the same UTC permalinks as the published site.
 
-The supplied PNGs and screenshot are unmodified. The original Podium licence was absent from the supplied ZIP. Confirm its terms for the outlined logo before publishing.
+The supplied PNGs and screenshot are unmodified. Chris confirmed the current use of the outlined Podium wordmark on the site and social covers on 24 December 2026.
 
 The [Former URL map](../config/identity/redirects.js) drives redirects and backlinks. The restored `/rewriting-history/` and `/2021/05/21/summer-of-certifications/` addresses and earlier redirects recovered 29 Post-to-Post relationships. The obsolete imprint has been removed.
 

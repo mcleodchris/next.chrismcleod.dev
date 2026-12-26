@@ -1,8 +1,10 @@
 ---
 title: Looking For a Designer
 date: 2005-05-30
+tags:
+  - design
+  - job
 archived: true
-recoveredFrom: june-2005.jpg
 ---
 
 My employer is looking to mount a major campaign to revamp their web presence. This would include a public website, client extranet and internal intranet.

@@ -9,14 +9,16 @@
  */
 
 import fs from 'fs';
-import { createHash } from 'node:crypto';
 import path from 'path';
 import { XMLValidator, XMLParser } from 'fast-xml-parser';
 import {inspectPublication} from './sequoia-state.js';
 import {builtSite, summarise} from './built-site.js';
+import {compiledAssets, invalidAssetReferences} from './check-assets.js';
 import {checkLinks, checkSitemap} from './check-links.js';
+import {deploymentChecks} from './check-deployment.js';
 import { readFrontMatter } from './front-matter.js';
 import { walk } from './walk.js';
+import meta from '../src/_data/meta.js';
 
 const ROOT = path.join(import.meta.dirname, '..');
 
@@ -49,6 +51,7 @@ const disallow = text => summarise(htmlFiles.filter(f => readHtml(f).includes(te
 const checks = {
   'no-undefined-attributes': () => disallow('="undefined"'),
   'no-sequoia-widgets': () => disallow('<sequoia-'),
+  'no-umami-script': () => disallow('ping.chrismcleod.dev/script.js'),
 
   'no-system-tag-pages': () => {
     const bad = SYSTEM_TAG_PAGES.filter(name => fs.existsSync(path.join(dir, 'tags', name)));
@@ -159,7 +162,13 @@ const checks = {
   },
 
   'internal-links': () => checkLinks(site),
-  ...(!preview && {'sitemap-coverage': () => checkSitemap(site)}),
+  ...(!preview && {
+    'sitemap-coverage': () => checkSitemap(site),
+    'deployment-inputs': () => {
+      deploymentChecks(dir);
+      return null;
+    }
+  }),
 
   'video-embeds': () => {
     const problems = [];
@@ -183,7 +192,7 @@ const checks = {
   // links to is the post's Sequoia path, resolved from its title.
   'sequoia-slugs-resolve': () => {
     const missing = [];
-    for (const {path: postPath} of inspectPublication(ROOT).posts) {
+    for (const {path: postPath} of inspectPublication(ROOT, {outputDir: dir}).posts) {
       if (!fs.existsSync(path.join(dir, postPath, 'index.html'))) missing.push(postPath);
     }
     return summarise(missing);
@@ -226,25 +235,7 @@ const checks = {
     return error('meta[name="robots"]').attr('content') === 'noindex' ? null : '404 should be noindex';
   },
 
-  'asset-content-versions': () => {
-    const urls = new Set();
-    for (const file of htmlFiles) {
-      for (const [, url] of readHtml(file).matchAll(/(?:href="|src="|import\(")(\/assets\/(?:css|scripts)\/[^"]+)"/g)) {
-        urls.add(url);
-      }
-    }
-    const problems = [];
-    for (const url of urls) {
-      const [pathname, version] = url.split('?');
-      const file = path.join(dir, pathname);
-      if (!fs.existsSync(file)) problems.push(`missing ${pathname}`);
-      else {
-        const hash = createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 12);
-        if (version !== `v=${hash}`) problems.push(`incorrect content version for ${url}`);
-      }
-    }
-    return summarise(problems);
-  },
+  'asset-content-versions': () => summarise(invalidAssetReferences(site, compiledAssets(dir))),
 
   'homepage-fonts': () => {
     const $ = loadDom(path.join(dir, 'index.html'));
@@ -254,15 +245,19 @@ const checks = {
       fs.existsSync(path.join(dir, font)) ? null : 'missing Atkinson font or conditional preload';
   },
 
-  'og-image-is-image': () => {
+  'social-cover-links': () => {
     const problems = new Set();
+    const fallback = site.page('/')('meta[property="og:image"]').attr('content');
     for (const file of htmlFiles) {
-      const match = readHtml(file).match(/<meta property="og:image" content="([^"]*)"/);
-      if (!match) continue;
-      const url = new URL(match[1]);
-      if (!/^https?:\/\/.+\.(jpe?g|png|webp)(?:\?v=[a-f0-9]{16})?$/i.test(match[1]) ||
-          (url.pathname.startsWith('/assets/images/') && !fs.existsSync(path.join(dir, decodeURIComponent(url.pathname))))) {
-        problems.add(`${rel(file)}: ${match[1]}`);
+      const $ = loadDom(file);
+      if (!$('meta[property="og:title"]').length) continue;
+      const image = $('meta[property="og:image"]').attr('content');
+      const url = URL.parse(image);
+      if (url?.origin !== meta.url || !/\.[a-f0-9]{12}\.jpe?g$/.test(image) ||
+          $('meta[name="twitter:image"]').attr('content') !== image ||
+          (!$('article.post.h-entry').length && image !== fallback) ||
+          !fs.existsSync(path.join(dir, decodeURIComponent(url.pathname)))) {
+        problems.add(`${rel(file)}: ${image}`);
       }
     }
     return summarise([...problems]);

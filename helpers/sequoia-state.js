@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {identity} from '../config/identity/index.js';
 import config from '../sequoia.json' with {type: 'json'};
 import {readFrontMatter} from './front-matter.js';
+import {publicationSource} from './sequoia-content.js';
 
 const did = config.publicationUri.split('/')[2];
 const document = 'site.standard.document';
@@ -20,7 +21,10 @@ function validUri(uri, collection) {
 }
 
 // Read-only in checks. Only the deployment writes the repaired keys to disk.
-export function inspectPublication(root) {
+export function inspectPublication(
+  root,
+  {outputDir = join(root, config.outputDir), prepared = false} = {}
+) {
   const state = JSON.parse(readFileSync(join(root, stateFile), 'utf8'));
   if (state.publication?.uri !== config.publicationUri || !Object.keys(state.posts).length) {
     throw new Error('Missing publication state or unexpected publication URI.');
@@ -42,6 +46,8 @@ export function inspectPublication(root) {
 
   const posts = [];
   const changes = [];
+  // Keep the CLI's exact input bytes separate from the public recovery plan.
+  const inputs = new Map();
   const paths = new Set();
   let renamed = false;
   for (const file of globSync('src/posts/**/*.md', {cwd: root})) {
@@ -69,10 +75,12 @@ export function inspectPublication(root) {
     const saved = state.posts[file];
     const post = {file, path, atUri, bskyPostRef: saved?.bskyPostRef};
     posts.push(post);
-    if (saved?.contentHash !== createHash('sha256').update(source).digest('hex')) changes.push(post);
+    const input = prepared ? source : publicationSource(source, data, outputDir);
+    inputs.set(file, input);
+    if (saved?.contentHash !== createHash('sha256').update(input).digest('hex')) changes.push(post);
   }
   if (owners.size) throw new Error('Review deleted published Posts: ' + [...owners.values()].join(', '));
-  return {state, posts, renamed, changes};
+  return {state, posts, renamed, changes, inputs};
 }
 
 // Public, read-only PDS checks. A missing local key never proves a Post is new.

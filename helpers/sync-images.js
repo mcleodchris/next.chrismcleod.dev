@@ -9,12 +9,11 @@
  *    (--reprobe probes every probe-sourced entry again).
  * 3. Clears the variants of every image whose basename another URL shares,
  *    because the CDN's flat resized/ folder holds only one set per basename.
- * Entries are only ever added or updated, never deleted, and the file is
- * written atomically.
+ * 4. Atomically saves only originals referenced by the site's public sources.
  */
 
 import {mageSettings, openSnapshot} from './snapshot.js';
-import {normaliseUrl} from '../config/images/manifest.js';
+import {isCdnImage, normaliseUrl} from '../config/images/manifest.js';
 import {
   collidingBasenames,
   mageEntry,
@@ -23,7 +22,7 @@ import {
   scanContentUrls
 } from './image-probe.js';
 
-async function updateMage(images, origin, token) {
+async function updateMage(images, inventory, origin, token) {
   if (!token) {
     console.warn('[images:sync] MAGE_API_TOKEN is not set; skipping mage');
     return 0;
@@ -52,6 +51,9 @@ async function updateMage(images, origin, token) {
   }
   let count = 0;
   for (const record of records) {
+    // Even a partial upload can occupy the shared resized filename.
+    if (typeof record?.original === 'string' && isCdnImage(record.original))
+      inventory.add(normaliseUrl(record.original));
     const entry = mageEntry(record);
     if (!entry) continue;
     images[normaliseUrl(record.original)] = entry;
@@ -68,10 +70,23 @@ export async function syncImages(
 ) {
   const snapshot = openSnapshot(file, {images: {}});
   const {images} = snapshot.data;
-  const mage = await updateMage(images, origin, token);
-  const toProbe = contentUrls.filter(url =>
-    reprobe ? images[url]?.source !== 'mage' : !images[url]
-  );
+  const referenced = new Set(Array.from(contentUrls, normaliseUrl));
+  const inventory = new Set([...Object.keys(images), ...referenced]);
+  const mage = await updateMage(images, inventory, origin, token);
+
+  // Check all uploads, but keep unreferenced URLs out of both Git and CI logs.
+  const collisions = new Set([...collidingBasenames(inventory).values()].flat());
+  const colliding = [...referenced].filter(url => collisions.has(url));
+  const toProbe = [...referenced].filter(url => {
+    const entry = images[url];
+    if (!entry) return true;
+    if (entry.source === 'mage') return false;
+    // An empty object marks a collision. A complete probe always has format
+    // keys, even when every size is absent. Only retry a collision when the
+    // inventory is available and the other original is gone.
+    if (!Object.keys(entry.variants).length) return mage > 0 && !collisions.has(url);
+    return reprobe;
+  });
   const unreachable = [];
   await mapLimit(toProbe, 4, async url => {
     try {
@@ -81,13 +96,11 @@ export async function syncImages(
     }
   });
 
-  const urls = [...Object.keys(images), ...contentUrls];
-  const colliding = [...collidingBasenames(urls).values()].flat();
   for (const url of colliding) {
     if (images[url]) images[url].variants = {};
   }
 
-  const keys = Object.keys(images).sort();
+  const keys = [...referenced].filter(url => images[url]).sort();
   const sorted = Object.fromEntries(keys.map(url => [url, images[url]]));
   const updated = snapshot.save({version: 1, images: sorted});
   return {
@@ -115,7 +128,7 @@ if (import.meta.main) {
       `[images:sync] incomplete probes, changes skipped:\n  ${unreachable.join('\n  ')}`
     );
   console.log(
-    `[images:sync] ${count} entries; ${mage} from mage, ${probed} probed, ` +
+    `[images:sync] ${count} entries; ${mage} Mage records read, ${probed} probed, ` +
       `${colliding.length} collision-only, ${unreachable.length} unreachable; ` +
       (updated ? 'data/images.json updated' : 'no change')
   );

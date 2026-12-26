@@ -1,6 +1,10 @@
-import { test } from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import { compiledAsset, registerAssets } from './compiled.js';
+import {createHash} from 'node:crypto';
+import Eleventy from '@11ty/eleventy';
+import {compiledAsset, registerAssets} from './compiled.js';
+
+const hash = content => createHash('sha256').update(content).digest('hex').slice(0, 12);
 
 test('a build compiles once and only changed bytes invalidate an asset URL', async () => {
   let builds = 0;
@@ -12,7 +16,7 @@ test('a build compiles once and only changed bytes invalidate an asset URL', asy
   const [url, content] = await Promise.all([css.url(), css.content()]);
   assert.equal(builds, 1);
   assert.equal(content, bytes);
-  assert.match(url, /^\/assets\/css\/example\.css\?v=[a-f0-9]{12}$/);
+  assert.equal(url, `/assets/css/example.${hash(content)}.css`);
   css.reset();
   assert.equal(await css.url(), url);
   bytes = 'body{color:red}';
@@ -21,23 +25,37 @@ test('a build compiles once and only changed bytes invalidate an asset URL', asy
   assert.equal(await css.content(), bytes);
 });
 
-test('the template shortcodes use the same bytes and URLs as the public assets', async () => {
-  const files = new Map();
-  const shortcodes = {};
-  registerAssets({
-    on() {},
-    addTemplate(name, render, data) {
-      files.set(data.permalink, render);
-    },
-    addShortcode(name, fn) {
-      shortcodes[name] = fn;
+test('Eleventy emits the linked filenames and inline CSS across edits and reverts', async () => {
+  let css, js;
+  const site = new Eleventy({
+    configPath: [],
+    input: 'config/assets',
+    runMode: 'watch',
+    config(config) {
+      registerAssets(config, {
+        style: compiledAsset('./src/assets/css/design.css', async () => css),
+        script: compiledAsset('./src/assets/scripts/design.js', async () => js)
+      });
+      config.addTemplate(
+        'sample.njk',
+        `<link href="{% assetUrl 'style' %}"><script src="{% assetUrl 'script' %}"></script><style>{% siteCss %}</style>`
+      );
     }
-  }, {
-    style: compiledAsset('./src/assets/css/design.css', async () => 'body{}'),
-    script: compiledAsset('./src/assets/scripts/design.js', async () => 'init()')
   });
-  assert.equal(await shortcodes.siteCss(), await files.get('/assets/css/design.css')());
-  const url = await shortcodes.assetUrl('script');
-  assert.match(url, /^\/assets\/scripts\/design\.js\?v=[a-f0-9]{12}$/);
-  assert.equal(await files.get(url.split('?')[0])(), 'init()');
+
+  for ([css, js] of [
+    ['body{}', 'init()'],
+    ['p{}', 'init()'],
+    ['p{}', 'update()'],
+    ['body{}', 'init()']
+  ]) {
+    const output = new Map((await site.toJSON()).map(page => [page.url, page.content]));
+    const style = `/assets/css/design.${hash(css)}.css`;
+    const script = `/assets/scripts/design.${hash(js)}.js`;
+    assert.deepEqual(output, new Map([
+      [style, css],
+      [script, js],
+      ['/sample/', `<link href="${style}"><script src="${script}"></script><style>${css}</style>`]
+    ]));
+  }
 });

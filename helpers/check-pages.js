@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {builtSite} from './built-site.js';
+import {checkedCover, compiledAssets} from './check-assets.js';
 import {checkFeeds} from './check-feeds.js';
 import sharp from 'sharp';
 import {identity} from '../config/identity/index.js';
@@ -17,7 +18,7 @@ import legacyRedirects from '../src/_data/legacyRedirects.json' with {type: 'jso
 
 const preview = process.argv.includes('--preview');
 const root = preview ? '.cache/design' : 'dist';
-const {read, page, files} = builtSite(root);
+const {read, page, files, rel} = builtSite(root);
 const count = dir =>
   readdirSync('src/' + dir).filter(name => name.endsWith('.md')).length;
 const home = page('/');
@@ -34,17 +35,24 @@ for (const [from, to] of Object.entries(legacyRedirects)) {
   assert.ok(existsSync(root + to + 'index.html'), to);
 }
 
-// The shared build checker verifies each linked version against its file bytes.
-// Check that pages use those files, including the inlined homepage.
-const css = read('/assets/css/design.css');
+// Match the exact files in this build, including the CSS inlined on the homepage.
+const assets = compiledAssets(root);
+function assetPath(name) {
+  assert.ok(assets.has(name), `Missing compiled asset: ${name}`);
+  return assets.get(name).path;
+}
+const stylesheet = name => `link[rel="stylesheet"][href="${assetPath(name + '.css')}"]`;
+const moduleScript = name => `script[type="module"][src="${assetPath(name + '.js')}"]`;
+const css = read(assetPath('design.css'));
 assert.equal(home('head style').text(), css);
 assert.equal(home('head link[rel=stylesheet]').length, Number(preview));
-assert.equal(existsSync(root + '/assets/css/recovery.css'), preview);
-assert.doesNotMatch(css, /\.(transcript|facsimile|history)\b/);
+assert.equal(assets.has('recovery.css'), preview);
+if (preview) assert.equal(home(stylesheet('recovery')).length, 1);
+assert.doesNotMatch(css, /\.history\b/);
 assert.ok(!existsSync(root + '/imprint/'));
-assert.equal(home('script[src^="/assets/scripts/design.js?v="]').length, 1);
-assert.equal(index('link[href^="/assets/css/design.css?v="]').length, 1);
-assert.equal(index('link[href^="/assets/css/paintslam.css"]').length, 0);
+assert.equal(home(moduleScript('design')).length, 1);
+assert.equal(index(stylesheet('design')).length, 1);
+assert.equal(index(stylesheet('paintslam')).length, 0);
 const atkinson = '/assets/fonts/atkinson/AtkinsonHyperlegibleNextVF-Variable.woff2';
 const settings = home('.mast .tools #reading-settings[popover]');
 const settingsButton = home('.mast .tools button[popovertarget="reading-settings"]');
@@ -98,7 +106,7 @@ while (nextPage) {
   assert.ok(!notePages.has(nextPage), nextPage);
   notePages.add(nextPage);
   const stream = page(nextPage);
-  assert.equal(stream('link[href^="/assets/css/notes.css?v="]').length, 1);
+  assert.equal(stream(stylesheet('notes')).length, 1);
   assert.equal(stream('.pages [rel=prev]').attr('href'), previousPage);
   assert.equal(stream('.notebook header a[href="/follow/#notes"]').length, 1);
   let previousDay;
@@ -231,19 +239,16 @@ const cardUrls = new Map();
 async function checkCard(doc, path, alt) {
   const url = doc('meta[property="og:image"]');
   assert.equal(url.length, 1);
-  const expected = new URL(path, home('link[rel=canonical]').attr('href'));
-  const actual = new URL(url.attr('content'));
-  assert.match(actual.search, /^\?v=[a-f0-9]{16}$/);
-  assert.equal(actual.origin + actual.pathname, expected.href);
+  const {body} = checkedCover(root, url.attr('content'), path);
   assert.equal(doc('meta[name="twitter:image"]').attr('content'), url.attr('content'));
   const label = doc('meta[property="og:image:alt"]').attr('content');
   assert.ok(label?.includes(alt), label);
   assert.equal(doc('meta[name="twitter:image:alt"]').attr('content'), label);
-  const {format, width, height} = await sharp(root + path).metadata();
+  const {format, width, height} = await sharp(body).metadata();
   assert.deepEqual([format, width, height], ['jpeg', 1200, 630]);
   assert.equal(doc('meta[property="og:image:width"]').attr('content'), String(width));
   assert.equal(doc('meta[property="og:image:height"]').attr('content'), String(height));
-  return actual.href;
+  return new URL(url.attr('content')).href;
 }
 const fallback = await checkCard(
   home,
@@ -289,6 +294,15 @@ for (const [i, post] of posts.entries()) {
   );
   assert.ok(post.tags.every(tag => !SYSTEM_TAGS.includes(tag)));
 }
+// Every generated cover has one public URL. Catch stale versions and source
+// JPEGs accidentally copied into the release alongside their hashed files.
+const expectedCards = new Set([fallback, ...cardUrls.values()].map(url => pathname(url).normalize()));
+const actualCards = new Set(files.map(file => '/' + rel(file)).filter(path =>
+  path.startsWith('/assets/images/social-preview/') || path.startsWith('/assets/images/opengraph-default.')
+));
+assert.equal(expectedCards.size, posts.length + 1);
+assert.deepEqual(actualCards, expectedCards, 'Cover files must match the published URLs exactly');
+
 const saved = page('/bookmarks/0/');
 const entries = saved('body.h-feed .saved article.h-entry');
 assert.equal(entries.length, bookmarks.length);
@@ -372,6 +386,8 @@ assert.equal(home('.plot i:not([data-level="0"])').length, index('.month').lengt
 const about = page('/about/');
 const hub = page('/paths/');
 const subscriptions = page('/follow/');
+assert.equal(subscriptions('h2#follow-me-elsewhere').length, 1);
+assert.equal(page('/roadmap/')('main a[href="/follow/feeds.opml"]').length, 1);
 const sources = {
   about: [about, '/about/'],
   follow: [subscriptions, '/follow/'],
@@ -384,8 +400,8 @@ for (const [doc, script] of [
   [saved, 'filter-bookmarks'],
   [subscriptions, 'follow']
 ]) {
-  assert.equal(doc('link[href^="/assets/css/with-paths.css?v="]').length, 1);
-  assert.equal(doc('script[src^="/assets/scripts/' + script + '.js?v="]').length, 1);
+  assert.equal(doc(stylesheet('with-paths')).length, 1);
+  assert.equal(doc(moduleScript(script)).length, 1);
 }
 assert.equal(hub('.paths > section').length, Object.keys(paths).length);
 assert.equal(
@@ -496,23 +512,25 @@ for (const file of files.filter(file => file.endsWith('.pf_fragment'))) {
   indexedNotes.add(url);
 }
 assert.deepEqual(indexedNotes, notes);
-assert.equal(home('script[src^="https://ping.chrismcleod.dev/"]').length, preview ? 0 : 1);
 if (preview) {
+  const proof = page('/ideas/branding/');
+  const choices = proof('#posts option').toArray().map(option =>
+    new URL(option.attribs.value, fallback).href
+  );
+  assert.deepEqual(choices, [...cardUrls.values()]);
+  assert.equal(new URL(proof('#cover img').attr('src'), fallback).href, choices[0]);
+  assert.equal(new URL(proof('.cards img').last().attr('src'), fallback).href, fallback);
   const history = page('/archive/pixel-meadow/');
-  const drafts = history('.history li a[href^="/archive/pixel-meadow/"]');
-  assert.equal(drafts.length, 4);
-  for (const link of drafts) {
+  assert.equal(index('#month-2005-06 a[href="/archive/pixel-meadow/"]').length, 1);
+  assert.deepEqual(readdirSync(root + '/archive/pixel-meadow/'), ['index.html']);
+  const originals = history('.history li a[href^="/blog/"]');
+  assert.equal(new Set(hrefs(originals)).size, 5);
+  for (const link of originals) {
     const url = history(link).attr('href');
-    const draft = page(url);
-    assert.equal(draft('h1').text(), history(link).text());
-    assert.ok(draft('.transcript .prose').text().length > 1000);
-    assert.equal(draft('[data-pagefind-body],.h-entry').length, 0);
-    assert.ok(!read('/sitemap.xml').includes(url));
-    assert.ok(!read('/archive/posts.json').includes(url));
-    assert.ok(!read('/follow/blog/feed.json').includes(url));
+    assert.equal(page(url)('article.h-entry h1.p-name').text(), history(link).text());
+    assert.equal(index(`.month .h-entry a.u-url[href="${url}"]`).length, 1);
   }
-  console.log('Verified the four separate Pixel Meadow drafts.');
-
+  console.log('Verified all five Pixel Meadow links to the blog archive.');
 } else {
   for (const path of ['/archive/pixel-meadow/', '/pixel-meadow/june-2005.jpg', '/ideas/branding/']) {
     assert.ok(!existsSync(root + path), 'Preview content in production: ' + path);
@@ -526,7 +544,7 @@ if (preview) {
 
 const logs = hobby();
 const years = Object.keys(logs);
-if (years.length) assert.match(read('/assets/css/paintslam.css'), /\.logitem\{/);
+if (years.length) assert.match(read(assetPath('paintslam.css')), /\.logitem\{/);
 const totals = new Map();
 for (const {completedDate, modelCount} of Object.values(logs).flat()) {
   const month = formatDate(completedDate, 'YYYY-MM');
@@ -535,8 +553,8 @@ for (const {completedDate, modelCount} of Object.values(logs).flat()) {
 for (const [year, entries] of Object.entries(logs)) {
   const url = `/paintslam/${year}/`;
   const doc = page(url);
-  assert.equal(doc('link[href^="/assets/css/paintslam.css?v="]').length, 1);
-  assert.equal(doc('link[href^="/assets/css/design.css?v="]').length, 1);
+  assert.equal(doc(stylesheet('paintslam')).length, 1);
+  assert.equal(doc(stylesheet('design')).length, 1);
   assert.equal(doc('h1').text().trim(), 'Paintslam ' + year);
   for (const id of ['miniatures', 'hobby-backlog']) {
     const card = doc(`.then a[href="/paths/#${id}"]`).closest('section');

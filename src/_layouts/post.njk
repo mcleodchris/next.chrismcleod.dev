@@ -33,12 +33,6 @@ section: Blog
   <a href="https://brid.gy/publish/mastodon" hidden></a>
 </article>
 <div class="after">
-  {% if designPreview and page.url == '/blog/six-tips-for-working-from-home/' %}
-    <a class="facsimile" href="/archive/pixel-meadow/#home">
-      <img width="254" height="340" src="/pixel-meadow/latest_little_thing.svg" loading="lazy" alt="">
-      See this post on the original June 2005 homepage →
-    </a>
-  {% endif %}
   {% set citations = index.citedBy(page.url) %}
   {% if path %}
     <section class="path-end">

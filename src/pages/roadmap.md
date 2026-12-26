@@ -24,6 +24,4 @@ This page is an aspirational list of all the things I want to do to improve this
 - 🔲 Add "Universal Timeline" of all site content on one page (a la social media feed)
 - ✅ NEW DESIGN
 - 🔲 Display World of Warcraft character profiles
-- 🔲 Add Blogroll page
-- 🔲 Add blogroll OPML
-- 🔲 Add feed OPML option
+- ✅ Offer [all three feeds in one OPML file](/follow/feeds.opml)

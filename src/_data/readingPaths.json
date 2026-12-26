@@ -24,15 +24,6 @@
       "music-helps-make-memories"
     ]
   },
-  "pixel-meadow": {
-    "name": "The Pixel Meadow years",
-    "slugs": [
-      "do-you-remember-the-first-time",
-      "about-elastic-layouts",
-      "does-your-blog-design-influence-what-you-write",
-      "lets-try-this-again"
-    ]
-  },
   "saving-the-blog": {
     "name": "Saving the blog",
     "slugs": [
@@ -119,40 +110,19 @@
       "soaring"
     ]
   },
-  "learning-azure": {
-    "name": "Learning Azure",
-    "about": "In 2019 I asked how to get started with PHP on Azure. Five years and a few exams later, I got an 18-year-old PHP app running there.",
-    "slugs": [
-      "azure",
-      "summer-of-certifications",
-      "microsoft-certified-azure-developer-associate",
-      "microsoft-certified-azure-devops-engineer-expert",
-      "adventures-in-containerising-a-legacy-php-app-for-azure"
-    ]
-  },
   "always-be-learning": {
     "name": "Always be learning",
     "about": "I struggled through Power Platform and loved the Azure AI course that followed. A chance conversation at work got me studying site reliability. I even fitted a green software course into a couple of lunch breaks.",
     "topic": "certifications",
     "slugs": [
+      "summer-of-certifications",
       "microsoft-certified-power-platform-fundamentals",
       "microsoft-certified-azure-ai-fundamentals",
       "microsoft-certified-microsoft-365-fundamentals",
+      "microsoft-certified-azure-developer-associate",
+      "microsoft-certified-azure-devops-engineer-expert",
       "certified-devops-institute-site-reliability-engineering-fundamentals",
       "green-software-for-practitioners-lfc131"
-    ]
-  },
-  "making-the-rounds": {
-    "name": "Making the rounds",
-    "follow": "In December I made a blog you could only read in a feed reader. By January I was writing about how much I missed visiting people’s websites.",
-    "topic": "feeds",
-    "topicLabel": "More on RSS and feeds",
-    "slugs": [
-      "rss-reader-recommendations",
-      "links-page-improvements",
-      "blogging-is-where-its-at-again",
-      "so-about-that-feed-reader-only-blog-idea",
-      "visiting-websites"
     ]
   },
   "social-media": {
