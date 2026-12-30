@@ -1,9 +1,10 @@
 import getHobbyData from './hobby.js';
 
-export default function() {
-  const years = Object.keys(getHobbyData()).map(Number);
+export default function () {
+  const logs = getHobbyData();
+  const latest = Object.keys(logs).findLast(year => logs[year].length);
   return {
     photos: 'https://chrismcleod.photos/',
-    paintslam: years.length ? `/paintslam/${Math.max(...years)}/` : null
+    paintslam: latest ? `/paintslam/${latest}/` : null
   };
 }

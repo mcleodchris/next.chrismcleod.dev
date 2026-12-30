@@ -28,12 +28,13 @@ const {bookmarks} = JSON.parse(read('/bookmarks/data.json'));
 const hrefs = links => links.toArray().map(link => link.attribs.href);
 const pathname = url => decodeURI(new URL(url).pathname);
 
-for (const [from, to] of Object.entries(legacyRedirects)) {
+function checkRedirect(from, to) {
   const redirect = page(from);
   assert.equal(redirect('a').attr('href'), to, from);
   assert.equal(redirect('meta[http-equiv="refresh"]').attr('content'), '0; url=' + to, from);
   assert.ok(existsSync(root + to + 'index.html'), to);
 }
+for (const [from, to] of Object.entries(legacyRedirects)) checkRedirect(from, to);
 
 // Match the exact files in this build, including the CSS inlined on the homepage.
 const assets = compiledAssets(root);
@@ -550,6 +551,9 @@ if (preview) {
 
 const logs = hobby();
 const years = Object.keys(logs);
+const activeYears = years.filter(year => logs[year].length);
+if (activeYears.length) checkRedirect('/paintslam/', `/paintslam/${Math.max(...activeYears)}/`);
+else assert.ok(!existsSync(root + '/paintslam/index.html'));
 if (years.length) assert.match(read(assetPath('paintslam.css')), /\.logitem\{/);
 const totals = new Map();
 for (const {completedDate, modelCount} of Object.values(logs).flat()) {

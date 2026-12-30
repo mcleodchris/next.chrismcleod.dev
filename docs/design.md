@@ -96,7 +96,7 @@ Below the reading paths, [From the archives](http://127.0.0.1:4317/#from-the-arc
 
 ## Paintslam
 
-The [painting diary](http://127.0.0.1:4317/paintslam/2026/) uses the same [hobby snapshot](../data/hobby.json) as the tracker. Rebuilding after a sync adds new years and recalculates the totals. Each row in the painting archive covers January to December. The numbers link directly to months such as [January 2022](http://127.0.0.1:4317/paintslam/2022/#month-2022-01). The diary shows the latest work first. Expand the table for the original order and the running total after each batch.
+The [painting diary](http://127.0.0.1:4317/paintslam/) redirects to the latest year with an entry in the [hobby snapshot](../data/hobby.json). Rebuilding after a sync updates the redirect and recalculates the totals. Each row in the painting archive covers January to December. The numbers link directly to months such as [January 2022](http://127.0.0.1:4317/paintslam/2022/#month-2022-01). The diary shows the latest work first. Expand the table for the original order and the running total after each batch.
 
 The optional opening phrases in [paintslam.js](../config/filters/paintslam.js) are keyed by the date of the last painting session. When a later entry arrives, the page uses its name and date in a short factual introduction until you write a new phrase. Year and month links and the table work without JavaScript. Each year also features [Back to the painting table](http://127.0.0.1:4317/paths/#miniatures) and [Too. Damn. Many.](http://127.0.0.1:4317/paths/#hobby-backlog), using their introductions from the reading paths archive.
 

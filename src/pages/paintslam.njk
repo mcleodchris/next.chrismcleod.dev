@@ -8,4 +8,5 @@ pagination:
 permalink: '/paintslam/{{ theYear }}/index.html'
 eleventyComputed:
   title: 'Paintslam {{ theYear }}'
+  redirectFrom: '{{ "/paintslam/" if page.url == navigation.paintslam }}'
 ---
