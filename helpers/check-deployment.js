@@ -1,4 +1,5 @@
-import {existsSync, readFileSync} from 'node:fs';
+import {hash} from 'node:crypto';
+import {appendFileSync, existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {load} from 'cheerio';
@@ -84,9 +85,9 @@ export function deploymentChecks(dir) {
     checks.push({path, status: 200, body, types});
   }
   const entry = JSON.parse(file('/pagefind/pagefind-entry.json', 'application/json'));
-  const hash = entry.languages?.['en-gb']?.hash;
-  if (!/^en-gb_[a-z0-9]+$/i.test(hash)) throw new Error('Missing Pagefind metadata hash.');
-  file(`/pagefind/pagefind.${hash}.pf_meta`);
+  const index = entry.languages?.['en-gb']?.hash;
+  if (!/^en-gb_[a-z0-9]+$/i.test(index)) throw new Error('Missing Pagefind metadata hash.');
+  file(`/pagefind/pagefind.${index}.pf_meta`);
 
   const body = readFileSync(join(dir, '404.html'));
   for (const path of removed) {
@@ -98,7 +99,9 @@ export function deploymentChecks(dir) {
   for (const reserved of ['_bunny', 'deploys']) {
     if (existsSync(join(dir, reserved))) throw new Error(`Bunny reserves /${reserved}/.`);
   }
-  return checks.concat(edgeRules);
+  // A fresh runner can verify the exact saved build without rebuilding it
+  // or passing the site itself through GitHub Actions outputs.
+  return checks.map(({body, ...check}) => ({...check, sha256: hash('sha256', body)}));
 }
 
 function checkSecurityHeaders(headers) {
@@ -120,7 +123,7 @@ function checkSecurityHeaders(headers) {
 }
 
 async function checkResponse(check, id, request) {
-  const {path, status, location, types, body} = check;
+  const {path, status, location, types, sha256} = check;
   let response;
   try {
     response = await request(origin + path, {redirect: 'manual', signal: AbortSignal.timeout(8000)});
@@ -128,14 +131,15 @@ async function checkResponse(check, id, request) {
     const {headers} = response;
     if (location && headers.get('location') !== location) return 'unexpected redirect target';
     // Edge-generated redirects, blocks and the retired inbox have no deployment header.
-    if (!body) return;
+    if (!types) return;
     if (headers.get('X-Bunny-Deploy') !== id) return 'wrong or missing X-Bunny-Deploy';
     const type = headers.get('content-type')?.split(';')[0].trim().toLowerCase();
     if (types.length && !types.includes(type)) return `expected ${types.join(' or ')}`;
     const actual = Buffer.from(await response.arrayBuffer());
     // Bunny can append one newline to the custom error document.
-    const extraLF = status === 404 && actual.length === body.length + 1 && actual.at(-1) === 10;
-    if (!body.equals(extraLF ? actual.subarray(0, -1) : actual)) return 'body differs from build';
+    const extraLF = status === 404 && actual.at(-1) === 10;
+    if (hash('sha256', actual) !== sha256 &&
+        !(extraLF && hash('sha256', actual.subarray(0, -1)) === sha256)) return 'body differs from build';
     if (path === '/') return checkSecurityHeaders(headers);
   } catch (error) {
     return error.name === 'TimeoutError' ? 'request timed out' : 'request failed';
@@ -144,9 +148,17 @@ async function checkResponse(check, id, request) {
   }
 }
 
-export async function verifyDeployment({dir, id, request = fetch, wait = sleep}) {
+export async function verifyDeployment({dir, id, plan, request = fetch, wait = sleep}) {
   if (!validDeployId(id)) throw new Error('Missing or invalid BUNNY_DEPLOY_ID.');
-  const checks = [...deploymentChecks(dir), {path: `/deploys/${id}/index.html`, status: 403}];
+  const expected = dir ? deploymentChecks(dir) : plan;
+  const required = ['/', '/follow/notes/feed.json', '/follow/blog/feed.json', ...removed];
+  if (!Array.isArray(expected) ||
+      expected.some(check => !check?.path?.startsWith('/') || !Array.isArray(check.types) ||
+        ![200, 404].includes(check.status) || !/^[a-f0-9]{64}$/.test(check.sha256)) ||
+      required.some(path => !expected.some(check => check.path === path))) {
+    throw new Error('Missing or invalid deployment checks.');
+  }
+  const checks = [...expected, ...edgeRules, {path: `/deploys/${id}/index.html`, status: 403}];
   // Require a complete passing round. A stale edge can return different
   // releases across attempts, even when its deployment header is current.
   for (const delay of [0, 5000, 10000, 20000]) {
@@ -165,8 +177,14 @@ export async function verifyDeployment({dir, id, request = fetch, wait = sleep})
   throw new Error(`Public verification failed for ${id}. Check live routing before retrying or rolling back.`);
 }
 
-if (import.meta.main) {
+if (import.meta.main && process.argv[2] === '--plan') {
+  const plan = deploymentChecks('dist');
+  appendFileSync(process.env.GITHUB_OUTPUT, `checks=${JSON.stringify(plan)}\n`);
+} else if (import.meta.main) {
   const id = process.env.BUNNY_DEPLOY_ID;
-  const count = await verifyDeployment({dir: 'dist', id});
+  const source = process.argv[2] === '--saved'
+    ? {plan: JSON.parse(process.env.DEPLOYMENT_CHECKS)}
+    : {dir: 'dist'};
+  const count = await verifyDeployment({...source, id});
   console.log(`Verified ${count} public URLs for ${id}.`);
 }

@@ -525,17 +525,26 @@ test('an incomplete PDS lookup blocks a create before the pending branch is need
   assert.deepEqual(events, []);
 });
 
-test('deployment requires a seeded site, the saved revision and public verification before Mage', () => {
-  const {steps} = load(readFileSync('.github/workflows/deploy-to-bunny.yml', 'utf8')).jobs
-    .build_and_deploy_job;
+const workflow = load(readFileSync('.github/workflows/deploy-to-bunny.yml', 'utf8'));
+
+test('deployment requires a seeded site and exports checks for the saved revision', () => {
+  const {steps, outputs} = workflow.jobs.build_and_deploy_job;
   const target = steps.find(step => step.id === 'target');
   assert.ok(steps.indexOf(target) < steps.findIndex(step => step.id === 'publication'));
   assert.match(target.run, /bunny-sites\.js --preflight/);
   assert.ok(steps.slice(0, steps.indexOf(target)).some(step => step.run?.includes('@bunny.net/cli@0.25.1')));
   const release = steps.find(step => step.id === 'release');
-  assert.match(release.run, /npm run build\s+npm run check\s+node helpers\/publish-site.js --ready/);
+  assert.match(release.run, /npm run build\s+npm run check\s+node helpers\/check-deployment.js --plan/);
+  assert.match(release.run, /revision=\$\(git rev-parse HEAD\).*GITHUB_OUTPUT/);
+  assert.match(release.run, /node helpers\/publish-site.js --ready/);
   assert.equal(release.if, "steps.publication.outputs.ready == 'true'");
-  const [upload, verify, mage] = steps.slice(steps.indexOf(release) + 1);
+  assert.deepEqual(outputs, {
+    ready: '${{ steps.release.outputs.ready }}',
+    revision: '${{ steps.release.outputs.revision }}',
+    checks: '${{ steps.release.outputs.checks }}',
+    deploy_id: '${{ steps.deploy.outputs.deploy_id }}'
+  });
+  const upload = steps.at(-1);
   assert.equal(upload.id, 'deploy');
   assert.match(upload.run, /bunny-sites\.js --deploy/);
   assert.equal(upload.if, "steps.release.outputs.ready == 'true'");
@@ -544,14 +553,35 @@ test('deployment requires a seeded site, the saved revision and public verificat
   assert.equal(upload.env.GIT_CEILING_DIRECTORIES, '${{ github.workspace }}');
   assert.deepEqual(steps.filter(step => step.env?.BUNNYNET_API_KEY), [target, upload]);
   assert.doesNotMatch(JSON.stringify(steps), /bunnycdn-storage-deploy|STORAGE_PASSWORD/);
-  assert.equal(verify.id, 'verify');
-  assert.equal(verify.if, upload.if + " && steps.deploy.outcome == 'success'");
-  assert.deepEqual(verify.env, {BUNNY_DEPLOY_ID: '${{ steps.deploy.outputs.deploy_id }}'});
-  assert.match(verify.run, /node helpers\/check-deployment.js\s+node helpers\/publish-site.js --ready/);
+  const probe = steps.findIndex(step => step.run?.includes('connect-mage.sh'));
+  assert.ok(probe > 0 && probe < steps.findIndex(step => step.run?.includes('data:sync')));
+  assert.doesNotMatch(JSON.stringify(steps), /\/webhook/);
+});
+
+test('retrying Mage rechecks the live build and develop without publishing or uploading', () => {
+  const delivery = workflow.jobs.verify_and_deliver;
+  assert.equal(delivery.needs, 'build_and_deploy_job');
+  assert.equal(delivery.if, "needs.build_and_deploy_job.outputs.ready == 'true'");
+  assert.deepEqual(delivery.permissions ?? workflow.permissions, {contents: 'read'});
+  assert.doesNotMatch(JSON.stringify(delivery), /bunny-sites\.js|ACCESS_KEY|ATP_APP_PASSWORD|npm run build/);
+  assert.equal(delivery.steps[0].with.ref, '${{ needs.build_and_deploy_job.outputs.revision }}');
+  const [verify, tailscale, probe, current, mage] = delivery.steps.slice(-5);
+  assert.equal(verify.run, 'node helpers/check-deployment.js --saved');
+  assert.deepEqual(verify.env, {
+    BUNNY_DEPLOY_ID: '${{ needs.build_and_deploy_job.outputs.deploy_id }}',
+    DEPLOYMENT_CHECKS: '${{ needs.build_and_deploy_job.outputs.checks }}'
+  });
+  assert.match(tailscale.uses, /^tailscale\/github-action@/);
+  assert.equal(probe.run, 'bash helpers/connect-mage.sh');
+  assert.equal(current.run, 'node helpers/publish-site.js --ready');
+  for (const step of [verify, tailscale, probe, current]) {
+    assert.equal(step.if, undefined);
+    assert.equal(step['continue-on-error'], undefined);
+  }
   assert.deepEqual(mage.env, {MAGE_API_TOKEN: '${{ secrets.MAGE_API_TOKEN }}'});
   assert.match(mage.run, /for endpoint in notes\/webhook blog\/webhook/);
   assert.match(mage.run, /--retry 3\b[\s\S]*--output "\$response"/);
   assert.match(mage.run, /--json '\{"mode":"publish"\}' "https:\/\/mage\.chrismcleod\.dev\/\$endpoint"/);
   assert.match(mage.run, /\|\|\s+! jq -e .* "\$response"/);
-  assert.equal(mage.if, upload.if + " && steps.verify.outcome == 'success' && steps.verify.outputs.ready == 'true'");
+  assert.equal(mage.if, "steps.current.outputs.ready == 'true'");
 });

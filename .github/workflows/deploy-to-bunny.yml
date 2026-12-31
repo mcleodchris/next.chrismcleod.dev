@@ -12,7 +12,7 @@ env:
   TZ: Europe/London
 
 permissions:
-  contents: write
+  contents: read
 
 # Runs on develop queue rather than overlap, so two runs never publish or
 # commit generated state at the same time.
@@ -25,19 +25,20 @@ jobs:
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     name: Build and Deploy Job
+    permissions:
+      contents: write
+    outputs:
+      ready: ${{ steps.release.outputs.ready }}
+      revision: ${{ steps.release.outputs.revision }}
+      checks: ${{ steps.release.outputs.checks }}
+      deploy_id: ${{ steps.deploy.outputs.deploy_id }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: &checkout actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
           lfs: false
-      - name: Tailscale
-        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tags: tag:cicd
-          use-cache: true
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -57,6 +58,16 @@ jobs:
           BUNNYNET_API_KEY: ${{ secrets.ACCESS_KEY }}
           BUNNY_PULL_ZONE_ID: ${{ secrets.ZONE_ID }}
         run: node helpers/bunny-sites.js --preflight
+      - &tailscale
+        name: Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:cicd
+          use-cache: true
+      - name: Check Mage connectivity before sync
+        run: bash helpers/connect-mage.sh || echo "::warning::Mage probe failed. Sync steps will try their usual fallback."
       # A repository_dispatch run exists to pick up a Paintslam change, so a
       # failed sync must not deploy the stale snapshot; other runs build from
       # the committed snapshot with a warning.
@@ -111,6 +122,8 @@ jobs:
         run: |
           npm run build
           npm run check
+          node helpers/check-deployment.js --plan
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           node helpers/publish-site.js --ready
       - name: Deploy the saved build to Bunny Sites
         id: deploy
@@ -125,18 +138,35 @@ jobs:
           # with different bytes cannot collide with a live or rollback SHA.
           GIT_CEILING_DIRECTORIES: ${{ github.workspace }}
         run: node helpers/bunny-sites.js --deploy
-      - name: Verify the public deployment and recheck develop
-        id: verify
-        if: steps.release.outputs.ready == 'true' && steps.deploy.outcome == 'success'
+
+  # Re-running failed jobs reuses the successful job's outputs, even when
+  # publication saved a newer revision than the original event SHA.
+  verify_and_deliver:
+    needs: build_and_deploy_job
+    if: needs.build_and_deploy_job.outputs.ready == 'true'
+    name: Verify the live site and deliver via Mage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: *checkout
+        with:
+          ref: ${{ needs.build_and_deploy_job.outputs.revision }}
+      - *node
+      - run: npm ci --ignore-scripts
+      - name: Verify the public deployment against the saved build
         timeout-minutes: 5
         env:
-          BUNNY_DEPLOY_ID: ${{ steps.deploy.outputs.deploy_id }}
-        run: |
-          node helpers/check-deployment.js
-          node helpers/publish-site.js --ready
+          BUNNY_DEPLOY_ID: ${{ needs.build_and_deploy_job.outputs.deploy_id }}
+          DEPLOYMENT_CHECKS: ${{ needs.build_and_deploy_job.outputs.checks }}
+        run: node helpers/check-deployment.js --saved
+      - *tailscale
+      - name: Check Mage connectivity before delivery
+        run: bash helpers/connect-mage.sh
+      - name: Recheck develop and pending publication
+        id: current
+        run: node helpers/publish-site.js --ready
       # Retry both feeds even on unchanged deployments or when one webhook fails.
       - name: Cross-post notes and blog posts via Mage
-        if: steps.release.outputs.ready == 'true' && steps.verify.outcome == 'success' && steps.verify.outputs.ready == 'true'
+        if: steps.current.outputs.ready == 'true'
         env:
           MAGE_API_TOKEN: ${{ secrets.MAGE_API_TOKEN }}
         run: |

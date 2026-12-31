@@ -128,7 +128,9 @@ The search page renders the Pagefind UI without autofocus so the engine and inde
 5. Rebuild and check the saved revision. Confirm the branch tip and recheck the Bunny target before deploying `dist/` as a versioned release.
 6. [Verify the public site](helpers/check-deployment.js) against that build, including its deployment header, feeds, assets, redirects and error pages. Check the branch tip again before calling Mage. A failed check can leave the new website live.
 
-**After an interruption**, check `develop` and `sequoia-pending` before retrying. If the state commit succeeded and no pending branch remains, start a fresh run from the current tip. If the branch remains, reconcile the planned writes against the PDS and Bluesky before releasing it. See [publication setup and recovery](docs/publishing.md) for commands, artifacts and permissions.
+**If only verification or Mage failed**, follow [delivery recovery](docs/publishing.md#retry-verification-or-mage) and use **Re-run failed jobs** for the current release. This repeats the public checks and delivery without publishing or uploading again.
+
+**If the build and deploy job failed**, check `develop` and `sequoia-pending` before retrying. If the state commit succeeded and no pending branch remains, start a fresh run from the current tip. If the branch remains, reconcile the planned writes against the PDS and Bluesky before releasing it. See [publication setup and recovery](docs/publishing.md) for commands, artifacts and permissions.
 
 The first cover refresh can update the entire Post archive at existing addresses. Review the dry run in a disposable checkout before deployment. Use `npm run sequoia:preview` so the preview uses the same [AT Protocol text conversion](docs/publishing.md#post-text-on-at-protocol) as deployment. Keep Sequoia pinned at 0.5.7 while the [log checks](helpers/check-sequoia-publish.js) depend on that version.
 
@@ -138,7 +140,7 @@ The first cover refresh can update the entire Post archive at existing addresses
 
 After public verification passes for the current `develop` revision, CI calls both Mage webhooks in `publish` mode using `MAGE_API_TOKEN`. Mage reads [the blog feed](https://chrismcleod.dev/follow/blog/feed.json) and sends new Post URLs to Mastodon through Bridgy. Sequoia continues to handle Bluesky for Posts.
 
-Both webhooks run even on unchanged deployments and Paintslam updates. If one fails, CI tries the other and reports the failure. The site is already live. Check the deployment log and let the next deployment retry outstanding deliveries.
+Both webhooks run even on unchanged deployments and Paintslam updates. If one fails, CI tries the other and reports the failure. The site is already live. Retry the failed job or let the next deployment pick up outstanding deliveries.
 
 ### Cross-posting notes
 

@@ -57,6 +57,12 @@ Only a verified release still at the tip of `develop` can trigger Mage. The chec
 
 ## Recovery
 
+If the upload succeeded, [retry verification and delivery](publishing.md#retry-verification-or-mage)
+using the checks saved by that run. A fresh local build of the same commit can
+produce different Pagefind files. For example, the Ubuntu and macOS builds of
+`4f8274b5` had the same 908 page fragments in different orders, changing the
+index hash. Keep the original checks for that deployment.
+
 If the CLI or public checks fail, **assume the new version may already be live**. Mage is skipped. Pause further runs, compare the public header with `bunny sites deployments list chrismcleod-dev` and find the preflight ID in the job log. For a transient propagation failure, rerun just the public verifier from the matching saved build with `BUNNY_DEPLOY_ID="$DEPLOY_ID" node helpers/check-deployment.js`. This reads the live site and does not call Mage.
 
 If the serving build is broken, identify the known-good retained ID and use `bunny sites deployments publish "$GOOD_ID" --site chrismcleod-dev`. An unchanged deployment may already be serving that ID. Confirm which deployment is live before switching. Recheck the restored URLs and bytes against that revision. Sites normally retains the live and previous versions. Avoid another deployment until recovery is complete.

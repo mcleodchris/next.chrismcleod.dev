@@ -99,6 +99,22 @@ test('all public routes match a saved build, including the exact versioned asset
   assert.deepEqual(delays, []);
 });
 
+test('a new runner verifies the saved checks without a build and rejects a rollback', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const {options: {dir, ...options}, routes, seen} = fixture(t);
+  const plan = JSON.parse(JSON.stringify(deploymentChecks(dir)));
+  assert.ok(plan.every(check => !('body' in check)));
+  for (const invalid of [undefined, [], plan.slice(1), [...plan, {path: '/', status: 200}],
+    [...plan, {...plan[0], path: '@other.example/'}]]) {
+    await assert.rejects(verifyDeployment({...options, plan: invalid}), /invalid deployment checks/);
+  }
+  assert.deepEqual(seen, []);
+  assert.equal(await verifyDeployment({...options, plan}), routes.size);
+  assert.deepEqual(seen.sort(), [...routes.keys()].sort());
+  routes.get('/follow/blog/feed.json').headers['X-Bunny-Deploy'] = 'older';
+  await assert.rejects(verifyDeployment({...options, plan}), /verification failed/);
+});
+
 test('a stale CDN must serve the entire release in a single passing round', async t => {
   const {options, routes, delays, seen, css} = fixture(t);
   routes.get(css).body = 'old asset';
@@ -114,9 +130,10 @@ test('a stale CDN must serve the entire release in a single passing round', asyn
 
 test('a stale page-specific script blocks delivery even when the main bundles match', async t => {
   const warnings = t.mock.method(console, 'warn', () => {});
-  const {options, routes, follow} = fixture(t);
+  const {options: {dir, ...options}, routes, follow} = fixture(t);
+  const plan = JSON.parse(JSON.stringify(deploymentChecks(dir)));
   routes.get(follow).body = 'old code';
-  await assert.rejects(verifyDeployment(options), /verification failed/);
+  await assert.rejects(verifyDeployment({...options, plan}), /verification failed/);
   assert.ok(warnings.mock.calls[0].arguments[0].includes(follow + ' — body differs'));
 });
 

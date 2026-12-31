@@ -73,6 +73,39 @@ as well as Git. A website rollback leaves previously saved Post state intact.
 
 ## Recover a failed run
 
+### Retry verification or Mage
+
+If **Build and Deploy Job** succeeded and only **Verify the live site and
+deliver via Mage** failed, check the failed step. For a public mismatch, first
+follow [Bunny recovery](bunny-sites.md#recovery). For a temporary DNS or Mage
+failure, use [**Re-run failed jobs**](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs#re-running-failed-jobs-in-a-workflow)
+on the current release. **Re-run all jobs** also runs the publisher and uploader.
+Runs from before this split still use the old workflow. For those runs, let the
+next deployment from current `develop` pick up pending deliveries.
+
+GitHub retains the successful job's saved Git revision, Bunny ID and public
+checks, including SHA-256 digests of the expected files. Each delivery attempt
+checks out that revision, verifies the whole release in one passing round and
+rechecks `develop` and `sequoia-pending` before calling Mage. It has read-only
+repository access and receives no Bunny or AT Protocol credentials. If a newer
+release has taken over, use that release. Mage tracks successful deliveries by
+[URL and destination](https://github.com/mcleodchris/mage.chrismcleod.dev/blob/develop/README.md#delivery-and-retries).
+
+### Diagnose Mage connectivity
+
+The [28 December](https://github.com/mcleodchris/next.chrismcleod.dev/actions/runs/52381553379/attempts/1)
+and [31 December](https://github.com/mcleodchris/next.chrismcleod.dev/actions/runs/52993600468/attempts/1)
+2026 runners reported Tailscale connected, then `ENOTFOUND` during sync and
+curl error 6 on both webhooks. A public CNAME pointing into MagicDNS can
+[resolve without a final address](https://github.com/tailscale/tailscale/issues/7650).
+The [runner setup](../helpers/connect-mage.sh) looks up the alias, asks
+`tailscale ip -4` for the peer and maps just `mage.chrismcleod.dev` in the
+disposable runner's hosts file. HTTPS still verifies the original hostname.
+If peer lookup fails, the probe tries system DNS. Check the setup log and the
+unauthenticated `GET /openapi.json` result before investigating the webhook token.
+Ordinary syncs retain their snapshot fallbacks. A Paintslam dispatch still
+requires a successful data sync.
+
 ### Find the affected Posts
 
 When Sequoia exits unsuccessfully or its output fails verification, look for
