@@ -121,6 +121,9 @@ jobs:
           BUNNY_PULL_ZONE_ID: ${{ secrets.ZONE_ID }}
           EXPECTED_STORAGE_ID: ${{ steps.target.outputs.storage_id }}
           EXPECTED_CURRENT: ${{ steps.target.outputs.current }}
+          # Bunny looks for Git from dist/. Use its content hash so a rebuild
+          # with different bytes cannot collide with a live or rollback SHA.
+          GIT_CEILING_DIRECTORIES: ${{ github.workspace }}
         run: node helpers/bunny-sites.js --deploy
       - name: Verify the public deployment and recheck develop
         id: verify

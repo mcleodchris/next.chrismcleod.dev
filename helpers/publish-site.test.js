@@ -541,6 +541,7 @@ test('deployment requires a seeded site, the saved revision and public verificat
   assert.equal(upload.if, "steps.release.outputs.ready == 'true'");
   assert.equal(upload.env.EXPECTED_CURRENT, '${{ steps.target.outputs.current }}');
   assert.equal(upload.env.EXPECTED_STORAGE_ID, '${{ steps.target.outputs.storage_id }}');
+  assert.equal(upload.env.GIT_CEILING_DIRECTORIES, '${{ github.workspace }}');
   assert.deepEqual(steps.filter(step => step.env?.BUNNYNET_API_KEY), [target, upload]);
   assert.doesNotMatch(JSON.stringify(steps), /bunnycdn-storage-deploy|STORAGE_PASSWORD/);
   assert.equal(verify.id, 'verify');

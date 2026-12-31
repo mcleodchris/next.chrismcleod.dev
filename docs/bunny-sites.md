@@ -37,6 +37,16 @@ The [Bunny wrapper](../helpers/bunny-sites.js) verifies the site name, pull zone
 
 The [CLI result](https://github.com/BunnyWay/cli/blob/v0.25.1/packages/cli/src/commands/sites/deploy.ts#L597-L634) must identify this site, the expected production URL, a valid deployment ID and `live: true`. An unchanged deployment goes through the same checks so Mage can retry outstanding deliveries safely.
 
+CI uses Bunny's [content hash](https://github.com/BunnyWay/cli/blob/v0.25.1/packages/cli/src/commands/sites/deploy-id.ts#L48-L82)
+as the deployment ID. Only the upload step sets `GIT_CEILING_DIRECTORIES` to the
+workspace so the CLI's Git lookup from `dist/` stops before reaching the checkout.
+Recheck that lookup when upgrading the CLI. Identical builds reuse the uploaded
+version. If a later build of the same commit produces different bytes, Bunny
+[protects the live and rollback IDs](https://github.com/BunnyWay/cli/blob/v0.25.1/packages/cli/src/commands/sites/deploy.ts#L146-L198)
+from replacement. Use the confirmed ID in the Actions log for recovery.
+The sitemap sorts by URL and omits modification times for undated pages because
+Eleventy otherwise uses the file creation time of each checkout.
+
 `npm run check` validates the local inputs offline, including retired paths and reserved entries. It recomputes the hashes of the compiled bundles and all social covers from the output bytes. Duplicate versions, unhashed filenames and stale cover references in HTML and JSON Feed fail the checks. After promotion, the [public verifier](../helpers/check-deployment.js) requests the canonical URLs without credentials, cache busters or redirect following. It requires one complete passing round, with up to four attempts separated by 5, 10 and 20 seconds.
 
 - Compare `X-Bunny-Deploy` and decompressed bytes against the saved build for the homepage, both JSON feeds and their newest Note and Post, blog Atom, OPML, publication discovery, search, every compiled stylesheet and script, the default and latest Post cover JPEGs, and Pagefind entry and index metadata. Check content types including `text/plain` for discovery and the homepage security headers.
