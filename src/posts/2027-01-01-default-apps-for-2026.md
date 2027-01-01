@@ -7,6 +7,9 @@ tags:
   - "default-apps"
 description: "An annual tradition: the apps and services I've used as my
   defaults for the previous year"
+ogImage: default-apps-for-2026-preview.jpeg
+ogImageVersion: c1540fa26a16f580
+atUri: "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3n635xlo6uk2g"
 ---
 
 Oh, we're doing this again? Once again, I'm nudged into action other people's blog posts arriving in my feed reader. Long may it continue! Not a huge amount has changed for me this year - honestly, 2026 was a year where I had to focus on other things, so unless something was _truly_ bothering me, I generally left it alone. Previous instalments:

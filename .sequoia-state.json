@@ -3431,6 +3431,16 @@
         "uri": "at://did:plc:fcewtyqycu5qlt26tnbnan6h/app.bsky.feed.post/3n5l5silnls2g",
         "cid": "bafyreift4kwmfs7kusycj3ztlduhhg2r64bgx5hbjjzuyaroqrfvbpdfim"
       }
+    },
+    "src/posts/2027-01-01-default-apps-for-2026.md": {
+      "contentHash": "494246783e014ef853efc995fb684a26ab0e1106cb20f4a69f172fa6f78dce8f",
+      "atUri": "at://did:plc:fcewtyqycu5qlt26tnbnan6h/site.standard.document/3n635xlo6uk2g",
+      "lastPublished": "2027-01-01T21:39:56.161Z",
+      "slug": "default-apps-for-2026",
+      "bskyPostRef": {
+        "uri": "at://did:plc:fcewtyqycu5qlt26tnbnan6h/app.bsky.feed.post/3n635xlthss2g",
+        "cid": "bafyreia3pfx4envjzbtob2hv523s3tlifbnnswq5li67pvn7jgrgtaqezm"
+      }
     }
   },
   "publication": {
