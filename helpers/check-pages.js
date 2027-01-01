@@ -50,6 +50,8 @@ assert.equal(home('head link[rel=stylesheet]').length, Number(preview));
 assert.equal(assets.has('recovery.css'), preview);
 if (preview) assert.equal(home(stylesheet('recovery')).length, 1);
 assert.doesNotMatch(css, /\.history\b/);
+assert.match(css, /\.prose mark\{[^}]*background:var\(--mark\)/);
+assert.match(css, /--mark:\s*light-dark\(/);
 assert.ok(!existsSync(root + '/imprint/'));
 assert.equal(home(moduleScript('design')).length, 1);
 assert.equal(index(stylesheet('design')).length, 1);

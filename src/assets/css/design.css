@@ -50,6 +50,8 @@
   --sky: light-dark(#e0f5fa, #1c2c34);
   --peach: light-dark(#ffefd1, #36271e);
   --meadow: light-dark(#f0f7d9, #2a311d);
+  /* Match Controlplane's src/assets/styles/post-preview.css. */
+  --mark: light-dark(#dbf59b, #3b4c17);
   --highlight: #cef367;
   --on-highlight: #1a3005;
   --empty: light-dark(#e3e7dc, #363639);
@@ -774,6 +776,10 @@ h2 + .eyebrow,
 }
 .prose li + li {
   margin-top: 0.4em;
+}
+.prose mark {
+  color: inherit;
+  background: var(--mark);
 }
 .prose :is(img, picture, video, iframe, svg) {
   max-width: 100%;
